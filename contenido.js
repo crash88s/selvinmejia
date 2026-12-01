@@ -165,8 +165,8 @@ window.CONTENIDO = {
         {
             nombre: { es: 'Gastos · beta', en: 'Expenses · beta' },
             desc: {
-                es: 'Las finanzas de la casa por voz: dices "gasté 45 en Galerías y 25 en un café" y la IA anota cada gasto con su categoría y fecha. Apenas empezando: ya registra, resume el mes y da recomendaciones; ahora lo estoy probando a diario y puliendo antes de sumar a la familia.',
-                en: 'Household finances by voice: say "I spent 45 at the mall and 25 on coffee" and AI logs each expense with its category and date. Just getting started: it already logs, summarizes the month and gives tips; now I am testing it daily and polishing it before bringing in the family.',
+                es: 'Las finanzas de la casa por voz: dices "gasté 120 en el súper y 25 en galguerías" y la IA anota cada gasto con su categoría y fecha. Apenas empezando: ya registra, resume el mes y da recomendaciones; ahora lo estoy probando a diario y puliendo antes de sumar a la familia.',
+                en: 'Household finances by voice: say "I spent 120 at the supermarket and 25 on snacks" and AI logs each expense with its category and date. Just getting started: it already logs, summarizes the month and gives tips; now I am testing it daily and polishing it before bringing in the family.',
             },
             estado: 'beta',
             progreso: 20,
