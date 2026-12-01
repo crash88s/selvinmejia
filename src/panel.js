@@ -369,7 +369,8 @@ function clientePanel(INICIO) {
               <div class="ia-num"><b>≈ ${fmt(total)}</b><span>de ${fmt(d.cuota)} neuronas · ${p}%</span></div>
               <div class="ia-barra${p >= 100 ? ' llena' : p >= 70 ? ' alta' : ''}">${d.apps.map((a) => `<i style="width:${Math.min(100, (a.hoy / d.cuota) * 100)}%;background:${COLOR_APP[a.id] || '#a78bfa'}" title="${esc(a.nombre)}: ${fmt(a.hoy)}"></i>`).join('')}</div>
               <ul class="mlist ia-apps">${orden.map((a, i) => `<li><span class="pos">${i + 1}</span><span class="nm"><i class="ia-dot" style="background:${COLOR_APP[a.id] || '#a78bfa'}"></i>${esc(a.nombre)}${a.ok ? '' : ' <em>(sin datos)</em>'}</span><b>${fmt(a.hoy)} hoy <em>· ${fmt(mes(a))} en 30 días (${pct(mes(a), total30)}%)</em></b></li>`).join('')}</ul>
-              <p class="ia-nota">Estimado por cada app. El dato oficial está en Cloudflare → AI → Workers AI. Si se agota, Gastos usa su modo básico y PacketLens avisa.</p>`;
+              <p class="ia-nota">Cada app mide sus tokens reales con la tarifa publicada. <span id="ia-oficial" data-apps="${total}"></span> Si se agota, Gastos usa su modo básico y PacketLens avisa.</p>`;
+            compararOficial();
             if (iaChart) iaChart.destroy();
             const c = C();
             const corto = (x) => new Date(`${x}T12:00:00`).toLocaleDateString('es-GT', { day: 'numeric', month: 'short' });
@@ -390,6 +391,15 @@ function clientePanel(INICIO) {
     }
 
     // ---------- Consumo de planes gratis (Cloudflare y GitHub, datos oficiales)
+    // Compara lo que miden las apps con el dato oficial de Cloudflare (lo que sobra: pruebas o apps sin medir)
+    let oficialHoy = null;
+    function compararOficial() {
+        const s = $('#ia-oficial');
+        if (!s || oficialHoy == null) return;
+        const apps = Number(s.dataset.apps) || 0;
+        const dif = oficialHoy - apps;
+        s.textContent = `Oficial de Cloudflare hoy: ${fmt(oficialHoy)}${Math.abs(dif) > Math.max(50, oficialHoy * 0.1) ? ` · ${fmt(Math.abs(dif))} ${dif > 0 ? 'sin atribuir a una app (pruebas, consola u otra herramienta)' : 'menos de lo que suman las apps'}` : ' · cuadra con lo que miden las apps'}.`;
+    }
     async function cargarConsumo(fresco) {
         try {
             const r = await fetch(`/panel/api/consumo${fresco ? '?fresco=1' : ''}`, { cache: 'no-store' });
@@ -420,6 +430,7 @@ function clientePanel(INICIO) {
                 tarjetas.push(medidor('GitHub Actions', g.minutos || 0, g.limite || 2000, 'min', `en ${mesNom}`, `${g.fuente === 'facturacion' ? 'dato oficial' : 'aproximado'} · ${top(g.por_repo)}`, err));
             }
             $('#consumo').innerHTML = tarjetas.join('');
+            if (cf.ia) { oficialHoy = cf.ia.hoy; compararOficial(); }
             const lst = (filas) => (filas.length ? `<ul class="mlist">${filas.map(([k, v, extra], i) => `<li><span class="pos">${i + 1}</span><span class="nm" title="${esc(k)}">${esc(k)}</span><b>${esc(v)}${extra ? ` <em>· ${esc(extra)}</em>` : ''}</b></li>`).join('')}</ul>` : '<div class="empty-note">Sin uso hoy.</div>');
             const card = (t, cuerpo) => `<article class="card"><header class="card-head"><h3>${t}</h3></header>${cuerpo}</article>`;
             $('#consumo-det').innerHTML = cf.falta_token && g.falta_token ? '' : [
