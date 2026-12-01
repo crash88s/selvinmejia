@@ -74,3 +74,16 @@ bash ~/Documents/Proyectos_SGMC/selvinmejia/publicar.sh           # selvinmejia.
 Antes de publicar la primera vez, libera la raíz: hoy `selvinmejia.com` la usa el proyecto viejo del analizador en Cloudflare Pages.
 En Cloudflare → Workers & Pages → (proyecto que tenga selvinmejia.com) → Custom domains, quita `selvinmejia.com` y `www`,
 y borra en DNS los registros que apunten a ese proyecto. Si se te olvida, el script te lo recuerda.
+
+## Consumo de planes gratis (NOC)
+
+Arriba del panel: IA de Cloudflare (neuronas, dato oficial), peticiones a Workers, filas leídas y escritas en D1
+(hoy, UTC) y minutos de GitHub Actions del mes, con barras y aviso al 80% y al 100%. Código en `src/consumo.js`,
+con caché de 10 minutos (el botón "Actualizar" la salta).
+
+Secrets de **solo lectura** (nunca en el repo):
+- `CF_TOKEN_LECTURA`: token de Cloudflare con un solo permiso, *Account Analytics: Read* (GraphQL Analytics).
+- `GITHUB_TOKEN_LECTURA`: token fine-grained de GitHub con *Actions: Read* y *Plan: Read* (reporte de facturación).
+
+Para revisarlo desde la Mac sin iniciar sesión (solo números de consumo):
+`curl -H "Authorization: Bearer $(cat ~/.config/selvinmejia/deploy-token)" https://selvinmejia.com/api/consumo`
