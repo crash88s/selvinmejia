@@ -150,6 +150,7 @@ window.CONTENIDO = {
             color: 'verde',
             url: 'https://gastos.selvinmejia.com',
             privado: true,
+            beta: true,
             nombre: { es: 'Gastos', en: 'Expenses' },
             tipo: { es: 'privado · finanzas de la casa', en: 'private · household finances' },
             desc: {
@@ -161,6 +162,15 @@ window.CONTENIDO = {
     ],
 
     banco: [
+        {
+            nombre: { es: 'Gastos · beta', en: 'Expenses · beta' },
+            desc: {
+                es: 'Las finanzas de la casa por voz: dices "gasté 45 en Galerías y 25 en un café" y la IA de Cloudflare anota cada gasto con su categoría y fecha. Ya tiene lista del mes, resumen con gráfica, exportar a CSV y un resumen mensual con recomendaciones que llega como notificación al iPhone. Ahora: pulir el dictado y el diseño antes de invitar a la familia.',
+                en: 'Household finances by voice: say "I spent 45 at the mall and 25 on coffee" and Cloudflare AI logs each expense with its category and date. It already has the monthly list, a summary with a chart, CSV export and a monthly summary with tips sent as an iPhone notification. Next: polishing dictation and design before inviting the family.',
+            },
+            estado: 'beta',
+            progreso: 75,
+        },
         {
             nombre: { es: 'NetKit · beta', en: 'NetKit · beta' },
             desc: {
