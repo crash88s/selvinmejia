@@ -20,6 +20,8 @@
 	"ratelimits": [
 		{ "name": "LIMITE_EVENTOS", "namespace_id": "4291", "simple": { "limit": 60, "period": 60 } }
 	],
+	// Canal privado a Gastos: solo devuelve neuronas estimadas (nunca datos financieros)
+	"services": [{ "binding": "GASTOS", "service": "gastos", "entrypoint": "NocIA" }],
 	"d1_databases": [
 		// Base propia del sitio: conteos anónimos y donaciones del panel (/panel).
 		// publicar.sh la crea la primera vez y escribe aquí su database_id.

@@ -493,6 +493,39 @@ async function estadisticas(env, desde, hasta) {
     return { hoy: hoy(), desde, hasta, dias, serie, detalle, donaciones, totales, primerDia };
 }
 
+// Consumo de Workers AI (neuronas) por app. La cuota gratis (10,000/día) es de toda la cuenta y se reinicia a las 00:00 UTC.
+// Son estimaciones que lleva cada app; el dato oficial está en Cloudflare → AI → Workers AI.
+async function consumoIA(env, dias = 30) {
+    const desde = hoy(Date.now() - (dias - 1) * 86400e3);
+    const diaCuota = new Date().toISOString().slice(0, 10);
+    const apps = [];
+    // Gastos: por service binding (RPC); solo números de uso
+    try {
+        if (!env.GASTOS) throw new Error('sin binding');
+        const g = await env.GASTOS.neuronas(dias);
+        apps.push({ id: 'gastos', nombre: 'Gastos', hoy: g.cuota_hoy || 0, por_dia: g.por_dia || {}, ok: true });
+    } catch (e) {
+        console.log('ia gastos:', e.message);
+        apps.push({ id: 'gastos', nombre: 'Gastos', hoy: 0, por_dia: {}, ok: false });
+    }
+    // PacketLens: su base (tshoot-datos) ya está conectada
+    try {
+        if (!env.DB) throw new Error('sin base');
+        const [porDia, cuota] = await env.DB.batch([
+            env.DB.prepare("SELECT dia, SUM(n) AS n FROM conteo WHERE tipo = 'ia_neur' AND dia >= ? GROUP BY dia").bind(desde),
+            env.DB.prepare("SELECT COALESCE(SUM(n), 0) AS n FROM conteo WHERE tipo = 'ia_neur_cuota' AND detalle = ?").bind(diaCuota),
+        ]);
+        apps.push({ id: 'packetlens', nombre: 'PacketLens', hoy: cuota.results?.[0]?.n || 0, por_dia: Object.fromEntries((porDia.results || []).map((r) => [r.dia, r.n])), ok: true });
+    } catch (e) {
+        console.log('ia packetlens:', e.message);
+        apps.push({ id: 'packetlens', nombre: 'PacketLens', hoy: 0, por_dia: {}, ok: false });
+    }
+    const lista = [];
+    for (let t = Date.parse(`${desde}T12:00:00Z`), fin = Date.parse(`${hoy()}T12:00:00Z`); t <= fin; t += 86400e3) lista.push(new Date(t).toISOString().slice(0, 10));
+    const reinicio = new Date(`${diaCuota}T00:00:00Z`).getTime() + 86400e3;
+    return { cuota: 10000, dias: lista, apps, reinicio };
+}
+
 async function rutaPanel(request, env, url) {
     const ruta = url.pathname.replace(/\/+$/, '') || '/panel';
     const listo = env.GOOGLE_CLIENT_ID && env.ADMIN_EMAIL && env.SESION_SECRETO;
@@ -529,6 +562,7 @@ async function rutaPanel(request, env, url) {
         if (desde > hasta) desde = hasta;
         return jsonR(await estadisticas(env, desde, hasta));
     }
+    if (ruta === '/panel/api/ia' && request.method === 'GET') return jsonR(await consumoIA(env));
     if (ruta === '/panel/api/actualizaciones' && request.method === 'GET') {
         await tablas(env.DATOS);
         const r = await env.DATOS.prepare('SELECT id, ts, proyecto, mensaje, commit_id, oculto FROM actualizacion ORDER BY ts DESC LIMIT 100').all();

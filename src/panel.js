@@ -75,6 +75,18 @@ const ESTILO = `<style>
 .leyenda i { display: inline-block; width: 22px; height: 10px; border-radius: 2px; }
 .leyenda span { margin-right: 10px; }
 .mtip { position: fixed; z-index: 50; pointer-events: none; padding: 7px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); font-size: 12px; box-shadow: var(--shadow); }
+.ia-hoy { padding: 4px 16px 14px; }
+.ia-num { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ia-num b { font-size: 30px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+.ia-num span { color: var(--muted); font-size: 13px; }
+.ia-barra { display: flex; height: 12px; border-radius: 8px; background: var(--surface-2); overflow: hidden; margin: 10px 0 4px; border: 1px solid var(--border); }
+.ia-barra.alta { box-shadow: 0 0 0 2px rgba(251,146,60,.45); }
+.ia-barra.llena { box-shadow: 0 0 0 2px rgba(239,68,68,.6); }
+.ia-apps { padding: 10px 0 0 !important; }
+.ia-apps b em, .ia-apps .nm em { font-style: normal; color: var(--muted); font-weight: 400; }
+.ia-dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 7px; vertical-align: 0; }
+.ia-nota { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+.ia-ley { display: flex; gap: 14px; padding: 6px 16px 14px; font-size: 12px; color: var(--muted); }
 .mlist { list-style: none; margin: 0; padding: 6px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
 .mlist li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 13px; color: var(--text-2); }
 .mlist .pos { font: 11px var(--mono); color: var(--muted); text-align: right; }
@@ -322,6 +334,45 @@ function clientePanel(INICIO) {
         $('#desde-inicio').textContent = d.primerDia ? `Contando desde el ${fecha(d.primerDia)}.` : '';
     }
 
+    // ---------- IA de Cloudflare (no depende del periodo elegido: siempre 30 días y la cuota de hoy)
+    const COLOR_APP = { gastos: '#22c55e', packetlens: '#22d3ee' };
+    let iaChart = null;
+    async function cargarIA() {
+        try {
+            const r = await fetch('/panel/api/ia', { cache: 'no-store' });
+            if (!r.ok) throw new Error();
+            const d = await r.json();
+            const total = d.apps.reduce((s, a) => s + a.hoy, 0);
+            const p = pct(total, d.cuota);
+            const falta = Math.max(0, d.reinicio - Date.now());
+            $('#ia-reinicio').textContent = `· se reinicia a las 6:00 p. m. (en ${Math.floor(falta / 3600e3)} h ${Math.floor((falta % 3600e3) / 60e3)} min)`;
+            const mes = (a) => sum(a.por_dia);
+            const total30 = d.apps.reduce((s, a) => s + mes(a), 0);
+            const orden = [...d.apps].sort((a, b) => mes(b) - mes(a));
+            $('#ia-hoy').innerHTML = `
+              <div class="ia-num"><b>≈ ${fmt(total)}</b><span>de ${fmt(d.cuota)} neuronas · ${p}%</span></div>
+              <div class="ia-barra${p >= 100 ? ' llena' : p >= 70 ? ' alta' : ''}">${d.apps.map((a) => `<i style="width:${Math.min(100, (a.hoy / d.cuota) * 100)}%;background:${COLOR_APP[a.id] || '#a78bfa'}" title="${esc(a.nombre)}: ${fmt(a.hoy)}"></i>`).join('')}</div>
+              <ul class="mlist ia-apps">${orden.map((a, i) => `<li><span class="pos">${i + 1}</span><span class="nm"><i class="ia-dot" style="background:${COLOR_APP[a.id] || '#a78bfa'}"></i>${esc(a.nombre)}${a.ok ? '' : ' <em>(sin datos)</em>'}</span><b>${fmt(a.hoy)} hoy <em>· ${fmt(mes(a))} en 30 días (${pct(mes(a), total30)}%)</em></b></li>`).join('')}</ul>
+              <p class="ia-nota">Estimado por cada app. El dato oficial está en Cloudflare → AI → Workers AI. Si se agota, Gastos usa su modo básico y PacketLens avisa.</p>`;
+            if (iaChart) iaChart.destroy();
+            const c = C();
+            const corto = (x) => new Date(`${x}T12:00:00`).toLocaleDateString('es-GT', { day: 'numeric', month: 'short' });
+            iaChart = new Chart($('#c-ia'), {
+                type: 'bar',
+                data: { labels: d.dias.map(corto), datasets: d.apps.map((a) => ({ label: a.nombre, data: d.dias.map((x) => a.por_dia[x] || 0), backgroundColor: COLOR_APP[a.id] || '#a78bfa', borderRadius: 3, maxBarThickness: 22 })) },
+                options: {
+                    responsive: true, maintainAspectRatio: false, animation: { duration: 200 }, interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        x: { stacked: true, grid: { display: false }, border: { color: c.axis }, ticks: { color: c.muted, maxRotation: 0, autoSkipPadding: 14, font: { size: 10.5 } } },
+                        y: { stacked: true, beginAtZero: true, grid: { color: c.grid }, border: { display: false }, ticks: { color: c.muted, maxTicksLimit: 4, font: { size: 10.5 }, callback: (v) => fmt(v) } },
+                    },
+                    plugins: { legend: { display: false }, tooltip: { ...tooltip(), displayColors: true, callbacks: { label: (it) => ` ${it.dataset.label}: ${fmt(it.raw)} neuronas` } } },
+                },
+            });
+            $('#ia-ley').innerHTML = d.apps.map((a) => `<span><i class="ia-dot" style="background:${COLOR_APP[a.id] || '#a78bfa'}"></i>${esc(a.nombre)}</span>`).join('');
+        } catch { $('#ia-hoy').innerHTML = '<div class="empty-note">No se pudo cargar el consumo de IA.</div>'; }
+    }
+
     async function pedir(qs) {
         const r = await fetch(`/panel/api/stats?${qs}`, { cache: 'no-store' });
         if (r.status === 401) { location.reload(); return null; }
@@ -391,6 +442,7 @@ function clientePanel(INICIO) {
     });
     cargar();
     cargarAct();
+    cargarIA();
 }
 
 export function paginaPanel({ email, sinDatos }) {
@@ -416,6 +468,12 @@ export function paginaPanel({ email, sinDatos }) {
 <main class="adm">
   <p class="note" id="estado"></p>
   <section class="kpis" id="kpis"></section>
+
+  <h2>IA de Cloudflare <span class="card-sub">· neuronas de Workers AI, todas tus apps</span></h2>
+  <section class="grid-2">
+    ${card('Cuota de hoy <span class="card-sub" id="ia-reinicio"></span>', '<div id="ia-hoy" class="ia-hoy"></div>')}
+    ${card('Neuronas por app <span class="card-sub">por día · últimos 30 días</span>', '<div class="mini"><canvas id="c-ia" role="img" aria-label="Neuronas por app y día"></canvas></div><div class="ia-ley" id="ia-ley"></div>')}
+  </section>
   <section class="grid-2">
     ${card('Visitas <span class="card-sub" data-unidad>por día</span>', '<div class="mini"><canvas id="c-visitas" role="img" aria-label="Visitas"></canvas></div>')}
     ${card('Clics a proyectos <span class="card-sub" data-unidad>por día</span>', '<div class="mini"><canvas id="c-proyectos" role="img" aria-label="Clics a proyectos"></canvas></div>')}
