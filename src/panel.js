@@ -75,34 +75,24 @@ const ESTILO = `<style>
 .leyenda i { display: inline-block; width: 22px; height: 10px; border-radius: 2px; }
 .leyenda span { margin-right: 10px; }
 .mtip { position: fixed; z-index: 50; pointer-events: none; padding: 7px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); font-size: 12px; box-shadow: var(--shadow); }
-.consumo { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-bottom: 12px; }
-.cons { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; }
-.cons .l { font-size: 12.5px; color: var(--muted); }
-.cons .l em { font-style: normal; opacity: .75; }
-.cons .v { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
-.cons .v small { font-size: 12px; font-weight: 400; color: var(--muted); }
-.cons .s { font-size: 12px; color: var(--muted); }
-.cons-barra { display: block; height: 8px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
-.cons-barra i { display: block; height: 100%; border-radius: 6px; background: #22c55e; }
-.cons.amarillo .cons-barra i { background: #eab308; }
-.cons.naranja .cons-barra i { background: #fb923c; }
-.cons.rojo .cons-barra i { background: #ef4444; }
-.cons.rojo { box-shadow: inset 0 0 0 1px rgba(239,68,68,.55); }
-.cons.rojo .s { color: #ef4444; }
-.cons-err { font-size: 12.5px; color: #fb923c; }
-.btn.mini { padding: 2px 8px; font-size: 11.5px; height: auto; vertical-align: 1px; }
-.ia-hoy { padding: 4px 16px 14px; }
-.ia-num { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.ia-num b { font-size: 30px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
-.ia-num span { color: var(--muted); font-size: 13px; }
-.ia-barra { display: flex; height: 12px; border-radius: 8px; background: var(--surface-2); overflow: hidden; margin: 10px 0 4px; border: 1px solid var(--border); }
-.ia-barra.alta { box-shadow: 0 0 0 2px rgba(251,146,60,.45); }
-.ia-barra.llena { box-shadow: 0 0 0 2px rgba(239,68,68,.6); }
-.ia-apps { padding: 10px 0 0 !important; }
-.ia-apps b em, .ia-apps .nm em { font-style: normal; color: var(--muted); font-weight: 400; }
-.ia-dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 7px; vertical-align: 0; }
-.ia-nota { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
-.ia-ley { display: flex; gap: 14px; padding: 6px 16px 14px; font-size: 12px; color: var(--muted); }
+.kpis.k5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.kpi .v small { font: 500 12px var(--mono); color: var(--muted); letter-spacing: 0; margin-left: 4px; }
+.kpi .meter { display: block; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; margin: 4px 0 2px; }
+.kpi .meter i { display: block; height: 100%; border-radius: 2px; background: var(--cyan); }
+.kpi.alto .meter i { background: var(--amber); }
+.kpi.lleno .meter i { background: var(--red); }
+.kpi.lleno { border-color: color-mix(in srgb, var(--red) 45%, var(--border)); }
+.kpi.alto .pct { color: var(--amber); }
+.kpi.lleno .pct { color: var(--red); }
+.kpi .pct { font-family: var(--mono); font-weight: 600; color: var(--text); }
+.kpi .err { font-size: 12.5px; color: var(--amber); }
+.sec-meta { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: -6px 0 -4px; font-size: 12px; color: var(--muted); }
+.sec-meta .btn { height: 26px; padding: 0 10px; font-size: 12px; }
+.stack { display: flex; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; margin: 4px 0 2px; }
+.stack i { display: block; height: 100%; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 8px; vertical-align: 1px; }
+.ia-card .mlist { padding-top: 2px; }
+.ia-card .note { padding: 0 16px 16px; }
 .mlist { list-style: none; margin: 0; padding: 6px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
 .mlist li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 13px; color: var(--text-2); }
 .mlist .pos { font: 11px var(--mono); color: var(--muted); text-align: right; }
@@ -113,9 +103,9 @@ const ESTILO = `<style>
 .mlist b em { font-style: normal; font-weight: 400; color: var(--muted); }
 .flag { display: inline-block; min-width: 1.35em; margin-right: 7px; font-size: 16px; line-height: 1; vertical-align: -2px; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 .flag.cod { min-width: 0; padding: 2px 4px; border: 1px solid var(--border-strong); border-radius: 4px; font: 600 9.5px/1 var(--mono); color: var(--text-2); vertical-align: 1px; }
-@media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-3 { grid-template-columns: 1fr 1fr; } .grid-mapa { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .kpis, .kpis.k5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-3 { grid-template-columns: 1fr 1fr; } .grid-mapa { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } .dform { grid-template-columns: 1fr 1fr; } .adm { padding: 16px 12px 40px; } .adm-top .right { width: 100%; } .seg { max-width: 100%; overflow-x: auto; } #t-don { overflow-x: auto; } }
-@media (max-width: 480px) { .kpis { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .kpis, .kpis.k5 { grid-template-columns: 1fr; } }
 </style>`;
 
 const MARCA = '<img src="/favicon.svg" alt="" width="26" height="26"><span>selvinmejia<span style="color:var(--muted)">.com</span></span>';
@@ -350,100 +340,107 @@ function clientePanel(INICIO) {
         $('#desde-inicio').textContent = d.primerDia ? `Contando desde el ${fecha(d.primerDia)}.` : '';
     }
 
-    // ---------- IA de Cloudflare (no depende del periodo elegido: siempre 30 días y la cuota de hoy)
-    const COLOR_APP = { gastos: '#22c55e', packetlens: '#22d3ee' };
-    let iaChart = null;
+    // ---------- IA de Cloudflare por app (cada app mide sus tokens; se compara con el dato oficial)
+    const colorApp = (id) => (id === 'packetlens' ? C().bar : C().b2); // los mismos dos colores de las demás gráficas
+    let iaChart = null, oficialHoy = null, iaApps = 0;
+    const nivel = (p) => (p >= 100 ? ' lleno' : p >= 80 ? ' alto' : '');
+    function compararOficial() {
+        const s = $('#ia-oficial');
+        if (!s || oficialHoy == null) return;
+        const dif = oficialHoy - iaApps;
+        s.textContent = ` Oficial de Cloudflare hoy: ${fmt(oficialHoy)}${Math.abs(dif) > Math.max(50, oficialHoy * 0.1) ? ` · ${fmt(Math.abs(dif))} ${dif > 0 ? 'sin atribuir a una app (pruebas, consola u otra herramienta)' : 'menos de lo que suman las apps'}` : ' · cuadra con las apps'}.`;
+    }
     async function cargarIA() {
         try {
             const r = await fetch('/panel/api/ia', { cache: 'no-store' });
             if (!r.ok) throw new Error();
             const d = await r.json();
-            const total = d.apps.reduce((s, a) => s + a.hoy, 0);
-            const p = pct(total, d.cuota);
+            iaApps = d.apps.reduce((s, a) => s + a.hoy, 0);
+            const p = pct(iaApps, d.cuota);
             const falta = Math.max(0, d.reinicio - Date.now());
             $('#ia-reinicio').textContent = `· se reinicia a las 6:00 p. m. (en ${Math.floor(falta / 3600e3)} h ${Math.floor((falta % 3600e3) / 60e3)} min)`;
             const mes = (a) => sum(a.por_dia);
             const total30 = d.apps.reduce((s, a) => s + mes(a), 0);
             const orden = [...d.apps].sort((a, b) => mes(b) - mes(a));
             $('#ia-hoy').innerHTML = `
-              <div class="ia-num"><b>≈ ${fmt(total)}</b><span>de ${fmt(d.cuota)} neuronas · ${p}%</span></div>
-              <div class="ia-barra${p >= 100 ? ' llena' : p >= 70 ? ' alta' : ''}">${d.apps.map((a) => `<i style="width:${Math.min(100, (a.hoy / d.cuota) * 100)}%;background:${COLOR_APP[a.id] || '#a78bfa'}" title="${esc(a.nombre)}: ${fmt(a.hoy)}"></i>`).join('')}</div>
-              <ul class="mlist ia-apps">${orden.map((a, i) => `<li><span class="pos">${i + 1}</span><span class="nm"><i class="ia-dot" style="background:${COLOR_APP[a.id] || '#a78bfa'}"></i>${esc(a.nombre)}${a.ok ? '' : ' <em>(sin datos)</em>'}</span><b>${fmt(a.hoy)} hoy <em>· ${fmt(mes(a))} en 30 días (${pct(mes(a), total30)}%)</em></b></li>`).join('')}</ul>
-              <p class="ia-nota">Cada app mide sus tokens reales con la tarifa publicada. <span id="ia-oficial" data-apps="${total}"></span> Si se agota, Gastos usa su modo básico y PacketLens avisa.</p>`;
+              <div class="kpi${nivel(p)}" style="padding-top:4px">
+                <span class="v">${fmt(iaApps)}<small>/ ${fmt(d.cuota)} neuronas</small></span>
+                <span class="stack">${d.apps.map((a) => `<i style="width:${Math.min(100, (a.hoy / d.cuota) * 100)}%;background:${colorApp(a.id)}" title="${esc(a.nombre)}: ${fmt(a.hoy)}"></i>`).join('')}</span>
+                <span class="s"><span class="pct">${p}%</span> de la cuota gratis diaria</span>
+              </div>
+              <ul class="mlist">${orden.map((a, i) => `<li><span class="pos">${i + 1}</span><span class="nm"><i class="dot" style="background:${colorApp(a.id)}"></i>${esc(a.nombre)}${a.ok ? '' : ' (sin datos)'}</span><b>${fmt(a.hoy)} <em>hoy · ${fmt(mes(a))} en 30 días</em></b><span class="bar"><i style="width:${Math.max(2, pct(mes(a), total30))}%;background:${colorApp(a.id)}"></i></span></li>`).join('')}</ul>
+              <p class="note">Cada app mide sus tokens reales con la tarifa publicada.<span id="ia-oficial"></span> Si se agota, Gastos usa su modo básico y PacketLens avisa.</p>`;
             compararOficial();
             if (iaChart) iaChart.destroy();
             const c = C();
             const corto = (x) => new Date(`${x}T12:00:00`).toLocaleDateString('es-GT', { day: 'numeric', month: 'short' });
+            const largo = (x) => new Date(`${x}T12:00:00`).toLocaleDateString('es-GT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
             iaChart = new Chart($('#c-ia'), {
                 type: 'bar',
-                data: { labels: d.dias.map(corto), datasets: d.apps.map((a) => ({ label: a.nombre, data: d.dias.map((x) => a.por_dia[x] || 0), backgroundColor: COLOR_APP[a.id] || '#a78bfa', borderRadius: 3, maxBarThickness: 22 })) },
+                data: { labels: d.dias.map(corto), datasets: d.apps.map((a) => ({ label: a.nombre, data: d.dias.map((x) => a.por_dia[x] || 0), backgroundColor: colorApp(a.id), borderRadius: 4, borderSkipped: 'start', maxBarThickness: 24, categoryPercentage: 0.8, barPercentage: 0.9 })) },
                 options: {
                     responsive: true, maintainAspectRatio: false, animation: { duration: 200 }, interaction: { mode: 'index', intersect: false },
                     scales: {
                         x: { stacked: true, grid: { display: false }, border: { color: c.axis }, ticks: { color: c.muted, maxRotation: 0, autoSkipPadding: 14, font: { size: 10.5 } } },
-                        y: { stacked: true, beginAtZero: true, grid: { color: c.grid }, border: { display: false }, ticks: { color: c.muted, maxTicksLimit: 4, font: { size: 10.5 }, callback: (v) => fmt(v) } },
+                        y: { stacked: true, beginAtZero: true, grid: { color: c.grid }, border: { display: false }, ticks: { color: c.muted, precision: 0, maxTicksLimit: 4, font: { size: 10.5 }, callback: (v) => fmt(v) } },
                     },
-                    plugins: { legend: { display: false }, tooltip: { ...tooltip(), displayColors: true, callbacks: { label: (it) => ` ${it.dataset.label}: ${fmt(it.raw)} neuronas` } } },
+                    plugins: { legend: { display: false }, tooltip: { ...tooltip(), displayColors: true, callbacks: { title: (it) => largo(d.dias[it[0].dataIndex]), label: (it) => ` ${it.dataset.label}: ${fmt(it.raw)} neuronas` } } },
                 },
             });
-            $('#ia-ley').innerHTML = d.apps.map((a) => `<span><i class="ia-dot" style="background:${COLOR_APP[a.id] || '#a78bfa'}"></i>${esc(a.nombre)}</span>`).join('');
+            $('#ia-ley').innerHTML = d.apps.map((a) => `<i style="background:${colorApp(a.id)};width:10px"></i><span>${esc(a.nombre)}</span>`).join('');
         } catch { $('#ia-hoy').innerHTML = '<div class="empty-note">No se pudo cargar el consumo de IA.</div>'; }
     }
 
     // ---------- Consumo de planes gratis (Cloudflare y GitHub, datos oficiales)
-    // Compara lo que miden las apps con el dato oficial de Cloudflare (lo que sobra: pruebas o apps sin medir)
-    let oficialHoy = null;
-    function compararOficial() {
-        const s = $('#ia-oficial');
-        if (!s || oficialHoy == null) return;
-        const apps = Number(s.dataset.apps) || 0;
-        const dif = oficialHoy - apps;
-        s.textContent = `Oficial de Cloudflare hoy: ${fmt(oficialHoy)}${Math.abs(dif) > Math.max(50, oficialHoy * 0.1) ? ` · ${fmt(Math.abs(dif))} ${dif > 0 ? 'sin atribuir a una app (pruebas, consola u otra herramienta)' : 'menos de lo que suman las apps'}` : ' · cuadra con lo que miden las apps'}.`;
-    }
     async function cargarConsumo(fresco) {
         try {
             const r = await fetch(`/panel/api/consumo${fresco ? '?fresco=1' : ''}`, { cache: 'no-store' });
             if (!r.ok) throw new Error();
             const d = await r.json();
             const cf = d.cloudflare || {}, g = d.github || {};
-            const nivel = (p) => (p >= 100 ? 'rojo' : p >= 80 ? 'naranja' : p >= 50 ? 'amarillo' : 'verde');
-            const top = (lista, f) => (lista && lista.length ? `más: ${lista[0].nombre} (${fmt(f ? f(lista[0]) : lista[0].n)})` : 'sin uso');
-            const hora = (iso) => new Date(iso).toLocaleTimeString('es-GT', { timeZone: 'America/Guatemala', hour: 'numeric', minute: '2-digit' });
-            const tarjetas = [];
-            const medidor = (titulo, usado, limite, unidad, periodo, sub, error) => {
-                if (error) return `<article class="card cons"><span class="l">${esc(titulo)}</span><span class="cons-err">No disponible: ${esc(error).slice(0, 120)}</span></article>`;
+            const top = (lista, f) => (lista && lista.length ? `más: ${lista[0].nombre} · ${fmt(f ? f(lista[0]) : lista[0].n)}` : 'sin uso');
+            const medidor = (titulo, usado, limite, unidad, sub, error) => {
+                if (error) return `<article class="card kpi"><span class="l">${esc(titulo)}</span><span class="v">—</span><span class="err" title="${esc(error)}">No disponible: ${esc(String(error).slice(0, 90))}</span></article>`;
                 const p = pct(usado, limite);
-                return `<article class="card cons ${nivel(p)}"><span class="l">${esc(titulo)} <em>${esc(periodo)}</em></span><span class="v">${fmt(usado)} <small>de ${fmt(limite)} ${esc(unidad)}</small></span><span class="cons-barra"><i style="width:${Math.min(100, Math.max(usado ? 2 : 0, p))}%"></i></span><span class="s">${p}%${p >= 100 ? ' · ¡se pasó del plan gratis!' : p >= 80 ? ' · cerca del límite' : ''} · ${esc(sub)}</span></article>`;
+                return `<article class="card kpi${nivel(p)}"><span class="l">${esc(titulo)}</span><span class="v">${fmt(usado)}<small>/ ${fmt(limite)} ${esc(unidad)}</small></span><span class="meter"><i style="width:${Math.min(100, Math.max(usado ? 2 : 0, p))}%"></i></span><span class="s" title="${esc(sub)}"><span class="pct">${p}%</span>${p >= 100 ? ' · se pasó del plan gratis' : p >= 80 ? ' · cerca del límite' : ''} · ${esc(sub)}</span></article>`;
             };
-            if (cf.falta_token) tarjetas.push('<article class="card cons"><span class="l">Cloudflare</span><span class="cons-err">Falta el secret CF_TOKEN_LECTURA.</span></article>');
+            const falta = (t, secret) => `<article class="card kpi"><span class="l">${t}</span><span class="v">—</span><span class="err">Falta el secret ${secret}.</span></article>`;
+            const tarjetas = [];
+            if (cf.falta_token) tarjetas.push(falta('Cloudflare', 'CF_TOKEN_LECTURA'));
             else {
                 const e = cf.errores || {};
-                tarjetas.push(medidor('IA de Cloudflare', cf.ia?.hoy || 0, cf.ia?.limite || 10000, 'neuronas', 'hoy', `dato oficial · ${top(cf.ia?.por_modelo)} · se reinicia 6:00 p. m.`, e.ia || e.general));
-                tarjetas.push(medidor('Peticiones a Workers', cf.workers?.hoy || 0, cf.workers?.limite || 100000, 'peticiones', 'hoy', top(cf.workers?.por_worker), e.workers || e.general));
-                tarjetas.push(medidor('Bases D1 · lecturas', cf.d1?.lecturas || 0, cf.d1?.limite_lecturas || 5000000, 'filas', 'hoy', top(cf.d1?.por_base, (x) => x.lecturas), e.d1 || e.general));
-                tarjetas.push(medidor('Bases D1 · escrituras', cf.d1?.escrituras || 0, cf.d1?.limite_escrituras || 100000, 'filas', 'hoy', top([...(cf.d1?.por_base || [])].sort((a, b) => b.escrituras - a.escrituras), (x) => x.escrituras), e.d1 || e.general));
+                tarjetas.push(medidor('IA · neuronas hoy', cf.ia?.hoy || 0, cf.ia?.limite || 10000, '', `oficial · ${top(cf.ia?.por_modelo)}`, e.ia || e.general));
+                tarjetas.push(medidor('Workers · peticiones hoy', cf.workers?.hoy || 0, cf.workers?.limite || 100000, '', top(cf.workers?.por_worker), e.workers || e.general));
+                tarjetas.push(medidor('D1 · filas leídas hoy', cf.d1?.lecturas || 0, cf.d1?.limite_lecturas || 5000000, '', top(cf.d1?.por_base, (x) => x.lecturas), e.d1 || e.general));
+                tarjetas.push(medidor('D1 · filas escritas hoy', cf.d1?.escrituras || 0, cf.d1?.limite_escrituras || 100000, '', top([...(cf.d1?.por_base || [])].sort((a, b) => b.escrituras - a.escrituras), (x) => x.escrituras), e.d1 || e.general));
             }
-            if (g.falta_token) tarjetas.push('<article class="card cons"><span class="l">GitHub Actions</span><span class="cons-err">Falta el secret GITHUB_TOKEN_LECTURA.</span></article>');
+            if (g.falta_token) tarjetas.push(falta('GitHub Actions', 'GITHUB_TOKEN_LECTURA'));
             else {
                 const mesNom = new Date(`${g.mes}-15T12:00:00`).toLocaleDateString('es-GT', { month: 'long' });
                 const err = g.minutos == null ? Object.values(g.errores || {}).join('; ') || 'sin datos' : null;
-                tarjetas.push(medidor('GitHub Actions', g.minutos || 0, g.limite || 2000, 'min', `en ${mesNom}`, `${g.fuente === 'facturacion' ? 'dato oficial' : 'aproximado'} · ${top(g.por_repo)}`, err));
+                tarjetas.push(medidor(`Actions · min en ${mesNom}`, g.minutos || 0, g.limite || 2000, '', `${g.fuente === 'facturacion' ? 'oficial' : 'aprox.'} · ${top(g.por_repo)}`, err));
             }
             $('#consumo').innerHTML = tarjetas.join('');
             if (cf.ia) { oficialHoy = cf.ia.hoy; compararOficial(); }
-            const lst = (filas) => (filas.length ? `<ul class="mlist">${filas.map(([k, v, extra], i) => `<li><span class="pos">${i + 1}</span><span class="nm" title="${esc(k)}">${esc(k)}</span><b>${esc(v)}${extra ? ` <em>· ${esc(extra)}</em>` : ''}</b></li>`).join('')}</ul>` : '<div class="empty-note">Sin uso hoy.</div>');
-            const card = (t, cuerpo) => `<article class="card"><header class="card-head"><h3>${t}</h3></header>${cuerpo}</article>`;
+            // Detalle con las mismas listas de medidores del resto del panel
+            const card = (t, id) => `<article class="card"><header class="card-head"><h3>${t}</h3></header><div id="${id}"></div></article>`;
             $('#consumo-det').innerHTML = cf.falta_token && g.falta_token ? '' : [
-                card('Peticiones por Worker <span class="card-sub">hoy (UTC)</span>', lst((cf.workers?.por_worker || []).map((x) => [x.nombre, fmt(x.n), x.errores ? `${fmt(x.errores)} errores` : '']))),
-                card('Bases de datos D1 <span class="card-sub">filas hoy</span>', lst((cf.d1?.por_base || []).map((x) => [x.nombre, `${fmt(x.lecturas)} leídas`, `${fmt(x.escrituras)} escritas`]))),
-                card('Minutos de Actions por repo <span class="card-sub">este mes</span>', lst((g.por_repo || []).map((x) => [x.nombre, `${fmt(x.n)} min`, `${pct(x.n, g.limite || 2000)}% del plan`]))),
+                card('Peticiones por Worker <span class="card-sub">hoy</span>', 'det-workers'),
+                card('Bases de datos D1 <span class="card-sub">filas leídas hoy</span>', 'det-d1'),
+                card('Minutos de Actions por repo <span class="card-sub">este mes</span>', 'det-gh'),
             ].join('');
+            if (!cf.falta_token) {
+                medidores('#det-workers', (cf.workers?.por_worker || []).map((x) => [x.nombre, x.n, x.id]), 'Sin peticiones hoy.');
+                medidores('#det-d1', (cf.d1?.por_base || []).map((x) => [`${x.nombre} · ${fmt(x.escrituras)} escritas`, x.lecturas, x.id]), 'Sin uso hoy.');
+            }
+            if (!g.falta_token) medidores('#det-gh', (g.por_repo || []).map((x) => [x.nombre, x.n, x.id]), 'Sin minutos este mes.');
+            const hora = (iso) => new Date(iso).toLocaleTimeString('es-GT', { timeZone: 'America/Guatemala', hour: 'numeric', minute: '2-digit' });
             const vence = [cf.token_vence && ['Cloudflare', cf.token_vence], g.token_vence && ['GitHub', g.token_vence]].filter(Boolean)
-                .map(([n, f]) => { const dias = Math.round((Date.parse(f.replace(' UTC', 'Z').replace(' ', 'T')) - Date.now()) / 864e5); return Number.isFinite(dias) ? `token de ${n} vence en ${dias} días` : ''; }).filter(Boolean);
-            $('#consumo-act').innerHTML = `· actualizado ${esc(hora(d.generado))}${vence.length ? ` · ${esc(vence.join(' · '))}` : ''} · <button class="btn mini" id="consumo-refrescar">Actualizar</button>`;
-            $('#consumo-refrescar').addEventListener('click', () => { $('#consumo-act').textContent = '· actualizando…'; cargarConsumo(true); });
-        } catch { $('#consumo').innerHTML = '<div class="empty-note">No se pudo cargar el consumo.</div>'; }
+                .map(([n, f]) => { const dias = Math.round((Date.parse(String(f).replace(' UTC', 'Z').replace(' ', 'T')) - Date.now()) / 864e5); return Number.isFinite(dias) ? `token de ${n} vence en ${dias} días` : ''; }).filter(Boolean);
+            $('#consumo-act').textContent = `Datos oficiales · actualizado ${hora(d.generado)}${vence.length ? ` · ${vence.join(' · ')}` : ''}`;
+        } catch { $('#consumo').innerHTML = '<article class="card kpi"><span class="l">Consumo</span><span class="err">No se pudo cargar el consumo.</span></article>'; }
     }
+    $('#consumo-refrescar').addEventListener('click', () => { $('#consumo-act').textContent = 'Actualizando…'; cargarConsumo(true); });
 
     async function pedir(qs) {
         const r = await fetch(`/panel/api/stats?${qs}`, { cache: 'no-store' });
@@ -540,16 +537,21 @@ export function paginaPanel({ email, sinDatos }) {
 </header>
 <main class="adm">
   <p class="note" id="estado"></p>
-  <h2 style="margin-top:4px">Consumo de planes gratis <span class="card-sub" id="consumo-act"></span></h2>
-  <section class="consumo" id="consumo"><div class="empty-note">Cargando consumo de Cloudflare y GitHub…</div></section>
+  <h2>Consumo de planes gratis</h2>
+  <div class="sec-meta"><span id="consumo-act"></span><button class="btn" id="consumo-refrescar" type="button">Actualizar</button></div>
+  <section class="kpis k5" id="consumo"><article class="card kpi"><span class="l">Consumo</span><span class="s">Cargando datos de Cloudflare y GitHub…</span></article></section>
   <section class="grid-3" id="consumo-det"></section>
+
+  <h2>IA de Cloudflare por app</h2>
+  <section class="grid-2">
+    ${card('Cuota de hoy <span class="card-sub" id="ia-reinicio"></span>', '<div id="ia-hoy"></div>').replace('class="card"', 'class="card ia-card"')}
+    ${card('Neuronas por app <span class="card-sub">por día · últimos 30 días</span>', '<div class="mini"><canvas id="c-ia" role="img" aria-label="Neuronas por app y día"></canvas></div><div class="leyenda" id="ia-ley"></div>')}
+  </section>
+
+  <h2>Visitas al sitio</h2>
   <section class="kpis" id="kpis"></section>
 
-  <h2>IA de Cloudflare <span class="card-sub">· neuronas de Workers AI, todas tus apps</span></h2>
-  <section class="grid-2">
-    ${card('Cuota de hoy <span class="card-sub" id="ia-reinicio"></span>', '<div id="ia-hoy" class="ia-hoy"></div>')}
-    ${card('Neuronas por app <span class="card-sub">por día · últimos 30 días</span>', '<div class="mini"><canvas id="c-ia" role="img" aria-label="Neuronas por app y día"></canvas></div><div class="ia-ley" id="ia-ley"></div>')}
-  </section>
+
   <section class="grid-2">
     ${card('Visitas <span class="card-sub" data-unidad>por día</span>', '<div class="mini"><canvas id="c-visitas" role="img" aria-label="Visitas"></canvas></div>')}
     ${card('Clics a proyectos <span class="card-sub" data-unidad>por día</span>', '<div class="mini"><canvas id="c-proyectos" role="img" aria-label="Clics a proyectos"></canvas></div>')}
