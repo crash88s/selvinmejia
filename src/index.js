@@ -16,12 +16,12 @@ const SERVICIOS = [
     { id: 'aves', url: 'https://aves.selvinmejia.com/' },
     { id: 'packetlens', url: 'https://packetlens.selvinmejia.com/' },
     { id: 'netkit', url: 'https://netkit.selvinmejia.com/' },
-    { id: 'secreto', url: 'https://secreto.selvinmejia.com/' },
     // Privado (Cloudflare Access): responde con el inicio de sesión (302/401/403) y eso cuenta como en línea.
     // Si el túnel o la iMac están apagados, Cloudflare responde 5xx (502, 530…) y se marca caído.
     { id: 'mired', url: 'https://mired.selvinmejia.com/', privado: true },
     // Privada (finanzas de la casa): solo se revisa /health, que nunca devuelve datos financieros.
     { id: 'gastos', url: 'https://gastos.selvinmejia.com/health' },
+    { id: 'secreto', url: 'https://secreto.selvinmejia.com/' },
 ];
 
 // Ciudad de Guatemala. Cámbialo si quieres el clima de otro lugar.
