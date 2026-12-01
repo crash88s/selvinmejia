@@ -120,7 +120,7 @@ window.CONTENIDO = {
         {
             id: 'gastos',
             lema: { es: 'Las finanzas de la casa, por voz', en: 'Household finances, by voice' },
-            color: 'verde',
+            color: 'violeta',
             url: 'https://gastos.selvinmejia.com',
             privado: true,
             beta: true,
