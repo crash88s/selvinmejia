@@ -8,6 +8,7 @@
 // - /panel: panel privado con "Iniciar sesión con Google" (solo ADMIN_EMAIL). Se configura con configurar-panel.sh.
 
 import { paginaEntrar, paginaPanel } from './panel.js';
+import { consumo } from './consumo.js';
 
 const CANONICO = 'selvinmejia.com';
 const CACHE_SEG = 30;
@@ -563,6 +564,7 @@ async function rutaPanel(request, env, url) {
         return jsonR(await estadisticas(env, desde, hasta));
     }
     if (ruta === '/panel/api/ia' && request.method === 'GET') return jsonR(await consumoIA(env));
+    if (ruta === '/panel/api/consumo' && request.method === 'GET') return jsonR(await consumo(env, url.searchParams.has('fresco')));
     if (ruta === '/panel/api/actualizaciones' && request.method === 'GET') {
         await tablas(env.DATOS);
         const r = await env.DATOS.prepare('SELECT id, ts, proyecto, mensaje, commit_id, oculto FROM actualizacion ORDER BY ts DESC LIMIT 100').all();
@@ -608,6 +610,11 @@ export default {
             }
         }
         if (url.pathname === '/api/deploy') return apiDeploy(request, env).catch((e) => { console.log('deploy:', e.message); return jsonR({ error: 'deploy' }, 500); });
+        if (url.pathname === '/api/consumo' && request.method === 'GET') {
+            const m = /^Bearer\s+(.+)$/.exec(request.headers.get('Authorization') || '');
+            if (!env.DEPLOY_TOKEN || !m || !mismoTexto(m[1].trim(), env.DEPLOY_TOKEN)) return jsonR({ error: 'auth' }, 401);
+            return jsonR(await consumo(env, url.searchParams.has('fresco')));
+        }
         if (url.pathname === '/api/evento') return evento(request, env).catch((e) => { console.log('evento:', e.message); return new Response(null, { status: 204 }); });
         if (url.pathname === '/panel' || url.pathname.startsWith('/panel/')) {
             return rutaPanel(request, env, url).catch((e) => { console.log('panel:', e.message); return jsonR({ error: 'panel' }, 500); });

@@ -75,6 +75,22 @@ const ESTILO = `<style>
 .leyenda i { display: inline-block; width: 22px; height: 10px; border-radius: 2px; }
 .leyenda span { margin-right: 10px; }
 .mtip { position: fixed; z-index: 50; pointer-events: none; padding: 7px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); font-size: 12px; box-shadow: var(--shadow); }
+.consumo { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.cons { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; }
+.cons .l { font-size: 12.5px; color: var(--muted); }
+.cons .l em { font-style: normal; opacity: .75; }
+.cons .v { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+.cons .v small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.cons .s { font-size: 12px; color: var(--muted); }
+.cons-barra { display: block; height: 8px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
+.cons-barra i { display: block; height: 100%; border-radius: 6px; background: #22c55e; }
+.cons.amarillo .cons-barra i { background: #eab308; }
+.cons.naranja .cons-barra i { background: #fb923c; }
+.cons.rojo .cons-barra i { background: #ef4444; }
+.cons.rojo { box-shadow: inset 0 0 0 1px rgba(239,68,68,.55); }
+.cons.rojo .s { color: #ef4444; }
+.cons-err { font-size: 12.5px; color: #fb923c; }
+.btn.mini { padding: 2px 8px; font-size: 11.5px; height: auto; vertical-align: 1px; }
 .ia-hoy { padding: 4px 16px 14px; }
 .ia-num { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .ia-num b { font-size: 30px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
@@ -373,6 +389,51 @@ function clientePanel(INICIO) {
         } catch { $('#ia-hoy').innerHTML = '<div class="empty-note">No se pudo cargar el consumo de IA.</div>'; }
     }
 
+    // ---------- Consumo de planes gratis (Cloudflare y GitHub, datos oficiales)
+    async function cargarConsumo(fresco) {
+        try {
+            const r = await fetch(`/panel/api/consumo${fresco ? '?fresco=1' : ''}`, { cache: 'no-store' });
+            if (!r.ok) throw new Error();
+            const d = await r.json();
+            const cf = d.cloudflare || {}, g = d.github || {};
+            const nivel = (p) => (p >= 100 ? 'rojo' : p >= 80 ? 'naranja' : p >= 50 ? 'amarillo' : 'verde');
+            const top = (lista, f) => (lista && lista.length ? `más: ${lista[0].nombre} (${fmt(f ? f(lista[0]) : lista[0].n)})` : 'sin uso');
+            const hora = (iso) => new Date(iso).toLocaleTimeString('es-GT', { timeZone: 'America/Guatemala', hour: 'numeric', minute: '2-digit' });
+            const tarjetas = [];
+            const medidor = (titulo, usado, limite, unidad, periodo, sub, error) => {
+                if (error) return `<article class="card cons"><span class="l">${esc(titulo)}</span><span class="cons-err">No disponible: ${esc(error).slice(0, 120)}</span></article>`;
+                const p = pct(usado, limite);
+                return `<article class="card cons ${nivel(p)}"><span class="l">${esc(titulo)} <em>${esc(periodo)}</em></span><span class="v">${fmt(usado)} <small>de ${fmt(limite)} ${esc(unidad)}</small></span><span class="cons-barra"><i style="width:${Math.min(100, Math.max(usado ? 2 : 0, p))}%"></i></span><span class="s">${p}%${p >= 100 ? ' · ¡se pasó del plan gratis!' : p >= 80 ? ' · cerca del límite' : ''} · ${esc(sub)}</span></article>`;
+            };
+            if (cf.falta_token) tarjetas.push('<article class="card cons"><span class="l">Cloudflare</span><span class="cons-err">Falta el secret CF_TOKEN_LECTURA.</span></article>');
+            else {
+                const e = cf.errores || {};
+                tarjetas.push(medidor('IA de Cloudflare', cf.ia?.hoy || 0, cf.ia?.limite || 10000, 'neuronas', 'hoy', `dato oficial · ${top(cf.ia?.por_modelo)} · se reinicia 6:00 p. m.`, e.ia || e.general));
+                tarjetas.push(medidor('Peticiones a Workers', cf.workers?.hoy || 0, cf.workers?.limite || 100000, 'peticiones', 'hoy', top(cf.workers?.por_worker), e.workers || e.general));
+                tarjetas.push(medidor('Bases D1 · lecturas', cf.d1?.lecturas || 0, cf.d1?.limite_lecturas || 5000000, 'filas', 'hoy', top(cf.d1?.por_base, (x) => x.lecturas), e.d1 || e.general));
+                tarjetas.push(medidor('Bases D1 · escrituras', cf.d1?.escrituras || 0, cf.d1?.limite_escrituras || 100000, 'filas', 'hoy', top([...(cf.d1?.por_base || [])].sort((a, b) => b.escrituras - a.escrituras), (x) => x.escrituras), e.d1 || e.general));
+            }
+            if (g.falta_token) tarjetas.push('<article class="card cons"><span class="l">GitHub Actions</span><span class="cons-err">Falta el secret GITHUB_TOKEN_LECTURA.</span></article>');
+            else {
+                const mesNom = new Date(`${g.mes}-15T12:00:00`).toLocaleDateString('es-GT', { month: 'long' });
+                const err = g.minutos == null ? Object.values(g.errores || {}).join('; ') || 'sin datos' : null;
+                tarjetas.push(medidor('GitHub Actions', g.minutos || 0, g.limite || 2000, 'min', `en ${mesNom}`, `${g.fuente === 'facturacion' ? 'dato oficial' : 'aproximado'} · ${top(g.por_repo)}`, err));
+            }
+            $('#consumo').innerHTML = tarjetas.join('');
+            const lst = (filas) => (filas.length ? `<ul class="mlist">${filas.map(([k, v, extra], i) => `<li><span class="pos">${i + 1}</span><span class="nm" title="${esc(k)}">${esc(k)}</span><b>${esc(v)}${extra ? ` <em>· ${esc(extra)}</em>` : ''}</b></li>`).join('')}</ul>` : '<div class="empty-note">Sin uso hoy.</div>');
+            const card = (t, cuerpo) => `<article class="card"><header class="card-head"><h3>${t}</h3></header>${cuerpo}</article>`;
+            $('#consumo-det').innerHTML = cf.falta_token && g.falta_token ? '' : [
+                card('Peticiones por Worker <span class="card-sub">hoy (UTC)</span>', lst((cf.workers?.por_worker || []).map((x) => [x.nombre, fmt(x.n), x.errores ? `${fmt(x.errores)} errores` : '']))),
+                card('Bases de datos D1 <span class="card-sub">filas hoy</span>', lst((cf.d1?.por_base || []).map((x) => [x.nombre, `${fmt(x.lecturas)} leídas`, `${fmt(x.escrituras)} escritas`]))),
+                card('Minutos de Actions por repo <span class="card-sub">este mes</span>', lst((g.por_repo || []).map((x) => [x.nombre, `${fmt(x.n)} min`, `${pct(x.n, g.limite || 2000)}% del plan`]))),
+            ].join('');
+            const vence = [cf.token_vence && ['Cloudflare', cf.token_vence], g.token_vence && ['GitHub', g.token_vence]].filter(Boolean)
+                .map(([n, f]) => { const dias = Math.round((Date.parse(f.replace(' UTC', 'Z').replace(' ', 'T')) - Date.now()) / 864e5); return Number.isFinite(dias) ? `token de ${n} vence en ${dias} días` : ''; }).filter(Boolean);
+            $('#consumo-act').innerHTML = `· actualizado ${esc(hora(d.generado))}${vence.length ? ` · ${esc(vence.join(' · '))}` : ''} · <button class="btn mini" id="consumo-refrescar">Actualizar</button>`;
+            $('#consumo-refrescar').addEventListener('click', () => { $('#consumo-act').textContent = '· actualizando…'; cargarConsumo(true); });
+        } catch { $('#consumo').innerHTML = '<div class="empty-note">No se pudo cargar el consumo.</div>'; }
+    }
+
     async function pedir(qs) {
         const r = await fetch(`/panel/api/stats?${qs}`, { cache: 'no-store' });
         if (r.status === 401) { location.reload(); return null; }
@@ -443,6 +504,7 @@ function clientePanel(INICIO) {
     cargar();
     cargarAct();
     cargarIA();
+    cargarConsumo();
 }
 
 export function paginaPanel({ email, sinDatos }) {
@@ -467,6 +529,9 @@ export function paginaPanel({ email, sinDatos }) {
 </header>
 <main class="adm">
   <p class="note" id="estado"></p>
+  <h2 style="margin-top:4px">Consumo de planes gratis <span class="card-sub" id="consumo-act"></span></h2>
+  <section class="consumo" id="consumo"><div class="empty-note">Cargando consumo de Cloudflare y GitHub…</div></section>
+  <section class="grid-3" id="consumo-det"></section>
   <section class="kpis" id="kpis"></section>
 
   <h2>IA de Cloudflare <span class="card-sub">· neuronas de Workers AI, todas tus apps</span></h2>
