@@ -144,6 +144,20 @@ window.CONTENIDO = {
             },
             etiquetas: ['Cloudflare Tunnel', 'Cloudflare Access', 'Node.js'],
         },
+        {
+            id: 'gastos',
+            lema: { es: 'Las finanzas de la casa, por voz', en: 'Household finances, by voice' },
+            color: 'verde',
+            url: 'https://gastos.selvinmejia.com',
+            privado: true,
+            nombre: { es: 'Gastos', en: 'Expenses' },
+            tipo: { es: 'privado · finanzas de la casa', en: 'private · household finances' },
+            desc: {
+                es: 'Dices "gasté 18 en un helado" y la IA lo anota sola. Resumen del mes con recomendaciones.',
+                en: 'Say "I spent 18 on ice cream" and AI logs it. Monthly summary with tips.',
+            },
+            etiquetas: ['Cloudflare Workers', 'Workers AI', 'D1', 'Web Push'],
+        },
     ],
 
     banco: [
@@ -176,6 +190,10 @@ window.CONTENIDO = {
     ],
 
     bitacora: [
+        {
+            fecha: '2026-11-30', nivel: 'deploy', origen: 'gastos',
+            texto: { es: 'Gastos en línea: las finanzas de la casa se anotan por voz y la IA las ordena.', en: 'Expenses is live: household spending is logged by voice and AI sorts it out.' },
+        },
         {
             fecha: '2026-11-26', nivel: 'deploy', origen: 'netkit',
             texto: { es: 'NetKit beta en línea: primera versión con 10 herramientas de red gratis (subredes, DNS, MAC, whois y más).', en: 'NetKit beta is live: first version with 10 free network tools (subnets, DNS, MAC, whois and more).' },
