@@ -117,6 +117,8 @@ window.I18N = {
         'banco.pruebas': 'en pruebas',
         'banco.estudiando': 'estudiando',
         'banco.beta': 'beta',
+        'pizarra.titulo': 'Pizarra',
+        'pizarra.sub': '// ideas locas, sin fecha',
 
         'pie.hecho': 'Hecho en Guatemala',
         'pie.derechos': 'Todos los derechos reservados.',
@@ -245,6 +247,8 @@ window.I18N = {
         'banco.pruebas': 'testing',
         'banco.estudiando': 'studying',
         'banco.beta': 'beta',
+        'pizarra.titulo': 'Whiteboard',
+        'pizarra.sub': '// wild ideas, no deadline',
 
         'pie.hecho': 'Made in Guatemala',
         'pie.derechos': 'All rights reserved.',

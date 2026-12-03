@@ -5,6 +5,7 @@
    - servicios: tus proyectos publicados. Los datos en vivo (estado, latencia,
      hallazgo del día, capturas analizadas) los pone solo el Worker.
    - banco:     lo que estás construyendo ("En el banco de trabajo").
+   - pizarra:   ideas locas sueltas, sin compromiso (debajo del banco).
    - bitacora:  el registro de eventos. Agrega arriba lo más nuevo.
                 nivel: 'ok' | 'info' | 'aviso' | 'deploy'
    ========================================================================== */
@@ -119,13 +120,13 @@ window.CONTENIDO = {
         },
         {
             id: 'gastos',
-            lema: { es: 'Las finanzas de la casa, por voz', en: 'Household finances, by voice' },
+            lema: { es: 'Tus finanzas personales, por voz', en: 'Your personal finances, by voice' },
             color: 'violeta',
             url: 'https://gastos.selvinmejia.com',
             privado: true,
             beta: true,
             nombre: { es: 'Gastos', en: 'Expenses' },
-            tipo: { es: 'privado · finanzas de la casa', en: 'private · household finances' },
+            tipo: { es: 'privado · finanzas personales', en: 'private · personal finances' },
             desc: {
                 es: 'Dices "gasté 18 en un helado" y la IA lo anota sola. Resumen del mes con recomendaciones.',
                 en: 'Say "I spent 18 on ice cream" and AI logs it. Monthly summary with tips.',
@@ -165,20 +166,20 @@ window.CONTENIDO = {
         {
             nombre: { es: 'Gastos · beta', en: 'Expenses · beta' },
             desc: {
-                es: 'Las finanzas de la casa por voz: dices "gasté 120 en el súper y 25 en galguerías" y la IA anota cada gasto con su categoría y fecha. Apenas empezando: ya registra, resume el mes y da recomendaciones; ahora lo estoy probando a diario y puliendo antes de sumar a la familia.',
-                en: 'Household finances by voice: say "I spent 120 at the supermarket and 25 on snacks" and AI logs each expense with its category and date. Just getting started: it already logs, summarizes the month and gives tips; now I am testing it daily and polishing it before bringing in the family.',
+                es: 'Finanzas personales por voz: dices "gasté 120 en el súper y 25 en galguerías" y la IA anota cada gasto con su categoría y fecha. Ya se usa a diario, cada quien con sus propias cuentas: registra, aprende de las correcciones, avisa de gastos raros y resume el mes con recomendaciones. Falta cerrar el primer mes completo.',
+                en: 'Personal finances by voice: say "I spent 120 at the supermarket and 25 on snacks" and AI logs each expense with its category and date. Already used daily, each person with their own accounts: it logs, learns from corrections, flags unusual spending and sums up the month with tips. Next up: closing the first full month.',
             },
             estado: 'beta',
-            progreso: 50,
+            progreso: 85,
         },
         {
             nombre: { es: 'NetKit · beta', en: 'NetKit · beta' },
             desc: {
-                es: 'Primera versión en línea: 10 herramientas de red. La estoy puliendo con lo que me cuenten quienes la usan.',
-                en: 'First version live: 10 network tools. I am polishing it with feedback from the people using it.',
+                es: '16 herramientas de red en español e inglés: velocidad, puertos, propagación DNS, IP/ASN, generador de VPN IPsec y más, con buscador Ctrl+K y modo sin conexión. Ahora la pulo con lo que me cuenten quienes la usan.',
+                en: '16 network tools in Spanish and English: speed test, open ports, DNS propagation, IP/ASN, IPsec VPN generator and more, with Ctrl+K search and offline mode. Now polishing it with feedback from the people using it.',
             },
             estado: 'beta',
-            progreso: 70,
+            progreso: 85,
         },
         {
             nombre: { es: 'AWS Solutions Architect – Associate', en: 'AWS Solutions Architect – Associate' },
@@ -187,15 +188,15 @@ window.CONTENIDO = {
                 en: 'Preparing for the SAA-C03: taking networking and security experience to the cloud.',
             },
             estado: 'estudiando',
+            progreso: 15,
         },
+    ],
+
+    // Pizarra: ideas sueltas, sin compromiso ni fecha. Se muestra debajo del banco.
+    pizarra: [
         {
-            nombre: { es: 'Próximo Proyecto', en: 'Next Project' },
-            desc: {
-                es: 'Algo pequeño, útil y gratis. Todavía en la libreta.',
-                en: 'Something small, useful and free. Still in the notebook.',
-            },
-            estado: 'idea',
-            progreso: 10,
+            es: '¿Y si pongo una trampa para bots? Un honeypot que cuente en vivo, aquí en el NOC, cuántos bots intentan entrar a mis sitios, desde qué país y con qué contraseña ridícula.',
+            en: 'What if I set a trap for bots? A honeypot that counts live, right here in the NOC, how many bots try to break into my sites, from which country and with what ridiculous password.',
         },
     ],
 

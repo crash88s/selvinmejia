@@ -302,6 +302,13 @@ h1 { font-size: clamp(44px, 7vw, 76px); letter-spacing: -0.035em; font-weight: 7
 .banco .est { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
 .banco .est.idea { color: var(--muted); } .banco .est.estudiando { color: var(--naranja); }
 .banco li p:last-child { margin-bottom: 0; } .banco .est.construyendo { color: var(--amber); } .banco .est.pruebas { color: var(--cyan); }
+/* pizarra: ideas sueltas, con borde punteado para que no parezca un proyecto */
+.pizarra { margin-top: 14px; border: 1.5px dashed var(--border-strong); border-radius: var(--r); padding: 14px 18px; background: repeating-linear-gradient(0deg, transparent 0 27px, var(--grid) 27px 28px); }
+.pizarra-tit { margin: 0 0 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--violeta); }
+.pizarra-sub { color: var(--muted); font-weight: 500; text-transform: none; letter-spacing: 0; }
+.pizarra ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pizarra li { color: var(--text-2); font-size: 14.5px; line-height: 1.55; padding-left: 18px; position: relative; }
+.pizarra li::before { content: "✎"; position: absolute; left: 0; color: var(--violeta); }
 .barra { height: 6px; border-radius: 6px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--border); }
 .barra i { display: block; height: 100%; background: linear-gradient(90deg, var(--cyan), var(--green)); border-radius: 6px; }
 
@@ -684,3 +691,9 @@ h1 { font-size: clamp(44px, 6.4vw, 72px); }
 .banco .est.beta { color: var(--amber); }
 
 .app-act { margin-left: auto; font: 11px var(--mono); color: var(--muted); font-weight: 400; }
+
+/* Teléfonos angostos (iPhone de 375–414 px): la cabecera no cabía y el botón de tema se salía.
+   La terminal sigue a mano con el botón grande de la portada. */
+@media (max-width: 430px) {
+    .prefs .term-open { display: none; }
+}

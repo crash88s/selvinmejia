@@ -306,6 +306,9 @@
             <p>${esc(L(b.desc))}</p>
             ${Number.isFinite(b.progreso) ? `<div class="barra" role="progressbar" aria-valuenow="${b.progreso}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(L(b.nombre))}"><i style="width:${Math.max(0, Math.min(100, b.progreso))}%"></i></div>` : ''}
         </li>`).join('');
+        const ideas = C.pizarra || [];
+        $('#pizarra').hidden = !ideas.length;
+        $('#pizarra-lista').innerHTML = ideas.map((x) => `<li>${esc(L(x))}</li>`).join('');
     }
 
     /* ------------------------------------------------------------- perfil */
