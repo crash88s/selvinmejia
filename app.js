@@ -357,7 +357,9 @@
     /* ------------------------------------------------------ /api/estado */
     async function cargarEstado() {
         try {
-            const r = await fetch('/api/estado', { headers: { Accept: 'application/json' } });
+            // cache: 'no-store': Cloudflare sube la caché del navegador a 4 h (Browser Cache TTL de la zona);
+            // sin esto, la bitácora y el estado se quedaban viejos aunque el Worker ya tuviera lo nuevo.
+            const r = await fetch('/api/estado', { cache: 'no-store', headers: { Accept: 'application/json' } });
             if (!r.ok) throw new Error(r.status);
             const j = await r.json();
             if (!j.servicios) throw new Error('formato');
