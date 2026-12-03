@@ -376,7 +376,7 @@ async function evento(request, env) {
 
 /* =============================================================== avisos de publicación (bitácora automática)
    Cada publicar.sh llama a avisar.sh, que hace POST /api/deploy con la clave DEPLOY_TOKEN. */
-const PROYECTOS_DEPLOY = new Set(['packetlens', 'netkit', 'aves', 'secreto', 'mired', 'gastos', 'selvinmejia']);
+const PROYECTOS_DEPLOY = new Set(['packetlens', 'netkit', 'aves', 'secreto', 'mired', 'gastos', 'redessociales', 'selvinmejia']);
 function mismoTexto(a, b) {
     const x = enc.encode(String(a)), y = enc.encode(String(b));
     if (x.length !== y.length) return false;
