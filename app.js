@@ -302,11 +302,22 @@
             .map((u) => ({ t: fechaGT(new Date(u.ts)), ts: u.ts, nivel: 'deploy', origen: u.p, texto: u.m || t('log.nueva') }));
         const fijos = [...auto, ...(C.bitacora || []).map((e) => ({ t: e.fecha, ts: Date.parse(`${e.fecha}T12:00:00-06:00`), nivel: e.nivel, origen: e.origen, texto: L(e.texto) }))]
             .sort((a, b) => b.ts - a.ts);
-        const MAX_BITACORA = 7;   // en honor a CR7 ⚽
-        $('#log').innerHTML = [...vivos, ...fijos].slice(0, MAX_BITACORA).map((e) =>
+        const todos = [...vivos, ...fijos];
+        $('#log').innerHTML = todos.slice(0, logVisibles).map((e) =>
             `<li class="${e.vivo ? 'vivo-evt' : ''}"><span class="t">${esc(e.t)}</span><span class="n ${esc(e.nivel)}">${esc(e.nivel)}</span>
              <span class="m"><span class="o">${esc(e.origen)}:</span>${esc(e.texto)}</span></li>`).join('');
+        const btn = $('#log-mas');
+        const quedan = todos.length - logVisibles;
+        btn.hidden = todos.length <= MAX_BITACORA;
+        btn.textContent = quedan > 0 ? t('log.mas', { n: Math.min(MAX_BITACORA, quedan) }) : t('log.menos');
+        btn.onclick = () => {
+            logVisibles = quedan > 0 ? logVisibles + MAX_BITACORA : MAX_BITACORA;
+            renderLog();
+            if (quedan <= 0) $('#log').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        };
     }
+    const MAX_BITACORA = 7;   // en honor a CR7 ⚽ · "Mostrar más" suma otros 7
+    let logVisibles = MAX_BITACORA;
 
     /* -------------------------------------------------------------- banco */
     function renderBanco() {

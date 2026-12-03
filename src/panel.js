@@ -396,6 +396,7 @@ function clientePanel(INICIO) {
     const RED = { instagram: 'Instagram', facebook: 'Facebook', threads: 'Threads' };
     const CUENTA = { ok: ['conectada', 'var(--green)'], reconnect: ['reconectar', 'var(--red)'], sin_conectar: ['sin conectar', 'var(--amber)'] };
     const cuando = (ms) => (ms ? new Date(ms).toLocaleString('es-GT', { timeZone: 'America/Guatemala', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
+    const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
     async function cargarRevelado() {
         try {
             const r = await fetch('/panel/api/revelado', { cache: 'no-store' });
@@ -403,26 +404,28 @@ function clientePanel(INICIO) {
             const d = await r.json();
             const inter = d.redes.reduce((s, x) => s + x.likes30 + x.comentarios30, 0);
             const alcance = d.redes.reduce((s, x) => s + x.alcance30, 0);
+            const kpi = (l, v, sub) => `<article class="card kpi"><span class="l">${l}</span><span class="v">${v}</span><span class="s">${sub}</span></article>`;
             $('#rev-kpis').innerHTML = [
-                `<article class="card kpi"><span class="l">Publicadas · 30 días</span><span class="v">${fmt(d.publicadas30)}</span><span class="s">${d.redes.map((x) => `${RED[x.red]} ${fmt(x.publicadas30)}`).join(' · ')}</span></article>`,
-                `<article class="card kpi"><span class="l">En cola</span><span class="v">${fmt(d.en_cola)}</span><span class="s">${d.proxima ? `próxima: ${esc(cuando(d.proxima))}` : `${fmt(d.borradores)} borradores sin aprobar`}</span></article>`,
-                `<article class="card kpi"><span class="l">Interacciones · 30 días</span><span class="v">${fmt(inter)}</span><span class="s">${alcance ? `alcance ${fmt(alcance)}` : 'likes + comentarios'}</span></article>`,
-                `<article class="card kpi${d.modo_prueba ? ' alto' : ''}"><span class="l">Modo</span><span class="v" style="font-size:20px">${d.modo_prueba ? '<span class="pct">prueba</span>' : 'publicando'}</span><span class="s">${d.mejores_horas.length ? `mejores horas: ${esc(d.mejores_horas.join(', '))}` : `historial: ${fmt(d.historial)} posts de IG`}</span></article>`,
+                kpi('Publicadas', fmt(d.publicadas30), d.redes.map((x) => `${RED[x.red]} ${fmt(x.publicadas30)}`).join(' · ')),
+                kpi('Interacciones', fmt(inter), 'likes y comentarios'),
+                kpi('Alcance', fmt(alcance), 'personas que lo vieron'),
+                kpi('En cola', fmt(d.en_cola), d.proxima ? `próxima: ${esc(cuando(d.proxima))}` : `${fmt(d.borradores)} borradores por revisar`),
             ].join('');
-            $('#rev-redes').innerHTML = d.redes.map((x) => {
-                const [txt, col] = CUENTA[x.cuenta] || [x.cuenta, 'var(--muted)'];
-                return `<article class="card"><header class="card-head"><h3>${RED[x.red]} <span class="card-sub" style="color:${col}">● ${txt}</span></h3></header>
-                  <ul class="mlist kv">
-                    <li><span class="nm">Publicadas (30 días)</span><b>${fmt(x.publicadas30)}</b></li>
-                    <li><span class="nm">Likes</span><b>${fmt(x.likes30)}</b></li>
-                    <li><span class="nm">Comentarios</span><b>${fmt(x.comentarios30)}</b></li>
-                    <li><span class="nm">${x.red === 'facebook' ? 'Compartidas' : 'Guardados y compartidas'}</span><b>${fmt(x.otras30)}</b></li>
-                    <li><span class="nm">Alcance / vistas</span><b>${fmt(x.alcance30)}</b></li>
-                    <li><span class="nm">Última</span><b>${esc(cuando(x.ultima))}</b></li>
-                  </ul></article>`;
-            }).join('');
-            $('#rev-act').textContent = `Datos de Revelado · actualizado ${new Date(d.generado).toLocaleTimeString('es-GT', { timeZone: 'America/Guatemala', hour: 'numeric', minute: '2-digit' })}`;
-        } catch { $('#rev-kpis').innerHTML = '<article class="card kpi"><span class="l">Revelado</span><span class="err">No se pudo cargar.</span></article>'; }
+            $('#rev-redes').innerHTML = `<table class="dtable"><thead><tr><th>Red</th><th>Cuenta</th><th class="n">Publicadas</th><th class="n">Likes</th><th class="n">Comentarios</th><th class="n">Alcance</th><th>Última</th></tr></thead><tbody>${
+                d.redes.map((x) => {
+                    const [txt, col] = CUENTA[x.cuenta] || [x.cuenta, 'var(--muted)'];
+                    return `<tr><td>${RED[x.red]}</td><td><i class="dot" style="background:${col}"></i>${txt}</td><td class="n">${fmt(x.publicadas30)}</td><td class="n">${fmt(x.likes30)}</td><td class="n">${fmt(x.comentarios30)}</td><td class="n">${fmt(x.alcance30)}</td><td>${x.ultima ? esc(cuando(x.ultima)) : '—'}</td></tr>`;
+                }).join('')}</tbody></table>
+                <p class="note" style="padding:10px 16px 16px">${d.modo_prueba ? 'Modo prueba: nada se publica de verdad. ' : ''}Las métricas se toman a la 1 h, 6 h, 1 día, 3 días, 1 semana, 1 y 3 meses de cada publicación.</p>`;
+            const dias = [...(d.dias || [])].sort((a, b) => b.puntaje - a.puntaje);
+            const max = Math.max(1, ...dias.map((x) => x.puntaje));
+            $('#rev-dias').innerHTML = dias.length
+                ? `<ul class="mlist">${dias.map((x, i) => `<li><span class="pos">${i + 1}</span><span class="nm">${DIAS[x.dia]}${(d.mejores_dias || []).includes(x.dia) ? '' : ' <span style="color:var(--muted)">(no publica)</span>'}</span><b>${x.puntaje.toFixed(2)}× <em>· ${fmt(x.n)} posts</em></b><span class="bar"><i style="width:${Math.max(2, (x.puntaje / max) * 100)}%;${(d.mejores_dias || []).includes(x.dia) ? '' : 'opacity:.35'}"></i></span></li>`).join('')}</ul>
+                   <p class="note" style="padding:0 16px 16px">Publica ${(d.mejores_dias || []).length} días por semana a las ${esc((d.mejores_horas || []).join(' y ') || '—')}. 1× = lo normal para tu cuenta.</p>`
+                : '<p class="empty-note">Aún sin datos de horarios.</p>';
+        } catch {
+            $('#rev-kpis').innerHTML = '<article class="card kpi"><span class="l">Revelado</span><span class="err">No se pudo cargar.</span></article>';
+        }
     }
 
     // ---------- Consumo de planes gratis (Cloudflare y GitHub, datos oficiales)
@@ -583,10 +586,12 @@ export function paginaPanel({ email, sinDatos }) {
     ${card('Neuronas por app <span class="card-sub">por día · últimos 30 días</span>', '<div class="mini"><canvas id="c-ia" role="img" aria-label="Neuronas por app y día"></canvas></div><div class="leyenda" id="ia-ley"></div>')}
   </section>
 
-  <h2>Revelado <span class="card-sub">publicaciones en Instagram, Facebook y Threads</span></h2>
-  <div class="sec-meta"><span id="rev-act"></span><a class="btn" href="https://revelado.selvinmejia.com" target="_blank" rel="noopener">Abrir Revelado</a></div>
+  <h2>Revelado · últimos 30 días</h2>
   <section class="kpis" id="rev-kpis"><article class="card kpi"><span class="l">Revelado</span><span class="s">Cargando…</span></article></section>
-  <section class="grid-3" id="rev-redes"></section>
+  <section class="grid-mapa">
+    ${card('Por red <span class="card-sub">Instagram, Facebook y Threads</span>', '<div id="rev-redes" style="overflow-x:auto"></div>')}
+    ${card('Cuándo publica <span class="card-sub">aprendido de tu historial</span>', '<div id="rev-dias"></div>')}
+  </section>
 
   <h2>Visitas al sitio</h2>
   <section class="kpis" id="kpis"></section>
