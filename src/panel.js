@@ -97,6 +97,7 @@ const ESTILO = `<style>
 .mlist li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 13px; color: var(--text-2); }
 .mlist .pos { font: 11px var(--mono); color: var(--muted); text-align: right; }
 .mlist .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mlist.kv li { grid-template-columns: minmax(0, 1fr) auto; }
 .mlist .bar { grid-column: 2 / 4; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; margin-top: -5px; }
 .mlist .bar i { display: block; height: 100%; border-radius: 2px; background: var(--cyan); }
 .mlist b { font: 600 12.5px var(--mono); color: var(--text); }
@@ -151,12 +152,12 @@ function clientePanel(INICIO) {
     const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
     const dark = () => document.documentElement.dataset.theme !== 'light';
     const C = () => (dark()
-        ? { bar: '#22d3ee', hover: '#67e8f9', b2: '#fb923c', text: '#a3afbd', muted: '#6b7785', grid: 'rgba(255,255,255,0.06)', axis: 'rgba(255,255,255,0.12)', tipBg: '#0d1117', tipBorder: 'rgba(34,211,238,0.35)', tipTitle: '#e6edf3',
+        ? { bar: '#22d3ee', hover: '#67e8f9', b2: '#fb923c', b3: '#f472b6', text: '#a3afbd', muted: '#6b7785', grid: 'rgba(255,255,255,0.06)', axis: 'rgba(255,255,255,0.12)', tipBg: '#0d1117', tipBorder: 'rgba(34,211,238,0.35)', tipTitle: '#e6edf3',
             seq: ['#155e75', '#0e7490', '#0891b2', '#22d3ee', '#a5f3fc'] }
-        : { bar: '#0891b2', hover: '#0e7490', b2: '#ea580c', text: '#475569', muted: '#64748b', grid: 'rgba(15,23,42,0.07)', axis: 'rgba(15,23,42,0.15)', tipBg: '#ffffff', tipBorder: 'rgba(8,145,178,0.4)', tipTitle: '#0b1220',
+        : { bar: '#0891b2', hover: '#0e7490', b2: '#ea580c', b3: '#db2777', text: '#475569', muted: '#64748b', grid: 'rgba(15,23,42,0.07)', axis: 'rgba(15,23,42,0.15)', tipBg: '#ffffff', tipBorder: 'rgba(8,145,178,0.4)', tipTitle: '#0b1220',
             seq: ['#67e8f9', '#22d3ee', '#0891b2', '#0e7490', '#164e63'] });
 
-    const PROYECTO = { packetlens: 'PacketLens', netkit: 'NetKit', aves: 'Diario de Aves', secreto: 'Amigo Secreto', mired: 'Mi Red' };
+    const PROYECTO = { packetlens: 'PacketLens', netkit: 'NetKit', aves: 'Diario de Aves', secreto: 'Amigo Secreto', mired: 'Mi Red', gastos: 'Gastos', redessociales: 'Revelado' };
     const LLEGAN = { directo: 'Directo (link o favorito)', linkedin: 'LinkedIn', facebook: 'Facebook', instagram: 'Instagram', x: 'X (Twitter)', google: 'Google', bing: 'Bing', duckduckgo: 'DuckDuckGo', whatsapp: 'WhatsApp', github: 'GitHub', youtube: 'YouTube', tiktok: 'TikTok', reddit: 'Reddit', sitio: 'Tus otros sitios', otro: 'Otros sitios' };
     const DISP = { escritorio: 'Computadora', movil: 'Teléfono', tablet: 'Tablet' };
     const NAV = { chrome: 'Chrome', safari: 'Safari', edge: 'Edge', firefox: 'Firefox', opera: 'Opera', samsung: 'Samsung Internet', otro: 'Otro' };
@@ -341,7 +342,7 @@ function clientePanel(INICIO) {
     }
 
     // ---------- IA de Cloudflare por app (cada app mide sus tokens; se compara con el dato oficial)
-    const colorApp = (id) => (id === 'packetlens' ? C().bar : C().b2); // los mismos dos colores de las demás gráficas
+    const colorApp = (id) => (id === 'packetlens' ? C().bar : id === 'redessociales' ? C().b3 : C().b2);
     let iaChart = null, oficialHoy = null, iaApps = 0;
     const nivel = (p) => (p >= 100 ? ' lleno' : p >= 80 ? ' alto' : '');
     function compararOficial() {
@@ -369,7 +370,7 @@ function clientePanel(INICIO) {
                 <span class="s"><span class="pct">${p}%</span> de la cuota gratis diaria</span>
               </div>
               <ul class="mlist">${orden.map((a, i) => `<li><span class="pos">${i + 1}</span><span class="nm"><i class="dot" style="background:${colorApp(a.id)}"></i>${esc(a.nombre)}${a.ok ? '' : ' (sin datos)'}</span><b>${fmt(a.hoy)} <em>hoy · ${fmt(mes(a))} en 30 días</em></b><span class="bar"><i style="width:${Math.max(2, pct(mes(a), total30))}%;background:${colorApp(a.id)}"></i></span></li>`).join('')}</ul>
-              <p class="note">Cada app mide sus tokens reales con la tarifa publicada.<span id="ia-oficial"></span> Si se agota, Gastos usa su modo básico y PacketLens avisa.</p>`;
+              <p class="note">Cada app mide sus tokens reales con la tarifa publicada.<span id="ia-oficial"></span> Si se agota, Gastos usa su modo básico, PacketLens avisa y Revelado reintenta los borradores más tarde.</p>`;
             compararOficial();
             if (iaChart) iaChart.destroy();
             const c = C();
@@ -389,6 +390,39 @@ function clientePanel(INICIO) {
             });
             $('#ia-ley').innerHTML = d.apps.map((a) => `<i style="background:${colorApp(a.id)};width:10px"></i><span>${esc(a.nombre)}</span>`).join('');
         } catch { $('#ia-hoy').innerHTML = '<div class="empty-note">No se pudo cargar el consumo de IA.</div>'; }
+    }
+
+    // ---------- Revelado (por service binding: solo números, nunca tokens ni textos)
+    const RED = { instagram: 'Instagram', facebook: 'Facebook', threads: 'Threads' };
+    const CUENTA = { ok: ['conectada', 'var(--green)'], reconnect: ['reconectar', 'var(--red)'], sin_conectar: ['sin conectar', 'var(--amber)'] };
+    const cuando = (ms) => (ms ? new Date(ms).toLocaleString('es-GT', { timeZone: 'America/Guatemala', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
+    async function cargarRevelado() {
+        try {
+            const r = await fetch('/panel/api/revelado', { cache: 'no-store' });
+            if (!r.ok) throw new Error();
+            const d = await r.json();
+            const inter = d.redes.reduce((s, x) => s + x.likes30 + x.comentarios30, 0);
+            const alcance = d.redes.reduce((s, x) => s + x.alcance30, 0);
+            $('#rev-kpis').innerHTML = [
+                `<article class="card kpi"><span class="l">Publicadas · 30 días</span><span class="v">${fmt(d.publicadas30)}</span><span class="s">${d.redes.map((x) => `${RED[x.red]} ${fmt(x.publicadas30)}`).join(' · ')}</span></article>`,
+                `<article class="card kpi"><span class="l">En cola</span><span class="v">${fmt(d.en_cola)}</span><span class="s">${d.proxima ? `próxima: ${esc(cuando(d.proxima))}` : `${fmt(d.borradores)} borradores sin aprobar`}</span></article>`,
+                `<article class="card kpi"><span class="l">Interacciones · 30 días</span><span class="v">${fmt(inter)}</span><span class="s">${alcance ? `alcance ${fmt(alcance)}` : 'likes + comentarios'}</span></article>`,
+                `<article class="card kpi${d.modo_prueba ? ' alto' : ''}"><span class="l">Modo</span><span class="v" style="font-size:20px">${d.modo_prueba ? '<span class="pct">prueba</span>' : 'publicando'}</span><span class="s">${d.mejores_horas.length ? `mejores horas: ${esc(d.mejores_horas.join(', '))}` : `historial: ${fmt(d.historial)} posts de IG`}</span></article>`,
+            ].join('');
+            $('#rev-redes').innerHTML = d.redes.map((x) => {
+                const [txt, col] = CUENTA[x.cuenta] || [x.cuenta, 'var(--muted)'];
+                return `<article class="card"><header class="card-head"><h3>${RED[x.red]} <span class="card-sub" style="color:${col}">● ${txt}</span></h3></header>
+                  <ul class="mlist kv">
+                    <li><span class="nm">Publicadas (30 días)</span><b>${fmt(x.publicadas30)}</b></li>
+                    <li><span class="nm">Likes</span><b>${fmt(x.likes30)}</b></li>
+                    <li><span class="nm">Comentarios</span><b>${fmt(x.comentarios30)}</b></li>
+                    <li><span class="nm">${x.red === 'facebook' ? 'Compartidas' : 'Guardados y compartidas'}</span><b>${fmt(x.otras30)}</b></li>
+                    <li><span class="nm">Alcance / vistas</span><b>${fmt(x.alcance30)}</b></li>
+                    <li><span class="nm">Última</span><b>${esc(cuando(x.ultima))}</b></li>
+                  </ul></article>`;
+            }).join('');
+            $('#rev-act').textContent = `Datos de Revelado · actualizado ${new Date(d.generado).toLocaleTimeString('es-GT', { timeZone: 'America/Guatemala', hour: 'numeric', minute: '2-digit' })}`;
+        } catch { $('#rev-kpis').innerHTML = '<article class="card kpi"><span class="l">Revelado</span><span class="err">No se pudo cargar.</span></article>'; }
     }
 
     // ---------- Consumo de planes gratis (Cloudflare y GitHub, datos oficiales)
@@ -512,6 +546,7 @@ function clientePanel(INICIO) {
     cargar();
     cargarAct();
     cargarIA();
+    cargarRevelado();
     cargarConsumo();
 }
 
@@ -547,6 +582,11 @@ export function paginaPanel({ email, sinDatos }) {
     ${card('Cuota de hoy <span class="card-sub" id="ia-reinicio"></span>', '<div id="ia-hoy"></div>').replace('class="card"', 'class="card ia-card"')}
     ${card('Neuronas por app <span class="card-sub">por día · últimos 30 días</span>', '<div class="mini"><canvas id="c-ia" role="img" aria-label="Neuronas por app y día"></canvas></div><div class="leyenda" id="ia-ley"></div>')}
   </section>
+
+  <h2>Revelado <span class="card-sub">publicaciones en Instagram, Facebook y Threads</span></h2>
+  <div class="sec-meta"><span id="rev-act"></span><a class="btn" href="https://revelado.selvinmejia.com" target="_blank" rel="noopener">Abrir Revelado</a></div>
+  <section class="kpis" id="rev-kpis"><article class="card kpi"><span class="l">Revelado</span><span class="s">Cargando…</span></article></section>
+  <section class="grid-3" id="rev-redes"></section>
 
   <h2>Visitas al sitio</h2>
   <section class="kpis" id="kpis"></section>

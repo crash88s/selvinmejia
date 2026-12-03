@@ -134,6 +134,21 @@ window.CONTENIDO = {
             etiquetas: ['Cloudflare Workers', 'Workers AI', 'D1', 'Web Push'],
         },
         {
+            id: 'redessociales',
+            lema: { es: 'Tus fotos de viaje, publicadas solas', en: 'Your travel photos, posted on their own' },
+            color: 'rosa',
+            url: 'https://revelado.selvinmejia.com',
+            privado: true,
+            beta: true,
+            nombre: { es: 'Revelado', en: 'Revelado' },
+            tipo: { es: 'privado · redes sociales', en: 'private · social media' },
+            desc: {
+                es: 'Subo las fotos ya editadas y la IA escribe el texto de Instagram, Facebook y Threads con mi estilo, elige la mejor hora y las publica cuando yo apruebo.',
+                en: 'I upload my edited photos and AI writes the Instagram, Facebook and Threads captions in my style, picks the best time and posts them once I approve.',
+            },
+            etiquetas: ['Cloudflare Workers', 'Workers AI', 'Graph API', 'Threads API'],
+        },
+        {
             id: 'mired',
             lema: { es: 'La red de la casa, bajo control', en: 'The home network, under control' },
             color: 'naranja',
@@ -163,6 +178,15 @@ window.CONTENIDO = {
     ],
 
     banco: [
+        {
+            nombre: { es: 'Revelado · beta', en: 'Revelado · beta' },
+            desc: {
+                es: 'Publicador de fotos de viaje para Instagram, Facebook y Threads: yo edito y apruebo; la app escribe con mi estilo (aprendido de 458 publicaciones), recorta para cada red, elige la hora con mis métricas y publica. Ya conectado a las tres redes; falta la primera tanda real.',
+                en: 'Travel photo publisher for Instagram, Facebook and Threads: I edit and approve; the app writes in my style (learned from 458 posts), crops for each network, picks the time from my metrics and posts. Connected to all three networks; first real batch coming up.',
+            },
+            estado: 'beta',
+            progreso: 80,
+        },
         {
             nombre: { es: 'Gastos · beta', en: 'Expenses · beta' },
             desc: {

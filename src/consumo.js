@@ -14,7 +14,7 @@ export const LIMITES = {
 };
 
 // Nombres amigables
-const WORKER = { selvinmejia: 'selvinmejia.com', gastos: 'Gastos', tshoot: 'PacketLens', netkit: 'NetKit', aves: 'Diario de Aves', 'amigo-secreto': 'Amigo Secreto', mired: 'Mi Red', 'pronostico-mellizos': 'Pronóstico mellizos' };
+const WORKER = { selvinmejia: 'selvinmejia.com', gastos: 'Gastos', tshoot: 'PacketLens', netkit: 'NetKit', aves: 'Diario de Aves', 'amigo-secreto': 'Amigo Secreto', mired: 'Mi Red', 'pronostico-mellizos': 'Pronóstico mellizos', revelado: 'Revelado' };
 const BASE = {
     '5ada0bbe-bbf7-4aec-8f5e-d350746ef591': 'Gastos',
     '77498241-4e08-45a8-a0f5-be5b0b9015b6': 'NetKit',
@@ -23,8 +23,9 @@ const BASE = {
     '816a4172-cc52-4a8b-878f-a5e54fb819a9': 'PacketLens',
     '36e95cc6-0b22-4071-b67c-1967dd836b0d': 'Amigo Secreto',
     '444483db-afba-4956-b7d8-137802a55ed0': 'Pronóstico mellizos',
+    'b3eb1c58-3dae-4ca3-8378-7d5acfdd8775': 'Revelado',
 };
-const REPO = { bird: 'Diario de Aves', packetlens: 'PacketLens', gastos: 'Gastos', netkit: 'NetKit', mired: 'Mi Red', selvinmejia: 'selvinmejia.com', 'pronostico-mellizos': 'Pronóstico mellizos', 'mired-respaldo': 'Mi Red (respaldo)' };
+const REPO = { bird: 'Diario de Aves', packetlens: 'PacketLens', gastos: 'Gastos', netkit: 'NetKit', mired: 'Mi Red', selvinmejia: 'selvinmejia.com', 'pronostico-mellizos': 'Pronóstico mellizos', 'mired-respaldo': 'Mi Red (respaldo)', redessociales: 'Revelado' };
 
 const diaUTC = (ms = Date.now()) => new Date(ms).toISOString().slice(0, 10);
 const sumar = (mapa, clave, n) => { mapa[clave] = (mapa[clave] || 0) + (Number(n) || 0); };
