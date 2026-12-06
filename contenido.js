@@ -81,7 +81,7 @@ window.CONTENIDO = {
         {
             id: 'packetlens',
             lema: { es: 'Wireshark explicado en segundos', en: 'Wireshark explained in seconds' },
-            color: 'azul',
+            color: 'packetlens',
             url: 'https://packetlens.selvinmejia.com',
             nombre: { es: 'PacketLens', en: 'PacketLens' },
             tipo: { es: 'herramienta · redes', en: 'tool · networking' },
@@ -94,7 +94,7 @@ window.CONTENIDO = {
         {
             id: 'netkit',
             lema: { es: '16 herramientas de red, gratis', en: '16 free network tools' },
-            color: 'ambar',
+            color: 'netkit',
             url: 'https://netkit.selvinmejia.com',
             nombre: { es: 'NetKit', en: 'NetKit' },
             tipo: { es: 'herramientas · redes', en: 'tools · networking' },
@@ -107,7 +107,7 @@ window.CONTENIDO = {
         {
             id: 'aves',
             lema: { es: "Las aves que cantan hoy en Guatemala", en: "Today's birdsong in Guatemala" },
-            color: 'verde',
+            color: 'aves',
             url: 'https://aves.selvinmejia.com',
             nombre: { es: 'Diario de Aves', en: 'Bird Diary' },
             tipo: { es: 'sensor · bioacústica', en: 'sensor · bioacoustics' },
@@ -120,7 +120,7 @@ window.CONTENIDO = {
         {
             id: 'gastos',
             lema: { es: 'Tus finanzas personales, por voz', en: 'Your personal finances, by voice' },
-            color: 'violeta',
+            color: 'gastos',
             url: 'https://gastos.selvinmejia.com',
             privado: true,
             beta: true,
@@ -135,7 +135,7 @@ window.CONTENIDO = {
         {
             id: 'redessociales',
             lema: { es: 'Tus fotos de viaje, publicadas solas', en: 'Your travel photos, posted on their own' },
-            color: 'turquesa',
+            color: 'revelado',
             url: 'https://revelado.selvinmejia.com',
             privado: true,
             beta: true,
@@ -150,7 +150,7 @@ window.CONTENIDO = {
         {
             id: 'mired',
             lema: { es: 'La red de la casa, bajo control', en: 'The home network, under control' },
-            color: 'naranja',
+            color: 'mired',
             url: 'https://mired.selvinmejia.com',
             privado: true,
             nombre: { es: 'Mi Red', en: 'My Network' },
@@ -160,19 +160,6 @@ window.CONTENIDO = {
                 en: 'The home router, monitored, with no open ports.',
             },
             etiquetas: ['Cloudflare Tunnel', 'Cloudflare Access', 'Node.js'],
-        },
-        {
-            id: 'secreto',
-            lema: { es: 'Tu intercambio de regalos, sin enredos', en: 'Your gift exchange, sorted' },
-            color: 'corinto',
-            url: 'https://secreto.selvinmejia.com',
-            nombre: { es: 'Amigo Secreto', en: 'Secret Santa' },
-            tipo: { es: 'app · temporada', en: 'app · seasonal' },
-            desc: {
-                es: 'Sorteo, listas de deseos y mensajes anónimos para tu intercambio.',
-                en: 'Draw, wish lists and anonymous messages for your gift exchange.',
-            },
-            etiquetas: [{ es: 'Sorteo', en: 'Draw' }, { es: 'Listas de Deseos', en: 'Wish Lists' }, { es: 'Mensajes Anónimos', en: 'Anonymous Messages' }],
         },
     ],
 

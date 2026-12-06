@@ -123,13 +123,6 @@
     /* ----------------------------------------------------------- helpers */
     const svcEstado = (id) => (estado && estado.servicios ? estado.servicios.find((s) => s.id === id) : null);
     const barras = (ms) => (ms < 300 ? 4 : ms < 700 ? 3 : ms < 1500 ? 2 : 1);
-    function diasNavidad() {
-        const hoy = fechaGT();
-        const [y] = hoy.split('-').map(Number);
-        let nav = `${y}-12-25`;
-        if (hoy > nav) nav = `${y + 1}-12-25`;
-        return Math.round((Date.parse(nav) - Date.parse(hoy)) / 86400e3);
-    }
 
     /* ------------------------------------------------------------ panel */
     function renderPanel() {
@@ -161,12 +154,20 @@
         tic();
     }
 
+    // Bitácora: el nombre de cada app (no su id interno) y su color, el mismo de su tarjeta
+    const COLOR_ORIGEN = { packetlens: 'packetlens', netkit: 'netkit', aves: 'aves', sonda: 'aves', gastos: 'gastos', redessociales: 'revelado', mired: 'mired' };
+    function nombreOrigen(id) {
+        if (id === 'selvinmejia' || id === 'selvinmejia.com') return 'selvinmejia.com';
+        const s = C.servicios.find((x) => x.id === id);
+        return s ? L(s.nombre) : id;
+    }
+    const colorOrigen = (id) => (COLOR_ORIGEN[id] ? ` style="color:var(--c-${COLOR_ORIGEN[id]})"` : '');
+
     /* ----------------------------------------------------------- tarjetas */
     const ICONO_SVC = {
         packetlens: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/><path d="M6.5 10.5h1.6l1.2-2.6 2 5.2 1.2-2.6h1.5"/></svg>',
         netkit: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18M10 12.5v2h4v-2"/></svg>',
         aves: '<svg viewBox="0 0 24 24"><path d="M16 7.5a3 3 0 0 0-5.8 1.1L4 13.5c2.5 3 7 3.6 10 1.3A6.5 6.5 0 0 0 16.6 9"/><path d="m16 7.5 3.5 1-3 .9"/><path d="m9 17-1 3.5M12 17.2l.5 3.3"/></svg>',
-        secreto: '<svg viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 9h19M12 9v11.5"/><path d="M12 9c-1.5-3.5-5.5-4.5-5.5-1.8C6.5 9 12 9 12 9Zm0 0c1.5-3.5 5.5-4.5 5.5-1.8C17.5 9 12 9 12 9Z"/></svg>',
         mired: '<svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9 14.2a4.3 4.3 0 0 1 6 0M10.6 16.4a2 2 0 0 1 2.8 0"/></svg>',
         gastos: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5"/><circle cx="11.6" cy="11.6" r="1.8"/><path d="m12.9 12.9 1.6 1.6"/><path d="M4.5 9a8 8 0 0 0 0 6M2 7.5a11 11 0 0 0 0 9M19.5 9a8 8 0 0 1 0 6M22 7.5a11 11 0 0 1 0 9"/></svg>',
         redessociales: '<svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13.5" rx="2.5"/><path d="M8.5 6.5 10 4h4l1.5 2.5"/><circle cx="12" cy="13.2" r="3.6"/><path d="M17.5 9.5h.01"/></svg>',
@@ -208,10 +209,6 @@
                 if (s.bateria != null) det.push(`${s.cargando ? '⚡' : '🔋'} ${s.bateria} %`);
             }
             return [cls, `${esc(t('sonda.titulo'))} <b>${esc(t('sonda.' + s.estado))}</b>`, det.join(' · ')];
-        },
-        secreto() {
-            const d = diasNavidad();
-            return ['', d === 0 ? `<b>🎄 ${esc(t('sec.hoy'))}</b>` : `<b>${num(d)}</b> ${esc(t('sec.faltan'))}`, ''];
         },
         mired() {
             const st = svcEstado('mired');
@@ -305,7 +302,7 @@
         const todos = [...vivos, ...fijos];
         $('#log').innerHTML = todos.slice(0, logVisibles).map((e) =>
             `<li class="${e.vivo ? 'vivo-evt' : ''}"><span class="t">${esc(e.t)}</span><span class="n ${esc(e.nivel)}">${esc(e.nivel)}</span>
-             <span class="m"><span class="o">${esc(e.origen)}:</span>${esc(e.texto)}</span></li>`).join('');
+             <span class="m"><span class="o"${colorOrigen(e.origen)}>${esc(nombreOrigen(e.origen))}:</span>${esc(e.texto)}</span></li>`).join('');
         const btn = $('#log-mas');
         const quedan = todos.length - logVisibles;
         btn.hidden = todos.length <= MAX_BITACORA;
@@ -417,6 +414,29 @@
     apoyo.addEventListener('click', (e) => { if (e.target === apoyo) cerrarApoyo(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !apoyo.hidden) { e.stopImmediatePropagation(); cerrarApoyo(); } }, true);
 
+    /* ======================================== NAVEGACIÓN (sección actual) */
+    (function seccionActual() {
+        const enlaces = [...document.querySelectorAll('.nav a[data-sec]')];
+        const secciones = enlaces.map((a) => document.getElementById(a.dataset.sec)).filter(Boolean);
+        if (!secciones.length || !('IntersectionObserver' in window)) return;
+        const visibles = new Map();
+        const marcar = () => {
+            let mejor = null;
+            for (const s of secciones) if ((visibles.get(s.id) || 0) > 0 && (!mejor || visibles.get(s.id) > visibles.get(mejor))) mejor = s.id;
+            enlaces.forEach((a) => {
+                const on = a.dataset.sec === mejor;
+                a.classList.toggle('activo', on);
+                if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+                if (on && a.parentElement.scrollWidth > a.parentElement.clientWidth) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            });
+        };
+        const io = new IntersectionObserver((entradas) => {
+            for (const e of entradas) visibles.set(e.target.id, e.isIntersecting ? e.intersectionRatio * Math.min(1, innerHeight / Math.max(1, e.boundingClientRect.height)) : 0);
+            marcar();
+        }, { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1], rootMargin: '-70px 0px -35% 0px' });
+        secciones.forEach((s) => io.observe(s));
+    })();
+
     /* ================================================ HUEVOS DE PASCUA */
     const ALIAS_EXTRA = {};
     const HUEVOS = {
@@ -425,16 +445,12 @@
         rpo: { nombre: 'Ready Player One', pista: { es: 'Un código clásico de consola, en la página.', en: 'A classic console code, on the page.' } },
         spiderman: { nombre: 'Spider-Man', pista: { es: 'Pide poderes de administrador.', en: 'Ask for admin powers.' } },
         ironman: { nombre: 'Iron Man', pista: { es: 'Llama al asistente de Tony.', en: "Call Tony's assistant." } },
-        avengers: { nombre: 'Avengers', pista: { es: 'Reúne a todo el equipo.', en: 'Assemble the whole team.' } },
-        saw: { nombre: 'SAW', pista: { es: 'Alguien quiere jugar un juego.', en: 'Someone wants to play a game.' } },
         rapido: { nombre: 'Rápido y furioso', pista: { es: 'Un botón de óxido nitroso.', en: 'A nitrous oxide button.' } },
         tortugas: { nombre: 'Tortugas Ninja', pista: { es: 'Una palabra de surfistas y pizza.', en: 'A surfer word and pizza.' } },
         gadget: { nombre: 'Inspector Gadget', pista: { es: 'Go-go… ¿qué?', en: 'Go-go… what?' } },
-        rangers: { nombre: 'Power Rangers', pista: { es: 'Es hora de transformarse.', en: "It's that time." } },
         pokemon: { nombre: 'Pokémon', pista: { es: 'Consulta la enciclopedia de bolsillo.', en: 'Check the pocket encyclopedia.' } },
-        naruto: { nombre: 'Naruto', pista: { es: '¡De veras!', en: 'Believe it!' } },
-        dbz: { nombre: 'Dragon Ball Z', pista: { es: 'Carga la técnica de la tortuga.', en: "Charge the turtle's technique." } },
-        deathnote: { nombre: 'Death Note', pista: { es: 'Borra todo a la fuerza.', en: 'Force-delete everything.' } },
+        gta: { nombre: 'GTA San Andreas', pista: { es: 'Un truco de San Andreas (salud, chaleco y dinero), tecleado en la página.', en: 'A San Andreas cheat (health, armor and money), typed on the page.' } },
+        cisco: { nombre: 'Cisco IOS', pista: { es: 'Entra a modo privilegiado, como en cualquier router.', en: 'Enter privileged mode, like on any router.' } },
     };
     const encontrados = new Set();
     try { JSON.parse(localStorage.getItem('sm.huevos') || '[]').forEach((x) => HUEVOS[x] && encontrados.add(x)); } catch (e) {}
@@ -492,15 +508,17 @@
         rpo: () => lluviaEmoji(['🥚', '🥚', '🗝️', '🏆']),
         spiderman: () => capa('fx-telarana', '<svg viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.4"><path d="M200 0 0 200M200 0 60 200M200 0 130 200M200 0 0 130M200 0 0 60M200 0 0 0"/><path d="M170 0q-4 26 30 30M130 0q-8 62 70 70M88 0q-12 100 112 112M45 0q-14 140 155 155"/></g></svg>', 4200),
         ironman: () => capa('fx-hud', '<i></i><i></i><i></i><b class="mono">J.A.R.V.I.S. · ONLINE</b>', 3200),
-        avengers: () => lluviaEmoji(['⚡', '🛡️', '🔨', '💎', '🕷️']),
-        saw: () => capa('fx-saw', '<b class="mono">¿QUIERES JUGAR UN JUEGO?</b>'.replace('¿QUIERES JUGAR UN JUEGO?', ES() ? '¿QUIERES JUGAR UN JUEGO?' : 'DO YOU WANT TO PLAY A GAME?'), 2600),
         rapido: () => cruzar('🏎️', 'rapido'),
         tortugas: () => lluviaEmoji(['🍕', '🍕', '🐢']),
         gadget: () => cruzar('🚁', 'gadget'),
         pokemon: () => bocadilloPollito(ES() ? '¡Pío! ⚡' : 'Peep! ⚡'),
-        naruto: () => lluviaEmoji(['🍥', '🍜', '🍥'], 20),
-        dbz: () => capa('fx-rayo', '<i></i>', 1600),
-        deathnote: () => capa('fx-manzana', '<i>🍎</i>', 2600),
+        gta: () => capa('fx-gta', `<b>${ES() ? 'TRUCO ACTIVADO' : 'CHEAT ACTIVATED'}</b><i>+$250,000</i><span>★★★★★★</span>`, 3200),
+        cisco: () => capa('fx-cisco mono', [
+            '%LINK-3-UPDOWN: Interface Selvin0/0, changed state to up',
+            '%LINEPROTO-5-UPDOWN: Line protocol on Interface Cafe0/1, changed state to up',
+            '%OSPF-5-ADJCHG: Process 1, Nbr 10.88.0.2 on Gi0/0 from LOADING to FULL',
+            '%SYS-5-CONFIG_I: Configured from console by selvin on vty0',
+        ].map((x, i) => `<p style="animation-delay:${i * 0.35}s">${x}</p>`).join(''), 4600),
     };
 
     // Lluvia de Matrix en toda la página (unos segundos)
@@ -549,7 +567,7 @@
     }
 
     // Códigos escritos en cualquier parte de la página (sin abrir la terminal)
-    const CODIGOS = { matrix: 'matrix', delorean: 'bttf', morph: 'rangers', cowabunga: 'tortugas', jarvis: 'ironman', kamehameha: 'dbz', dattebayo: 'naruto', pikachu: 'pokemon', avengers: 'avengers', jigsaw: 'saw', gadget: 'gadget', spidey: 'spiderman', ryuk: 'deathnote', toretto: 'rapido' };
+    const CODIGOS = { matrix: 'matrix', delorean: 'bttf', cowabunga: 'tortugas', jarvis: 'ironman', pikachu: 'pokemon', gadget: 'gadget', spidey: 'spiderman', toretto: 'rapido', hesoyam: 'gta' };
     let tecleo = '';
     document.addEventListener('keydown', (e) => {
         if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '') || e.metaKey || e.ctrlKey || e.key.length !== 1) return;
@@ -558,7 +576,6 @@
             if (tecleo.endsWith(palabra)) {
                 tecleo = '';
                 if (id === 'matrix') lluviaMatrix();
-                if (id === 'rangers') { root.classList.add('ranger'); setTimeout(() => root.classList.remove('ranger'), 3200); }
                 if (id === 'bttf') { document.body.classList.add('flash'); setTimeout(() => document.body.classList.remove('flash'), 700); }
                 huevo(id);
             }
@@ -571,7 +588,7 @@
     const av = $('.avatar');
     if (av) av.addEventListener('mouseenter', () => { av.querySelector('title').textContent = ES() ? 'Sigue al pollito blanco… (5 clics)' : 'Follow the white chick… (5 clicks)'; }, { once: true });
     try {
-        console.log('%c🥚 ¿Curioseando el código? Hay 15 huevos de pascua escondidos.\n%cAbre la terminal con ` y escribe: huevos\n…o prueba el código Konami. ↑↑↓↓←→←→BA',
+        console.log(`%c🥚 ¿Curioseando el código? Hay ${Object.keys(HUEVOS).length} huevos de pascua escondidos.\n%cAbre la terminal con \` y escribe: huevos\n…o prueba el código Konami. ↑↑↓↓←→←→BA`,
             'font: 600 14px system-ui; color: #fbbf24', 'font: 13px ui-monospace, monospace; color: #22d3ee');
     } catch (e) {}
 
@@ -616,6 +633,7 @@
         setTimeout(() => input.focus(), 20);
     }
     function cerrarTerm() {
+        if (ciscoEnable) { ciscoEnable = false; $('.prompt').textContent = 'selvin@noc:~$'; } // sale de modo privilegiado (huevo de Cisco)
         term.hidden = true;
         document.body.style.overflow = '';
         if (focoPrevio && focoPrevio.focus) focoPrevio.focus();
@@ -776,11 +794,11 @@
         apoyar() { linea(`<span class="v">♥</span> ${esc(t('apoyo.titulo'))}`); abrirApoyo('terminal'); },
         rm(args) {
             if (!args.join(' ').includes('-rf')) return linea(`<span class="e">rm: ${ES() ? 'permiso denegado' : 'permission denied'}</span>`);
-            linea(`<span class="v">📓 ${ES() ? 'Escribiste un nombre en la Death Note… pero era un directorio. Ryuk se ríe. Permiso denegado.' : 'You wrote a name in the Death Note… but it was a directory. Ryuk laughs. Permission denied.'}</span>`);
-            huevo('deathnote');
+            linea(`<span class="e">rm: ${ES() ? 'no se puede borrar «/»: es la red de producción. Abre un ticket de cambio primero.' : 'cannot remove "/": this is the production network. Open a change ticket first.'}</span>`);
         },
     };
     /* ------------------------------------------------- huevos de pascua */
+    let ciscoEnable = false;
     const anioAzar = () => [1885, 1955, 1985, 2015][Math.floor(Math.random() * 4)];
     Object.assign(COMANDOS, {
         huevos() {
@@ -812,15 +830,6 @@
             linea(`<span class="c">J.A.R.V.I.S.: ${ES() ? 'todos los sistemas en línea, señor. El traje está listo.' : 'all systems online, sir. The suit is ready.'}</span>`);
             huevo('ironman');
         },
-        async avengers() {
-            linea(`<b>${ES() ? 'Avengers… ¡reúnanse!' : 'Avengers… assemble!'}</b>`);
-            await COMANDOS.status();
-            huevo('avengers');
-        },
-        jigsaw() {
-            linea(`<span class="e">🎭 ${ES() ? 'Hola, visitante. ¿Quieres jugar un juego? Encuentra todos los huevos antes de que se acabe el tiempo.' : 'Hello, visitor. Do you want to play a game? Find every egg before time runs out.'}</span>`);
-            huevo('saw');
-        },
         nos() {
             linea(`<span class="c">🏎 NOS ${ES() ? 'activado' : 'engaged'}: ping → 0.25 ms</span> <span class="d">(${ES() ? 'en la vida real no' : 'not in real life'})</span>\n${ES() ? 'Lo más importante siempre será la familia.' : 'The most important thing will always be family.'}`);
             huevo('rapido');
@@ -833,37 +842,69 @@
             linea(`🕵️ <b>${ES() ? '¡Go-go-gadget terminal!' : 'Go-go-gadget terminal!'}</b>\n<span class="d">${ES() ? '…salió el helicóptero del sombrero. Otra vez.' : '…the hat helicopter came out. Again.'}</span>`);
             huevo('gadget');
         },
-        morph() {
-            linea(`<b>${ES() ? '¡Es hora de transformarse!' : "It's morphin' time!"}</b> 🔴🔵🟡🩷⚫`);
-            root.classList.add('ranger');
-            setTimeout(() => root.classList.remove('ranger'), 3200);
-            huevo('rangers');
-        },
         pokedex(args) {
             linea(`<b>Pokédex #0088 — ${ES() ? 'Pollo' : 'Pollo'}</b>\n${ES() ? 'Tipo: Normal / Red. Habilidad: troubleshooting. Evoluciona con café.' : 'Type: Normal / Network. Ability: troubleshooting. Evolves with coffee.'}\n<span class="d">${ES() ? 'Suele verse en el hombro de su entrenador.' : 'Often seen on its trainer’s shoulder.'}</span>`);
             huevo('pokemon');
         },
-        dattebayo() {
-            linea(`🍥 <b>${ES() ? '¡De veras!' : 'Believe it!'}</b> ${ES() ? 'Nunca retrocedo en un ticket: ese es mi camino ninja.' : 'I never back down from a ticket: that is my ninja way.'}`);
-            huevo('naruto');
+        hesoyam() {
+            linea(`<span class="ok">${ES() ? 'Truco activado' : 'Cheat activated'}:</span> ❤️ 100 · 🛡️ 100 · <b>+$250,000</b>
+<span class="d">${ES() ? 'Ah sh*t, here we go again. — CJ, Grove Street' : 'Ah sh*t, here we go again. — CJ, Grove Street'}</span>`);
+            huevo('gta');
         },
-        kamehameha() {
-            linea(`<span class="c">${ES() ? 'Ka… me… ha… me…' : 'Ka… me… ha… me…'}</span>`);
-            setTimeout(() => {
-                linea(`<span class="c">HAAAAA ════════════════════════▶ 💥</span>\n<span class="w">${ES() ? '¡Su nivel de pelea es de más de 8000!' : "It's over 9000!"}</span>`);
-                huevo('dbz');
-            }, 600);
+        enable() {
+            ciscoEnable = true;
+            linea(`Password: <span class="d">*****</span>  <span class="d">(${ES() ? 'cisco, como en todo laboratorio 😏' : 'cisco, like in every lab 😏'})</span>
+<b>SELVIN-NOC#</b>`);
+            $('.prompt').textContent = 'SELVIN-NOC#';
+            huevo('cisco');
         },
+        disable() {
+            ciscoEnable = false;
+            $('.prompt').textContent = 'selvin@noc:~$';
+            linea('<b>SELVIN-NOC&gt;</b>');
+        },
+        show(args) {
+            const q = args.join(' ').toLowerCase();
+            if (/^run/.test(q) || /^start/.test(q)) {
+                if (!ciscoEnable) return linea(`<span class="e">% ${ES() ? 'Comando no autorizado en modo usuario. Prueba' : 'Not authorized in user mode. Try'} </span><span class="c">enable</span>`);
+                linea([
+                    'Building configuration...', '', 'Current configuration : 2011 bytes', '!', 'version 15.9', 'hostname SELVIN-NOC', '!',
+                    'enable secret 9 $9$cafe$****************', '!',
+                    'interface GigabitEthernet0/0', ` description ${ES() ? 'Uplink a Guatemala' : 'Uplink to Guatemala'}`, ' ip address 10.88.0.1 255.255.255.0', ' no shutdown', '!',
+                    'interface Cafe0/1', ` description ${ES() ? 'Café (tráfico crítico)' : 'Coffee (critical traffic)'}`, ' bandwidth 1000000', ' priority-queue out', '!',
+                    'interface Aves0/2', ` description ${ES() ? 'Micrófono de la estación de aves' : 'Bird station microphone'}`, ' no shutdown', '!',
+                    'router ospf 1', ' network 10.88.0.0 0.0.0.255 area 0', '!',
+                    `banner motd ^C ${ES() ? 'Solo personal autorizado. Y aves.' : 'Authorized personnel only. And birds.'} ^C`, '!',
+                    'line vty 0 4', ' transport input ssh', '!', 'end',
+                ].map((l) => (l.startsWith('!') ? `<span class="d">${esc(l)}</span>` : esc(l))).join('\n'));
+                return huevo('cisco');
+            }
+            if (/^ver/.test(q)) {
+                const anios = new Date().getFullYear() - 2011;
+                return linea(`Cisco IOS Software, SELVIN-NOC (Guatemala), Version 15.9(3)M
+SELVIN-NOC uptime is ${anios} years
+${ES() ? 'Procesador: café de Huehuetenango, 2 tazas por turno' : 'Processor: Huehuetenango coffee, 2 cups per shift'}
+<span class="d">${ES() ? 'Configuración en' : 'Configuration register is'} 0x2102</span>`);
+            }
+            if (/^ip/.test(q) || /^int/.test(q)) return COMANDOS.ls();
+            linea(`<span class="d">show running-config · show version · show ip interface brief</span>`);
+        },
+        conf() {
+            if (!ciscoEnable) return linea(`<span class="e">% ${ES() ? 'Primero' : 'First'} </span><span class="c">enable</span>`);
+            linea(`<span class="w">% ${ES() ? 'Esto es un portafolio, no un router de producción. Pide ventana de mantenimiento. 😏' : 'This is a portfolio, not a production router. Request a maintenance window. 😏'}</span>`);
+        },
+        write() { linea(`Building configuration...
+<span class="ok">[OK]</span>`); },
+        reload() { linea(`Proceed with reload? [confirm] <span class="d">${ES() ? '…mejor no, hay gente viendo. 😅' : '…better not, people are watching. 😅'}</span>`); },
     });
     Object.assign(ALIAS_EXTRA, {
         neo: 'matrix', morpheus: 'matrix', morfeo: 'matrix', pill: 'pastilla',
         '88': 'flux', delorean: 'flux', doc: 'flux', marty: 'flux',
-        ironman: 'jarvis', stark: 'jarvis', assemble: 'avengers', 'reúnanse': 'avengers', vengadores: 'avengers',
-        saw: 'jigsaw', juego: 'jigsaw', familia: 'nos', family: 'nos', toretto: 'nos',
+        ironman: 'jarvis', stark: 'jarvis', familia: 'nos', family: 'nos', toretto: 'nos',
         pizza: 'cowabunga', tortugas: 'cowabunga', tmnt: 'cowabunga', 'go-go-gadget': 'gadget', inspector: 'gadget',
-        rangers: 'morph', 'morphin': 'morph', pikachu: 'pokedex', pokemon: 'pokedex', 'pokémon': 'pokedex', pollo: 'pokedex',
-        naruto: 'dattebayo', rasengan: 'dattebayo', goku: 'kamehameha', vegeta: 'kamehameha', dbz: 'kamehameha',
-        eggs: 'huevos', easter: 'huevos', spiderman: 'sudo', spidey: 'sudo', kira: 'rm', ryuk: 'rm',
+        pikachu: 'pokedex', pokemon: 'pokedex', 'pokémon': 'pokedex', pollo: 'pokedex',
+        gta: 'hesoyam', cj: 'hesoyam', grove: 'hesoyam', en: 'enable', sh: 'show', configure: 'conf', wr: 'write', 'copy': 'write', cisco: 'enable', ios: 'show',
+        eggs: 'huevos', easter: 'huevos', spiderman: 'sudo', spidey: 'sudo',
     });
 
     const ALIAS = { '?': 'help', ayuda: 'help', servicios: 'ls', services: 'ls', estado: 'status', birds: 'aves', weather: 'clima', fecha: 'date', abrir: 'open', tema: 'theme', idioma: 'lang', cls: 'clear', mail: 'contacto', email: 'contacto', correo: 'contacto', contact: 'contacto', donate: 'apoyar', support: 'apoyar', donar: 'apoyar', salir: 'exit', quit: 'exit', about: 'whoami', 'cat': 'whoami', tracert: 'traceroute' };

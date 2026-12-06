@@ -25,7 +25,6 @@ const SERVICIOS = [
     { id: 'mired', url: 'https://mired.selvinmejia.com/', privado: true },
     // Privada (finanzas de la casa): solo se revisa /health, que nunca devuelve datos financieros.
     { id: 'gastos', url: 'https://gastos.selvinmejia.com/health' },
-    { id: 'secreto', url: 'https://secreto.selvinmejia.com/' },
     // Revelado (publica las fotos de viaje en Instagram, Facebook y Threads). Privado: /api/auth/status solo dice si responde.
     { id: 'redessociales', url: 'https://revelado.selvinmejia.com/api/auth/status' },
 ];
@@ -326,7 +325,7 @@ function origenValido(request) {
 // tipo → detalles permitidos (null = cualquier palabra corta en minúsculas)
 const EVENTOS = {
     visita: new Set(['es', 'en']),
-    proyecto: new Set(['packetlens', 'netkit', 'aves', 'secreto', 'mired', 'gastos', 'redessociales']),
+    proyecto: new Set(['packetlens', 'netkit', 'aves', 'mired', 'gastos', 'redessociales']),
     terminal: new Set(['', 'boton', 'tecla']),
     comando: null,
     huevo: null,
@@ -396,7 +395,7 @@ async function evento(request, env) {
 
 /* =============================================================== avisos de publicación (bitácora automática)
    Cada publicar.sh llama a avisar.sh, que hace POST /api/deploy con la clave DEPLOY_TOKEN. */
-const PROYECTOS_DEPLOY = new Set(['packetlens', 'netkit', 'aves', 'secreto', 'mired', 'gastos', 'redessociales', 'selvinmejia']);
+const PROYECTOS_DEPLOY = new Set(['packetlens', 'netkit', 'aves', 'mired', 'gastos', 'redessociales', 'selvinmejia']);
 function mismoTexto(a, b) {
     const x = enc.encode(String(a)), y = enc.encode(String(b));
     if (x.length !== y.length) return false;

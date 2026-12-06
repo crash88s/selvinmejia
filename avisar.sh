@@ -3,7 +3,7 @@
 #
 #   bash ~/Documents/Proyectos_SGMC/selvinmejia/avisar.sh <proyecto> ["mensaje"]
 #
-#   proyecto: packetlens | netkit | aves | secreto | mired | gastos | redessociales | selvinmejia
+#   proyecto: packetlens | netkit | aves | mired | gastos | redessociales | selvinmejia
 #   mensaje:  opcional. Si no lo das, usa el título del último commit de la carpeta donde estás.
 #             Los mensajes automáticos ("Actualización (fecha)", "Publicación …") salen como "Nueva versión publicada".
 #

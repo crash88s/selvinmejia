@@ -4,9 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Selvin Mejía · NOC personal</title>
-    <meta name="description" content="Selvin Mejía, ingeniero de redes en Guatemala. Estado en vivo de sus proyectos: PacketLens, NetKit, Diario de Aves, Amigo Secreto y Mi Red.">
+    <meta name="description" content="Selvin Mejía, ingeniero de redes en Guatemala. Estado en vivo de sus proyectos: PacketLens, NetKit, Diario de Aves, Gastos, Revelado y Mi Red.">
     <meta property="og:title" content="Selvin Mejía · NOC personal">
-    <meta property="og:description" content="Estado en vivo de mis proyectos: PacketLens, NetKit, Diario de Aves, Amigo Secreto y Mi Red.">
+    <meta property="og:description" content="Estado en vivo de mis proyectos: PacketLens, NetKit, Diario de Aves, Gastos, Revelado y Mi Red.">
     <meta property="og:url" content="https://selvinmejia.com/">
     <meta property="og:type" content="website">
     <meta name="theme-color" content="#07090d">
@@ -37,11 +37,11 @@
                 <span class="brand-txt">selvinmejia<span class="dim">.com</span></span>
             </a>
             <nav class="nav" aria-label="Secciones">
-                <a href="#servicios" data-i18n="nav.servicios">Servicios</a>
-                <a href="#bitacora" data-i18n="nav.bitacora">Bitácora</a>
-                <a href="#banco" data-i18n="nav.banco">Banco de trabajo</a>
-                <a href="#perfil" data-i18n="nav.perfil">Perfil</a>
-                <a href="#contacto" data-i18n="nav.contacto">Contacto</a>
+                <a href="#servicios" data-sec="servicios"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="6.5" rx="1.6"/><rect x="3.5" y="13.5" width="17" height="6.5" rx="1.6"/><path d="M7 7.25h.01M7 16.75h.01M11 7.25h6M11 16.75h6"/></svg></span><span class="nav-n mono" aria-hidden="true">01</span><span data-i18n="nav.servicios">Servicios</span></a>
+                <a href="#bitacora" data-sec="bitacora"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h2M4 12h2M4 18h2"/><path d="M9.5 6H20M9.5 12H20M9.5 18H16"/></svg></span><span class="nav-n mono" aria-hidden="true">02</span><span data-i18n="nav.bitacora">Bitácora</span></a>
+                <a href="#banco" data-sec="banco"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5.5a3.6 3.6 0 0 0 4.4 4.4l-8.5 8.5a2.1 2.1 0 0 1-3-3l8.5-8.5"/><path d="m14.5 5.5 2-2 4 4-2 2"/></svg></span><span class="nav-n mono" aria-hidden="true">03</span><span data-i18n="nav.banco">Banco de trabajo</span></a>
+                <a href="#perfil" data-sec="perfil"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span class="nav-n mono" aria-hidden="true">04</span><span data-i18n="nav.perfil">Perfil</span></a>
+                <a href="#contacto" data-sec="contacto"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.8 7 8.2 6 8.2-6"/></svg></span><span class="nav-n mono" aria-hidden="true">05</span><span data-i18n="nav.contacto">Contacto</span></a>
             </nav>
             <div class="prefs">
                 <button type="button" class="apoyar-boton" data-apoyo="cabecera" aria-haspopup="dialog" data-i18n-attr="aria-label:apoyo.btn,title:apoyo.btn" aria-label="Apoya los proyectos" title="Apoya los proyectos">
@@ -279,8 +279,14 @@
                     </div>
                     <ul class="banco" id="banco-lista"></ul>
                     <aside class="pizarra" id="pizarra" hidden>
-                        <p class="pizarra-tit mono"><span data-i18n="pizarra.titulo">Pizarra</span> <span class="pizarra-sub" data-i18n="pizarra.sub">// ideas locas, sin fecha</span></p>
-                        <ul id="pizarra-lista"></ul>
+                        <div class="pizarra-marco">
+                            <div class="pizarra-pizarron">
+                                <p class="pizarra-tit"><span data-i18n="pizarra.titulo">Pizarra</span> <span class="pizarra-sub" data-i18n="pizarra.sub">// ideas locas, sin fecha</span></p>
+                                <ul id="pizarra-lista"></ul>
+                                <svg class="pizarra-garabato" viewBox="0 0 120 60" aria-hidden="true"><path d="M8 44c10-14 22-14 30 0s20 14 30 0 22-14 30 0"/><path d="M94 18l14 6-14 6"/><circle cx="20" cy="16" r="6"/></svg>
+                            </div>
+                            <div class="pizarra-bandeja" aria-hidden="true"><i class="tiza"></i><i class="tiza t2"></i><i class="borrador"></i></div>
+                        </div>
                     </aside>
                 </div>
             </div>

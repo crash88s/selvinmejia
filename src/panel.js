@@ -104,7 +104,36 @@ const ESTILO = `<style>
 .ia-app-top b { font: 600 12.5px var(--mono); color: var(--text); }
 .ia-app-top em { font-style: normal; font-weight: 400; color: var(--muted); }
 .ia-mini { height: 34px; margin-top: 4px; position: relative; border-bottom: 1px solid var(--border); }
-.act-pie { display: flex; justify-content: center; padding: 12px 16px 16px; }
+.act-pie { display: flex; justify-content: center; padding: 4px 16px 16px; }
+.act-resumen { display: flex; flex-wrap: wrap; gap: 6px; }
+.act-chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); font-size: 12px; color: var(--text-2); }
+.act-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--app); }
+.act-chip b { font: 600 11.5px var(--mono); color: var(--text); }
+.act-tl { padding: 6px 16px 8px; }
+.act-dia h4 { margin: 12px 0 6px; font: 700 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.act-dia h4::first-letter { text-transform: uppercase; }
+.act-lista { list-style: none; margin: 0; padding: 0; position: relative; }
+.act-lista::before { content: ""; position: absolute; left: 5px; top: 10px; bottom: 10px; width: 1px; background: var(--border-strong); }
+.act { position: relative; display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 9px 4px 9px 0; border-radius: 10px; }
+.act + .act { border-top: 1px dashed var(--border); }
+.act-punto { position: relative; z-index: 1; width: 11px; height: 11px; margin-top: 5px; border-radius: 50%; background: var(--app); box-shadow: 0 0 0 3px var(--surface), 0 0 10px color-mix(in srgb, var(--app) 45%, transparent); }
+.act-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.act-app { font: 700 12.5px var(--mono); color: var(--app); }
+.act-meta { font-size: 12px; color: var(--muted); }
+.act-meta code { font: 11.5px var(--mono); padding: 1px 5px; border-radius: 5px; background: var(--surface-2); color: var(--text-2); }
+.act-off { color: var(--amber); }
+.act-msg { margin: 3px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--text); }
+.act.oculto .act-msg, .act.oculto .act-app { opacity: .45; }
+.act.oculto .act-punto { background: var(--surface-2); box-shadow: 0 0 0 3px var(--surface), inset 0 0 0 1.5px var(--app); }
+.act-ojo { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: none; color: var(--muted); cursor: pointer; opacity: .55; transition: opacity .15s, color .15s, border-color .15s; }
+.act:hover .act-ojo, .act-ojo:focus-visible { opacity: 1; }
+.act-ojo:hover { color: var(--cyan); border-color: var(--cyan); }
+.act.oculto .act-ojo { opacity: 1; color: var(--amber); }
+.act-ojo svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tema-btn { width: 32px; padding: 0; }
+.tema-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+[data-theme="dark"] .tema-btn .i-luna, [data-theme="light"] .tema-btn .i-sol { display: none; }
+.tabs .dot { width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
 @media (max-width: 760px) { .ia-reparto { grid-template-columns: 1fr; } .ia-dona { height: 170px; } }
 .mlist { list-style: none; margin: 0; padding: 6px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
 .mlist li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 13px; color: var(--text-2); }
@@ -185,7 +214,14 @@ function clientePanel(INICIO) {
         : { bar: '#0891b2', hover: '#0e7490', b2: '#ea580c', b3: '#0d9488', text: '#475569', muted: '#64748b', grid: 'rgba(15,23,42,0.07)', axis: 'rgba(15,23,42,0.15)', tipBg: '#ffffff', tipBorder: 'rgba(8,145,178,0.4)', tipTitle: '#0b1220',
             seq: ['#67e8f9', '#22d3ee', '#0891b2', '#0e7490', '#164e63'] });
 
-    const PROYECTO = { packetlens: 'PacketLens', netkit: 'NetKit', aves: 'Diario de Aves', secreto: 'Amigo Secreto', mired: 'Mi Red', gastos: 'Gastos', redessociales: 'Revelado' };
+    // Color de cada app: el mismo de su tarjeta en el sitio (variables --c-* de /styles.css), que sale de su propio diseño
+    const ALIAS_APP = { redessociales: 'revelado', tshoot: 'packetlens', bird: 'aves', 'diario de aves': 'aves', 'mi red': 'mired', 'mi red (respaldo)': 'mired', 'selvinmejia.com': 'selvinmejia' };
+    const colorApp = (id) => {
+        const k = ALIAS_APP[String(id).toLowerCase()] || String(id).toLowerCase();
+        const css = getComputedStyle(document.documentElement);
+        return (k === 'selvinmejia' ? css.getPropertyValue('--green') : css.getPropertyValue(`--c-${k}`)).trim() || css.getPropertyValue('--muted').trim();
+    };
+    const PROYECTO = { packetlens: 'PacketLens', netkit: 'NetKit', aves: 'Diario de Aves', mired: 'Mi Red', gastos: 'Gastos', redessociales: 'Revelado', selvinmejia: 'selvinmejia.com' };
     const LLEGAN = { directo: 'Directo (link o favorito)', linkedin: 'LinkedIn', facebook: 'Facebook', instagram: 'Instagram', x: 'X (Twitter)', google: 'Google', bing: 'Bing', duckduckgo: 'DuckDuckGo', whatsapp: 'WhatsApp', github: 'GitHub', youtube: 'YouTube', tiktok: 'TikTok', reddit: 'Reddit', sitio: 'Tus otros sitios', otro: 'Otros sitios' };
     const DISP = { escritorio: 'Computadora', movil: 'Teléfono', tablet: 'Tablet' };
     const NAV = { chrome: 'Chrome', safari: 'Safari', edge: 'Edge', firefox: 'Firefox', opera: 'Opera', samsung: 'Samsung Internet', otro: 'Otro' };
@@ -193,7 +229,7 @@ function clientePanel(INICIO) {
     const IDIOMA = { es: 'Español', en: 'Inglés' };
     const VISITANTE = { nuevo: 'Primera vez', vuelve: 'Ya habían venido' };
     const TEMA = { dark: 'Modo oscuro', light: 'Modo claro' };
-    const HUEVO = { matrix: 'The Matrix', bttf: 'Volver al futuro', rpo: 'Ready Player One', spiderman: 'Spider-Man', ironman: 'Iron Man', avengers: 'Avengers', saw: 'SAW', rapido: 'Rápido y furioso', tortugas: 'Tortugas Ninja', gadget: 'Inspector Gadget', rangers: 'Power Rangers', pokemon: 'Pokémon', naruto: 'Naruto', dbz: 'Dragon Ball Z', deathnote: 'Death Note' };
+    const HUEVO = { matrix: 'The Matrix', bttf: 'Volver al futuro', rpo: 'Ready Player One', spiderman: 'Spider-Man', ironman: 'Iron Man', rapido: 'Rápido y furioso', tortugas: 'Tortugas Ninja', gadget: 'Inspector Gadget', pokemon: 'Pokémon', gta: 'GTA San Andreas', cisco: 'Cisco IOS' };
     const CONTACTO = { correo: 'Abrieron el correo', copiar: 'Copiaron la dirección', terminal: 'Lo vieron en la terminal' };
     const ORIGEN = { cabecera: 'Corazón de la barra superior', pie: 'Botón del pie de página', terminal: 'Comando apoyar (terminal)' };
     const MONTO = { 3: '$3 · un café', 5: '$5 · dos cafés', 10: '$10 · un almuerzo', otro: 'Otro monto' };
@@ -244,10 +280,13 @@ function clientePanel(INICIO) {
         });
     }
     const lista = (obj, nombres) => Object.entries(obj || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => [nombres ? nombres[k] || k : k, v, k]);
-    function medidores(id, filas, vacio, icono) {
+    function medidores(id, filas, vacio, icono, colorDe) {
         const total = filas.reduce((s, x) => s + x[1], 0);
         $(id).innerHTML = filas.length
-            ? `<ul class="mlist">${filas.map(([k, v, clave], i) => `<li><span class="pos">${i + 1}</span><span class="nm" title="${esc(k)}">${icono ? icono(clave) : ''}${esc(k)}</span><b>${fmt(v)} <em>· ${pct(v, total)}%</em></b><span class="bar"><i style="width:${Math.max(2, (v / filas[0][1]) * 100)}%"></i></span></li>`).join('')}</ul>`
+            ? `<ul class="mlist">${filas.map(([k, v, clave], i) => {
+                const col = colorDe ? colorDe(clave, k) : '';
+                return `<li><span class="pos">${i + 1}</span><span class="nm" title="${esc(k)}">${col ? `<i class="dot" style="background:${col}"></i>` : ''}${icono ? icono(clave) : ''}${esc(k)}</span><b>${fmt(v)} <em>· ${pct(v, total)}%</em></b><span class="bar"><i style="width:${Math.max(2, (v / filas[0][1]) * 100)}%${col ? `;background:${col}` : ''}"></i></span></li>`;
+            }).join('')}</ul>`
             : `<div class="empty-note">${esc(vacio || 'Todavía no hay datos.')}</div>`;
     }
     function agrupar(d) {
@@ -320,14 +359,14 @@ function clientePanel(INICIO) {
         const visitas = tot('visita');
         const paises = Object.keys(det('pais')).filter((k) => k !== 'xx').length;
         const proy = lista(det('proyecto'), PROYECTO);
-        const huevosUnicos = Object.keys(det('huevo')).length;
+        const huevosUnicos = Object.keys(det('huevo')).filter((k) => HUEVO[k]).length;
         const enRango = d.donaciones.filter((x) => x.fecha >= d.desde && x.fecha <= d.hasta);
         const donado = enRango.reduce((s, x) => s + (x.moneda === 'USD' ? x.monto : 0), 0);
         const kpis = [
             ['Visitas', fmt(visitas), `${fmt(paises)} ${paises === 1 ? 'país' : 'países'} · ${pct(det('visitante').vuelve || 0, visitas)}% regresan`],
             ['Clics a proyectos', fmt(tot('proyecto')), proy.length ? `más visitado: ${proy[0][0]}` : 'nadie ha abierto un proyecto aún'],
             ['Terminal abierta', fmt(tot('terminal')), `${fmt(tot('comando'))} comandos escritos`],
-            ['Huevos encontrados', fmt(tot('huevo')), `${huevosUnicos} de 15 distintos descubiertos`],
+            ['Huevos encontrados', fmt(tot('huevo')), `${huevosUnicos} de ${Object.keys(HUEVO).length} distintos descubiertos`],
             ['Contacto', fmt(tot('contacto')), `${fmt(det('contacto').correo || 0)} abrieron el correo`],
             ['Abrieron "Apoya"', fmt(tot('donar_ver')), `${fmt(tot('donar_clic'))} fueron a PayPal`],
             ['Donaciones', money(donado), `${fmt(enRango.length)} registradas en el periodo`],
@@ -351,9 +390,9 @@ function clientePanel(INICIO) {
         medidores('#t-idioma', lista(det('visita'), IDIOMA));
         medidores('#t-visitante', lista(det('visitante'), VISITANTE));
         // interacción
-        medidores('#t-proyectos', proy, 'Nadie ha abierto un proyecto todavía.');
+        medidores('#t-proyectos', proy, 'Nadie ha abierto un proyecto todavía.', null, (clave) => colorApp(clave));
         medidores('#t-comandos', lista(det('comando')).slice(0, 12), 'Nadie ha escrito en la terminal todavía.');
-        medidores('#t-huevos', lista(det('huevo'), HUEVO), 'Nadie ha encontrado un huevo todavía.');
+        medidores('#t-huevos', lista(det('huevo'), HUEVO).filter((x) => HUEVO[x[2]]), 'Nadie ha encontrado un huevo todavía.');
         medidores('#t-contacto', lista(det('contacto'), CONTACTO), 'Nadie ha usado el correo todavía.');
         medidores('#t-terminal', lista(det('terminal'), TERMINAL), 'Nadie ha abierto la terminal todavía.');
         medidores('#t-tema', [...lista(det('tema_ini'), TEMA).map(([k, v, c]) => [`${k} (al llegar)`, v, c]), ...lista(det('tema'), TEMA).map(([k, v, c]) => [`Cambiaron a ${k.toLowerCase()}`, v, c])]);
@@ -370,10 +409,6 @@ function clientePanel(INICIO) {
     }
 
     // ---------- IA de Cloudflare por app (cada app mide sus tokens; se compara con el dato oficial)
-    const colorApp = (id) => {
-        const k = dark();
-        return id === 'packetlens' ? (k ? '#38bdf8' : '#0284c7') : id === 'redessociales' ? (k ? '#2dd4bf' : '#0d9488') : id === 'gastos' ? (k ? '#a78bfa' : '#7c3aed') : (k ? '#fbbf24' : '#b45309');
-    };
     let iaChart = null, oficialHoy = null, iaApps = 0;
     const nivel = (p) => (p >= 100 ? ' lleno' : p >= 80 ? ' alto' : '');
     function compararOficial() {
@@ -472,10 +507,10 @@ function clientePanel(INICIO) {
                 card('Minutos de Actions por repo <span class="card-sub">este mes</span>', 'det-gh'),
             ].join('');
             if (!cf.falta_token) {
-                medidores('#det-workers', (cf.workers?.por_worker || []).map((x) => [x.nombre, x.n, x.id]), 'Sin peticiones hoy.');
-                medidores('#det-d1', (cf.d1?.por_base || []).map((x) => [`${x.nombre} · ${fmt(x.escrituras)} escritas`, x.lecturas, x.id]), 'Sin uso hoy.');
+                medidores('#det-workers', (cf.workers?.por_worker || []).map((x) => [x.nombre, x.n, x.nombre]), 'Sin peticiones hoy.', null, (n) => colorApp(n));
+                medidores('#det-d1', (cf.d1?.por_base || []).map((x) => [`${x.nombre} · ${fmt(x.escrituras)} escritas`, x.lecturas, x.nombre]), 'Sin uso hoy.', null, (n) => colorApp(n));
             }
-            if (!g.falta_token) medidores('#det-gh', (g.por_repo || []).map((x) => [x.nombre, x.n, x.id]), 'Sin minutos este mes.');
+            if (!g.falta_token) medidores('#det-gh', (g.por_repo || []).map((x) => [x.nombre, x.n, x.nombre]), 'Sin minutos este mes.', null, (n) => colorApp(n));
             const hora = (iso) => new Date(iso).toLocaleTimeString('es-GT', { timeZone: 'America/Guatemala', hour: 'numeric', minute: '2-digit' });
             const vence = [cf.token_vence && ['Cloudflare', cf.token_vence], g.token_vence && ['GitHub', g.token_vence]].filter(Boolean)
                 .map(([n, f]) => { const dias = Math.round((Date.parse(String(f).replace(' UTC', 'Z').replace(' ', 'T')) - Date.now()) / 864e5); return Number.isFinite(dias) ? `token de ${n} vence en ${dias} días` : ''; }).filter(Boolean);
@@ -534,16 +569,47 @@ function clientePanel(INICIO) {
         await fetch(`/panel/api/donacion?id=${b.dataset.del}`, { method: 'DELETE' });
         cargar();
     });
+    const OJO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+    const OJO_NO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5c2 0 3.7.7 5.1 1.7M21.5 12s-3.5 6.5-9.5 6.5c-2 0-3.7-.7-5.1-1.7"/><path d="m4 20 16-16"/></svg>';
     async function cargarAct() {
         try {
             const r = await fetch('/panel/api/actualizaciones', { cache: 'no-store' });
             if (!r.ok) throw new Error();
             const { lista } = await r.json();
-            const f = (ts) => new Date(ts).toLocaleString('es-GT', { timeZone: 'America/Guatemala', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-            const fila = (x) => `<tr style="${x.oculto ? 'opacity:.45' : ''}"><td>${esc(f(x.ts))}</td><td>${esc(x.proyecto)}</td><td>${esc(x.mensaje || 'Nueva versión publicada')}</td><td style="font-family:var(--mono)">${esc(x.commit_id || '')}</td><td><button class="btn" data-ocultar="${x.id}" data-v="${x.oculto ? 0 : 1}">${x.oculto ? 'Mostrar' : 'Ocultar'}</button></td></tr>`;
-            const VISIBLES = 7;
+            const TZG = { timeZone: 'America/Guatemala' };
+            const diaDe = (ts) => new Date(ts).toLocaleDateString('en-CA', TZG);
+            const hoyD = diaDe(Date.now()), ayerD = diaDe(Date.now() - 864e5);
+            const tituloDia = (d) => (d === hoyD ? 'Hoy' : d === ayerD ? 'Ayer' : new Date(`${d}T12:00:00`).toLocaleDateString('es-GT', { weekday: 'long', day: 'numeric', month: 'long' }));
+            const hora = (ts) => new Date(ts).toLocaleTimeString('es-GT', { ...TZG, hour: 'numeric', minute: '2-digit' });
+            const fila = (x) => {
+                const col = colorApp(x.proyecto);
+                return `<li class="act${x.oculto ? ' oculto' : ''}" style="--app:${col}">
+                  <span class="act-punto" aria-hidden="true"></span>
+                  <div class="act-cuerpo">
+                    <div class="act-top"><span class="act-app">${esc(PROYECTO[x.proyecto] || x.proyecto)}</span><span class="act-meta">${esc(hora(x.ts))}${x.commit_id ? ` · <code>${esc(x.commit_id)}</code>` : ''}${x.oculto ? ' · <span class="act-off">oculta en el sitio</span>' : ''}</span></div>
+                    <p class="act-msg">${esc(x.mensaje || 'Nueva versión publicada')}</p>
+                  </div>
+                  <button class="act-ojo" type="button" data-ocultar="${x.id}" data-v="${x.oculto ? 0 : 1}" title="${x.oculto ? 'Mostrar en el sitio' : 'Ocultar del sitio'}" aria-label="${x.oculto ? 'Mostrar en el sitio' : 'Ocultar del sitio'}">${x.oculto ? OJO_NO : OJO}</button>
+                </li>`;
+            };
+            const grupos = (filas) => {
+                const out = [];
+                let dia = null;
+                for (const x of filas) {
+                    const d = diaDe(x.ts);
+                    if (d !== dia) { if (dia) out.push('</ol></div>'); out.push(`<div class="act-dia"><h4>${esc(tituloDia(d))}</h4><ol class="act-lista">`); dia = d; }
+                    out.push(fila(x));
+                }
+                if (dia) out.push('</ol></div>');
+                return out.join('');
+            };
+            const VISIBLES = 8;
+            const conteo = {};
+            for (const x of lista) conteo[x.proyecto] = (conteo[x.proyecto] || 0) + 1;
+            $('#act-resumen').innerHTML = Object.entries(conteo).sort((a, b) => b[1] - a[1])
+                .map(([k, n]) => `<span class="act-chip" style="--app:${colorApp(k)}"><i></i>${esc(PROYECTO[k] || k)} <b>${n}</b></span>`).join('');
             $('#t-act').innerHTML = lista.length
-                ? `<table class="dtable"><thead><tr><th>Cuándo</th><th>Proyecto</th><th>Mensaje</th><th>Commit</th><th></th></tr></thead><tbody>${lista.slice(0, VISIBLES).map(fila).join('')}</tbody>${lista.length > VISIBLES ? `<tbody class="act-mas" hidden>${lista.slice(VISIBLES).map(fila).join('')}</tbody>` : ''}</table>${lista.length > VISIBLES ? `<div class="act-pie"><button class="btn" id="act-toggle" type="button">Ver las ${lista.length - VISIBLES} anteriores</button></div>` : ''}`
+                ? `<div class="act-tl">${grupos(lista.slice(0, VISIBLES))}</div>${lista.length > VISIBLES ? `<div class="act-tl act-mas" hidden>${grupos(lista.slice(VISIBLES))}</div><div class="act-pie"><button class="btn" id="act-toggle" type="button">Ver las ${lista.length - VISIBLES} anteriores</button></div>` : ''}`
                 : '<div class="empty-note">Todavía no llega ninguna publicación. Aparecerán aquí cuando corras el publicar.sh de cualquier proyecto.</div>';
         } catch { $('#t-act').innerHTML = '<div class="empty-note">No se pudo cargar.</div>'; }
     }
@@ -552,7 +618,7 @@ function clientePanel(INICIO) {
         if (tg) {
             const mas = $('#t-act .act-mas');
             mas.hidden = !mas.hidden;
-            tg.textContent = mas.hidden ? `Ver las ${mas.rows.length} anteriores` : 'Ver menos';
+            tg.textContent = mas.hidden ? `Ver las ${mas.querySelectorAll('.act').length} anteriores` : 'Ver menos';
             return;
         }
         const b = e.target.closest('[data-ocultar]');
@@ -584,6 +650,19 @@ function clientePanel(INICIO) {
         if (id === 'central') Object.values(charts).forEach((c) => c.resize());
     }
     $$('.tabs [data-tab]').forEach((b) => b.addEventListener('click', () => abrir(b.dataset.tab, true)));
+    // Modo claro u oscuro: el mismo ajuste del sitio (sm.theme); repinta las gráficas y las pestañas ya abiertas
+    $('#tema').addEventListener('click', () => {
+        const claro = document.documentElement.dataset.theme !== 'light';
+        document.documentElement.dataset.theme = claro ? 'light' : 'dark';
+        try { localStorage.setItem('sm.theme', claro ? 'light' : 'dark'); } catch {}
+        for (const [id, t] of Object.entries(INICIO.temas || {})) { try { localStorage.setItem(t[0], claro ? t[2] : t[1]); } catch {} const f = $(`#tab-${id} iframe`); if (f) f.src = f.src; }
+        $$('.tabs [data-tab] .dot').forEach((d) => { d.style.background = colorApp(d.parentElement.dataset.tab); });
+        if (ultimo) pintar(ultimo);
+        cargarIA();
+        cargarAct();
+        cargarConsumo();
+    });
+    $$('.tabs [data-tab] .dot').forEach((d) => { d.style.background = colorApp(d.parentElement.dataset.tab); });
     $$('[data-recargar]').forEach((b) => b.addEventListener('click', () => {
         const f = $(`#tab-${b.dataset.recargar} iframe`);
         if (f) f.src = f.src;
@@ -617,12 +696,13 @@ export function paginaPanel({ email, sinDatos }) {
     <span id="rango"></span>
     </div>
     <span>${String(email).replace(/[<>&"]/g, '')}</span>
+    <button class="btn tema-btn" id="tema" type="button" title="Modo claro u oscuro" aria-label="Cambiar a modo claro u oscuro"><svg class="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="i-luna" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
     <button class="btn" id="salir">Salir</button>
   </div>
 </header>
 <nav class="tabs" role="tablist" aria-label="Paneles">
   <button role="tab" data-tab="central" aria-selected="true">Central</button><span class="sep" aria-hidden="true"></span>
-  ${Object.entries(APPS).map(([id, a]) => `<button role="tab" data-tab="${id}" aria-selected="false">${a.nombre}</button>`).join('')}
+  ${Object.entries(APPS).map(([id, a]) => `<button role="tab" data-tab="${id}" aria-selected="false"><i class="dot" aria-hidden="true"></i>${a.nombre}</button>`).join('')}
 </nav>
 ${Object.entries(APPS).map(([id, a]) => `<section class="app-tab hidden" id="tab-${id}" data-panel="${id}" role="tabpanel" aria-label="Panel de ${a.nombre}">
   <div class="app-bar"><span>Panel de <b>${a.nombre}</b> · el mismo de ${a.origen.replace('https://', '')}${a.inicio.replace(/\/$/, '')}, sin volver a iniciar sesión</span>
@@ -695,11 +775,12 @@ ${Object.entries(APPS).map(([id, a]) => `<section class="app-tab hidden" id="tab
   </section>
   <h2>Bitácora automática</h2>
   <section class="card">
-    <header class="card-head"><h3>Publicaciones recibidas <span class="card-sub">· llegan solas desde cada publicar.sh; oculta las que no quieras mostrar en el sitio</span></h3></header>
+    <header class="card-head"><h3>Publicaciones recibidas</h3><div class="act-resumen" id="act-resumen"></div></header>
+    <p class="note" style="padding:0 16px 4px">Llegan solas desde el publicar.sh de cada proyecto. Con el ojo decides si se muestran en la bitácora del sitio.</p>
     <div id="t-act"></div>
   </section>
   <p class="note">Los conteos son anónimos: no se guardan IPs ni datos personales. El país viene de Cloudflare. Los navegadores con "No rastrear" y los robots no se cuentan. <span id="desde-inicio"></span></p>
 </main>
-<script>${SHIM}window.addEventListener('DOMContentLoaded', function () { (${clientePanel.toString()})(${seguro({ sinDatos: !!sinDatos })}); });</script>
+<script>${SHIM}window.addEventListener('DOMContentLoaded', function () { (${clientePanel.toString()})(${seguro({ sinDatos: !!sinDatos, temas: Object.fromEntries(Object.entries(APPS).filter(([, a]) => a.tema).map(([id, a]) => [id, a.tema])) })}); });</script>
 </body></html>`;
 }
