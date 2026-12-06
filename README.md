@@ -24,7 +24,7 @@ Se arma en el navegador para que los robots que leen el HTML no lo encuentren ta
 
 ## Panel privado (/panel)
 
-https://selvinmejia.com/panel, con "Iniciar sesión con Google" (solo el correo que configures). Tiene pestañas:
+https://selvinmejia.com/panel, con "Iniciar sesión con Google" (solo el correo que configures). La sesión dura 30 días y se renueva cada vez que abres el panel; para cerrar todas las sesiones de golpe, cambia el secret `SESION_SECRETO`. Tiene pestañas:
 
 - **Central**: consumo de planes gratis, IA de Cloudflare de todas las apps, visitas, apoyo y bitácora de este sitio.
 - **Aves, PacketLens, NetKit, Gastos y Revelado**: el panel propio de cada app, igual al de su sitio y sin volver a iniciar sesión.

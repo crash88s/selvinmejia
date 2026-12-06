@@ -468,8 +468,13 @@ async function verificarGoogle(token, env) {
 }
 const admins = (env) => String(env.ADMIN_EMAIL || '').toLowerCase().split(/[,\s]+/).filter(Boolean);
 const claveSesion = (env) => crypto.subtle.importKey('raw', enc.encode(env.SESION_SECRETO), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+// La sesión dura 30 días y se renueva cada vez que abres el panel: si entras seguido, no vuelve a pedir Google.
+// Sigue siendo segura: en cada petición se revisa que el correo esté en ADMIN_EMAIL, «Cerrar sesión» la borra,
+// y cambiar el secret SESION_SECRETO cierra todas las sesiones abiertas de una vez.
+const DURACION_SESION = 30 * 86400; // segundos
+const cookieSesion = async (email, env) => `sm_panel=${await crearSesion(email, env)}; ${COOKIE}; Max-Age=${DURACION_SESION}`;
 async function crearSesion(email, env) {
-    const datos = b64url(enc.encode(JSON.stringify({ e: email, x: Date.now() + 12 * 3600e3 })));
+    const datos = b64url(enc.encode(JSON.stringify({ e: email, x: Date.now() + DURACION_SESION * 1000 })));
     const firma = new Uint8Array(await crypto.subtle.sign('HMAC', await claveSesion(env), enc.encode(datos)));
     return `${datos}.${b64url(firma)}`;
 }
@@ -574,7 +579,10 @@ async function rutaPanel(request, env, url) {
     if (ruta === '/panel' && request.method === 'GET') {
         if (!listo) return htmlR(paginaEntrar({ falta: true }));
         const quien = await leerSesion(request, env);
-        return quien ? htmlR(paginaPanel({ email: quien, sinDatos: !env.DATOS })) : htmlR(paginaEntrar({ clientId: env.GOOGLE_CLIENT_ID }));
+        if (!quien) return htmlR(paginaEntrar({ clientId: env.GOOGLE_CLIENT_ID }));
+        const r = htmlR(paginaPanel({ email: quien, sinDatos: !env.DATOS }));
+        if (quien !== 'local') r.headers.append('Set-Cookie', await cookieSesion(quien, env)); // renueva los 30 días
+        return r;
     }
     if (!listo) return jsonR({ error: 'setup' }, 503);
     if (request.method !== 'GET' && !origenValido(request)) return jsonR({ error: 'origin' }, 403);
@@ -588,7 +596,7 @@ async function rutaPanel(request, env, url) {
             return jsonR({ error: 'token' }, 401);
         }
         if (!admins(env).includes(email)) return jsonR({ error: 'forbidden' }, 403);
-        return jsonR({ ok: true }, 200, { 'Set-Cookie': `sm_panel=${await crearSesion(email, env)}; ${COOKIE}; Max-Age=43200` });
+        return jsonR({ ok: true }, 200, { 'Set-Cookie': await cookieSesion(email, env) });
     }
     if (ruta === '/panel/logout' && request.method === 'POST') {
         return jsonR({ ok: true }, 200, { 'Set-Cookie': `sm_panel=; ${COOKIE}; Max-Age=0` });
