@@ -167,8 +167,8 @@ window.CONTENIDO = {
         {
             nombre: { es: 'Revelado · beta', en: 'Revelado · beta' },
             desc: {
-                es: 'Publicador de fotos de viaje para Instagram, Facebook y Threads: yo edito y apruebo; la app escribe con mi estilo (aprendido de 458 publicaciones), recorta para cada red, elige la hora con mis métricas y publica. Ya conectado a las tres redes; falta la primera tanda real.',
-                en: 'Travel photo publisher for Instagram, Facebook and Threads: I edit and approve; the app writes in my style (learned from 458 posts), crops for each network, picks the time from my metrics and posts. Connected to all three networks; first real batch coming up.',
+                es: 'Publica mis fotos de viaje en Instagram, Facebook y Threads: escribe con mi estilo, recorta para cada red y elige la mejor hora. Falta la primera tanda real.',
+                en: 'Posts my travel photos to Instagram, Facebook and Threads: writes in my style, crops for each network and picks the best time. First real batch coming up.',
             },
             estado: 'beta',
             progreso: 80,
@@ -176,8 +176,8 @@ window.CONTENIDO = {
         {
             nombre: { es: 'Gastos · beta', en: 'Expenses · beta' },
             desc: {
-                es: 'Finanzas personales por voz: dices "gasté 120 en el súper y 25 en galguerías" y la IA anota cada gasto con su categoría y fecha. Ya se usa a diario, cada quien con sus propias cuentas: registra, aprende de las correcciones, avisa de gastos raros y resume el mes con recomendaciones. Falta cerrar el primer mes completo.',
-                en: 'Personal finances by voice: say "I spent 120 at the supermarket and 25 on snacks" and AI logs each expense with its category and date. Already used daily, each person with their own accounts: it logs, learns from corrections, flags unusual spending and sums up the month with tips. Next up: closing the first full month.',
+                es: 'Finanzas por voz: dices "gasté 120 en el súper" y la IA lo anota con su categoría, aprende de las correcciones y resume el mes. En uso diario; falta cerrar el primer mes.',
+                en: 'Finances by voice: say "I spent 120 at the supermarket" and AI logs it with its category, learns from corrections and sums up the month. In daily use; next up, closing the first full month.',
             },
             estado: 'beta',
             progreso: 85,

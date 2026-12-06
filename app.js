@@ -414,26 +414,39 @@
     apoyo.addEventListener('click', (e) => { if (e.target === apoyo) cerrarApoyo(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !apoyo.hidden) { e.stopImmediatePropagation(); cerrarApoyo(); } }, true);
 
+    /* ===================== ANIMACIONES: solo corren mientras se ven en pantalla */
+    if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('fuera-de-vista', !e.isIntersecting)), { rootMargin: '100px 0px' });
+        document.querySelectorAll('main > section, .pie, footer').forEach((el) => io.observe(el));
+    }
+
     /* ======================================== NAVEGACIÓN (sección actual) */
     (function seccionActual() {
         const enlaces = [...document.querySelectorAll('.nav a[data-sec]')];
         const secciones = enlaces.map((a) => document.getElementById(a.dataset.sec)).filter(Boolean);
         if (!secciones.length || !('IntersectionObserver' in window)) return;
         const visibles = new Map();
+        // Solo toca el DOM cuando cambia la sección, y nunca mueve la página: si el menú no cabe
+        // (teléfono), desliza solo el menú, así no le corta la inercia al scroll.
+        let actual;
         const marcar = () => {
             let mejor = null;
-            for (const s of secciones) if ((visibles.get(s.id) || 0) > 0 && (!mejor || visibles.get(s.id) > visibles.get(mejor))) mejor = s.id;
+            // la que más se ve; si dos se ven casi igual (Bitácora y Banco van lado a lado), gana la primera
+            for (const s of secciones) if ((visibles.get(s.id) || 0) > 0 && (!mejor || visibles.get(s.id) > visibles.get(mejor) + 0.15)) mejor = s.id;
+            if (mejor === actual) return;
+            actual = mejor;
             enlaces.forEach((a) => {
                 const on = a.dataset.sec === mejor;
                 a.classList.toggle('activo', on);
                 if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-                if (on && a.parentElement.scrollWidth > a.parentElement.clientWidth) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                const nav = a.parentElement;
+                if (on && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
             });
         };
         const io = new IntersectionObserver((entradas) => {
             for (const e of entradas) visibles.set(e.target.id, e.isIntersecting ? e.intersectionRatio * Math.min(1, innerHeight / Math.max(1, e.boundingClientRect.height)) : 0);
             marcar();
-        }, { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1], rootMargin: '-70px 0px -35% 0px' });
+        }, { threshold: [0, 0.25, 0.5, 0.75, 1], rootMargin: '-70px 0px -35% 0px' });
         secciones.forEach((s) => io.observe(s));
     })();
 
