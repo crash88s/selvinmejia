@@ -93,8 +93,7 @@ window.CONTENIDO = {
         },
         {
             id: 'netkit',
-            beta: true,
-            lema: { es: '10 herramientas de red, gratis', en: '10 free network tools' },
+            lema: { es: '16 herramientas de red, gratis', en: '16 free network tools' },
             color: 'ambar',
             url: 'https://netkit.selvinmejia.com',
             nombre: { es: 'NetKit', en: 'NetKit' },
@@ -136,7 +135,7 @@ window.CONTENIDO = {
         {
             id: 'redessociales',
             lema: { es: 'Tus fotos de viaje, publicadas solas', en: 'Your travel photos, posted on their own' },
-            color: 'rosa',
+            color: 'turquesa',
             url: 'https://revelado.selvinmejia.com',
             privado: true,
             beta: true,
@@ -197,15 +196,6 @@ window.CONTENIDO = {
             progreso: 85,
         },
         {
-            nombre: { es: 'NetKit · beta', en: 'NetKit · beta' },
-            desc: {
-                es: '16 herramientas de red en español e inglés: velocidad, puertos, propagación DNS, IP/ASN, generador de VPN IPsec y más, con buscador Ctrl+K y modo sin conexión. Ahora la pulo con lo que me cuenten quienes la usan.',
-                en: '16 network tools in Spanish and English: speed test, open ports, DNS propagation, IP/ASN, IPsec VPN generator and more, with Ctrl+K search and offline mode. Now polishing it with feedback from the people using it.',
-            },
-            estado: 'beta',
-            progreso: 85,
-        },
-        {
             nombre: { es: 'AWS Solutions Architect – Associate', en: 'AWS Solutions Architect – Associate' },
             desc: {
                 es: 'Preparándome para el SAA-C03: llevar lo aprendido en redes y seguridad a la nube.',
@@ -225,6 +215,10 @@ window.CONTENIDO = {
     ],
 
     bitacora: [
+        {
+            fecha: '2026-12-05', nivel: 'ok', origen: 'netkit',
+            texto: { es: 'NetKit sale de beta: 16 herramientas de red estables en español e inglés.', en: 'NetKit is out of beta: 16 stable network tools in Spanish and English.' },
+        },
         {
             fecha: '2026-11-30', nivel: 'deploy', origen: 'gastos',
             texto: { es: 'Gastos en línea: las finanzas de la casa se anotan por voz y la IA las ordena.', en: 'Expenses is live: household spending is logged by voice and AI sorts it out.' },

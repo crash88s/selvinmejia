@@ -93,6 +93,18 @@ const ESTILO = `<style>
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 8px; vertical-align: 1px; }
 .ia-card .mlist { padding-top: 2px; }
 .ia-card .note { padding: 0 16px 16px; }
+.ia-reparto { display: grid; grid-template-columns: 190px 1fr; gap: 18px; align-items: center; padding: 6px 16px 16px; }
+.ia-dona { position: relative; height: 190px; }
+.ia-centro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+.ia-centro b { font: 700 24px/1.1 var(--mono); color: var(--text-strong); }
+.ia-centro span { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.ia-apps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.ia-app-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--text-2); }
+.ia-app-top b { font: 600 12.5px var(--mono); color: var(--text); }
+.ia-app-top em { font-style: normal; font-weight: 400; color: var(--muted); }
+.ia-mini { height: 34px; margin-top: 4px; position: relative; border-bottom: 1px solid var(--border); }
+.act-pie { display: flex; justify-content: center; padding: 12px 16px 16px; }
+@media (max-width: 760px) { .ia-reparto { grid-template-columns: 1fr; } .ia-dona { height: 170px; } }
 .mlist { list-style: none; margin: 0; padding: 6px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
 .mlist li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 13px; color: var(--text-2); }
 .mlist .pos { font: 11px var(--mono); color: var(--muted); text-align: right; }
@@ -152,9 +164,9 @@ function clientePanel(INICIO) {
     const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
     const dark = () => document.documentElement.dataset.theme !== 'light';
     const C = () => (dark()
-        ? { bar: '#22d3ee', hover: '#67e8f9', b2: '#fb923c', b3: '#f472b6', text: '#a3afbd', muted: '#6b7785', grid: 'rgba(255,255,255,0.06)', axis: 'rgba(255,255,255,0.12)', tipBg: '#0d1117', tipBorder: 'rgba(34,211,238,0.35)', tipTitle: '#e6edf3',
+        ? { bar: '#22d3ee', hover: '#67e8f9', b2: '#fb923c', b3: '#2dd4bf', text: '#a3afbd', muted: '#6b7785', grid: 'rgba(255,255,255,0.06)', axis: 'rgba(255,255,255,0.12)', tipBg: '#0d1117', tipBorder: 'rgba(34,211,238,0.35)', tipTitle: '#e6edf3',
             seq: ['#155e75', '#0e7490', '#0891b2', '#22d3ee', '#a5f3fc'] }
-        : { bar: '#0891b2', hover: '#0e7490', b2: '#ea580c', b3: '#db2777', text: '#475569', muted: '#64748b', grid: 'rgba(15,23,42,0.07)', axis: 'rgba(15,23,42,0.15)', tipBg: '#ffffff', tipBorder: 'rgba(8,145,178,0.4)', tipTitle: '#0b1220',
+        : { bar: '#0891b2', hover: '#0e7490', b2: '#ea580c', b3: '#0d9488', text: '#475569', muted: '#64748b', grid: 'rgba(15,23,42,0.07)', axis: 'rgba(15,23,42,0.15)', tipBg: '#ffffff', tipBorder: 'rgba(8,145,178,0.4)', tipTitle: '#0b1220',
             seq: ['#67e8f9', '#22d3ee', '#0891b2', '#0e7490', '#164e63'] });
 
     const PROYECTO = { packetlens: 'PacketLens', netkit: 'NetKit', aves: 'Diario de Aves', secreto: 'Amigo Secreto', mired: 'Mi Red', gastos: 'Gastos', redessociales: 'Revelado' };
@@ -342,7 +354,10 @@ function clientePanel(INICIO) {
     }
 
     // ---------- IA de Cloudflare por app (cada app mide sus tokens; se compara con el dato oficial)
-    const colorApp = (id) => (id === 'packetlens' ? C().bar : id === 'redessociales' ? C().b3 : C().b2);
+    const colorApp = (id) => {
+        const k = dark();
+        return id === 'packetlens' ? (k ? '#38bdf8' : '#0284c7') : id === 'redessociales' ? (k ? '#2dd4bf' : '#0d9488') : id === 'gastos' ? (k ? '#a78bfa' : '#7c3aed') : (k ? '#fbbf24' : '#b45309');
+    };
     let iaChart = null, oficialHoy = null, iaApps = 0;
     const nivel = (p) => (p >= 100 ? ' lleno' : p >= 80 ? ' alto' : '');
     function compararOficial() {
@@ -366,29 +381,39 @@ function clientePanel(INICIO) {
             $('#ia-hoy').innerHTML = `
               <div class="kpi${nivel(p)}" style="padding-top:4px">
                 <span class="v">${fmt(iaApps)}<small>/ ${fmt(d.cuota)} neuronas</small></span>
-                <span class="stack">${d.apps.map((a) => `<i style="width:${Math.min(100, (a.hoy / d.cuota) * 100)}%;background:${colorApp(a.id)}" title="${esc(a.nombre)}: ${fmt(a.hoy)}"></i>`).join('')}</span>
+                <span class="stack"><i style="width:${Math.min(100, p)}%;background:${p >= 80 ? 'var(--amber)' : 'var(--cyan)'}"></i></span>
                 <span class="s"><span class="pct">${p}%</span> de la cuota gratis diaria</span>
               </div>
               <ul class="mlist">${orden.map((a, i) => `<li><span class="pos">${i + 1}</span><span class="nm"><i class="dot" style="background:${colorApp(a.id)}"></i>${esc(a.nombre)}${a.ok ? '' : ' (sin datos)'}</span><b>${fmt(a.hoy)} <em>hoy · ${fmt(mes(a))} en 30 días</em></b><span class="bar"><i style="width:${Math.max(2, pct(mes(a), total30))}%;background:${colorApp(a.id)}"></i></span></li>`).join('')}</ul>
               <p class="note">Cada app mide sus tokens reales con la tarifa publicada.<span id="ia-oficial"></span> Si se agota, Gastos usa su modo básico, PacketLens avisa y Revelado reintenta los borradores más tarde.</p>`;
             compararOficial();
-            if (iaChart) iaChart.destroy();
+            (Array.isArray(iaChart) ? iaChart : []).forEach((ch) => ch.destroy());
+            iaChart = [];
             const c = C();
-            const corto = (x) => new Date(`${x}T12:00:00`).toLocaleDateString('es-GT', { day: 'numeric', month: 'short' });
-            const largo = (x) => new Date(`${x}T12:00:00`).toLocaleDateString('es-GT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-            iaChart = new Chart($('#c-ia'), {
-                type: 'bar',
-                data: { labels: d.dias.map(corto), datasets: d.apps.map((a) => ({ label: a.nombre, data: d.dias.map((x) => a.por_dia[x] || 0), backgroundColor: colorApp(a.id), borderRadius: 4, borderSkipped: 'start', maxBarThickness: 24, categoryPercentage: 0.8, barPercentage: 0.9 })) },
+            const largo = (x) => new Date(`${x}T12:00:00`).toLocaleDateString('es-GT', { weekday: 'short', day: 'numeric', month: 'short' });
+            // dona: reparto de los últimos 30 días
+            iaChart.push(new Chart($('#c-ia'), {
+                type: 'doughnut',
+                data: { labels: orden.map((a) => a.nombre), datasets: [{ data: orden.map(mes), backgroundColor: orden.map((a) => colorApp(a.id)), borderColor: dark() ? '#0d1117' : '#ffffff', borderWidth: 3, hoverOffset: 6 }] },
                 options: {
-                    responsive: true, maintainAspectRatio: false, animation: { duration: 200 }, interaction: { mode: 'index', intersect: false },
-                    scales: {
-                        x: { stacked: true, grid: { display: false }, border: { color: c.axis }, ticks: { color: c.muted, maxRotation: 0, autoSkipPadding: 14, font: { size: 10.5 } } },
-                        y: { stacked: true, beginAtZero: true, grid: { color: c.grid }, border: { display: false }, ticks: { color: c.muted, precision: 0, maxTicksLimit: 4, font: { size: 10.5 }, callback: (v) => fmt(v) } },
-                    },
-                    plugins: { legend: { display: false }, tooltip: { ...tooltip(), displayColors: true, callbacks: { title: (it) => largo(d.dias[it[0].dataIndex]), label: (it) => ` ${it.dataset.label}: ${fmt(it.raw)} neuronas` } } },
+                    responsive: true, maintainAspectRatio: false, cutout: '68%', animation: { duration: 250 },
+                    plugins: { legend: { display: false }, tooltip: { ...tooltip(), displayColors: true, callbacks: { label: (it) => ` ${it.label}: ${fmt(it.raw)} neuronas (${pct(it.raw, total30)}%)` } } },
                 },
+            }));
+            $('#ia-centro').innerHTML = `<b>${fmt(total30)}</b><span>neuronas · 30 días</span>`;
+            // una mini gráfica por app, cada una con su propia escala
+            $('#ia-apps').innerHTML = orden.map((a, i) => `<li><div class="ia-app-top"><span><i class="dot" style="background:${colorApp(a.id)}"></i>${esc(a.nombre)}</span><b>${fmt(mes(a))} <em>· ${pct(mes(a), total30)}%</em></b></div><div class="ia-mini"><canvas id="ia-mini-${i}" aria-label="Neuronas por día de ${esc(a.nombre)}"></canvas></div></li>`).join('');
+            orden.forEach((a, i) => {
+                iaChart.push(new Chart($(`#ia-mini-${i}`), {
+                    type: 'bar',
+                    data: { labels: d.dias, datasets: [{ data: d.dias.map((x) => a.por_dia[x] || 0), backgroundColor: colorApp(a.id), borderRadius: 2, maxBarThickness: 8, categoryPercentage: 0.9, barPercentage: 0.9 }] },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, animation: { duration: 200 },
+                        scales: { x: { display: false }, y: { display: false, beginAtZero: true } },
+                        plugins: { legend: { display: false }, tooltip: { ...tooltip(), callbacks: { title: (it) => largo(d.dias[it[0].dataIndex]), label: (it) => ` ${fmt(it.raw)} neuronas` } } },
+                    },
+                }));
             });
-            $('#ia-ley').innerHTML = d.apps.map((a) => `<i style="background:${colorApp(a.id)};width:10px"></i><span>${esc(a.nombre)}</span>`).join('');
         } catch { $('#ia-hoy').innerHTML = '<div class="empty-note">No se pudo cargar el consumo de IA.</div>'; }
     }
 
@@ -535,12 +560,21 @@ function clientePanel(INICIO) {
             if (!r.ok) throw new Error();
             const { lista } = await r.json();
             const f = (ts) => new Date(ts).toLocaleString('es-GT', { timeZone: 'America/Guatemala', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+            const fila = (x) => `<tr style="${x.oculto ? 'opacity:.45' : ''}"><td>${esc(f(x.ts))}</td><td>${esc(x.proyecto)}</td><td>${esc(x.mensaje || 'Nueva versión publicada')}</td><td style="font-family:var(--mono)">${esc(x.commit_id || '')}</td><td><button class="btn" data-ocultar="${x.id}" data-v="${x.oculto ? 0 : 1}">${x.oculto ? 'Mostrar' : 'Ocultar'}</button></td></tr>`;
+            const VISIBLES = 7;
             $('#t-act').innerHTML = lista.length
-                ? `<table class="dtable"><thead><tr><th>Cuándo</th><th>Proyecto</th><th>Mensaje</th><th>Commit</th><th></th></tr></thead><tbody>${lista.map((x) => `<tr style="${x.oculto ? 'opacity:.45' : ''}"><td>${esc(f(x.ts))}</td><td>${esc(x.proyecto)}</td><td>${esc(x.mensaje || 'Nueva versión publicada')}</td><td style="font-family:var(--mono)">${esc(x.commit_id || '')}</td><td><button class="btn" data-ocultar="${x.id}" data-v="${x.oculto ? 0 : 1}">${x.oculto ? 'Mostrar' : 'Ocultar'}</button></td></tr>`).join('')}</tbody></table>`
+                ? `<table class="dtable"><thead><tr><th>Cuándo</th><th>Proyecto</th><th>Mensaje</th><th>Commit</th><th></th></tr></thead><tbody>${lista.slice(0, VISIBLES).map(fila).join('')}</tbody>${lista.length > VISIBLES ? `<tbody class="act-mas" hidden>${lista.slice(VISIBLES).map(fila).join('')}</tbody>` : ''}</table>${lista.length > VISIBLES ? `<div class="act-pie"><button class="btn" id="act-toggle" type="button">Ver las ${lista.length - VISIBLES} anteriores</button></div>` : ''}`
                 : '<div class="empty-note">Todavía no llega ninguna publicación. Aparecerán aquí cuando corras el publicar.sh de cualquier proyecto.</div>';
         } catch { $('#t-act').innerHTML = '<div class="empty-note">No se pudo cargar.</div>'; }
     }
     $('#t-act').addEventListener('click', async (e) => {
+        const tg = e.target.closest('#act-toggle');
+        if (tg) {
+            const mas = $('#t-act .act-mas');
+            mas.hidden = !mas.hidden;
+            tg.textContent = mas.hidden ? `Ver las ${mas.rows.length} anteriores` : 'Ver menos';
+            return;
+        }
         const b = e.target.closest('[data-ocultar]');
         if (!b) return;
         await fetch('/panel/api/actualizacion', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: Number(b.dataset.ocultar), oculto: b.dataset.v === '1' }) });
@@ -583,7 +617,7 @@ export function paginaPanel({ email, sinDatos }) {
   <h2>IA de Cloudflare por app</h2>
   <section class="grid-2">
     ${card('Cuota de hoy <span class="card-sub" id="ia-reinicio"></span>', '<div id="ia-hoy"></div>').replace('class="card"', 'class="card ia-card"')}
-    ${card('Neuronas por app <span class="card-sub">por día · últimos 30 días</span>', '<div class="mini"><canvas id="c-ia" role="img" aria-label="Neuronas por app y día"></canvas></div><div class="leyenda" id="ia-ley"></div>')}
+    ${card('Neuronas por app <span class="card-sub">últimos 30 días</span>', '<div class="ia-reparto"><div class="ia-dona"><canvas id="c-ia" role="img" aria-label="Reparto de neuronas por app"></canvas><div class="ia-centro" id="ia-centro"></div></div><ul class="ia-apps" id="ia-apps"></ul></div>')}
   </section>
 
   <h2>Revelado · últimos 30 días</h2>
