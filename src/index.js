@@ -6,9 +6,12 @@
 // - www.selvinmejia.com redirige (301) a selvinmejia.com.
 // - POST /api/evento: conteos anónimos del sitio (visitas, clics, terminal, huevos…) en la base D1 propia (DATOS).
 // - /panel: panel privado con "Iniciar sesión con Google" (solo ADMIN_EMAIL). Se configura con configurar-panel.sh.
+//   Tiene pestañas: la central (este sitio, consumo e IA de todas las apps) y el panel propio de aves, PacketLens,
+//   NetKit, Gastos y Revelado, servido bajo /panel/app/<id>/ por su canal privado NocPanel (ver src/apps.js).
 
 import { paginaEntrar, paginaPanel } from './panel.js';
 import { consumo } from './consumo.js';
+import { rutaDeApp, appDelReferer, proxyApp } from './apps.js';
 
 const CANONICO = 'selvinmejia.com';
 const CACHE_SEG = 30;
@@ -471,7 +474,10 @@ async function crearSesion(email, env) {
     const firma = new Uint8Array(await crypto.subtle.sign('HMAC', await claveSesion(env), enc.encode(datos)));
     return `${datos}.${b64url(firma)}`;
 }
+// Solo para probar en la Mac: publicar.sh --local lo activa con --var PANEL_DEV:1 (nunca está en Cloudflare)
+const panelLocal = (request, env) => env.PANEL_DEV === '1' && !env.SESION_SECRETO; // en Cloudflare el secret existe: nunca aplica
 async function leerSesion(request, env) {
+    if (panelLocal(request, env)) return 'local';
     if (!env.SESION_SECRETO) return null;
     const m = /(?:^|;\s*)sm_panel=([^;]+)/.exec(request.headers.get('Cookie') || '');
     if (!m) return null;
@@ -490,7 +496,7 @@ const SEG_PANEL = {
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'no-referrer',
     'X-Robots-Tag': 'noindex, nofollow',
-    'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; img-src 'self' data: https://*.googleusercontent.com; base-uri 'none'; frame-ancestors 'none'",
+    'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src 'self' https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; img-src 'self' data: https://*.googleusercontent.com; base-uri 'none'; frame-ancestors 'none'",
 };
 const htmlR = (body, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', ...SEG_PANEL } });
 
@@ -553,9 +559,19 @@ async function consumoIA(env, dias = 30) {
     return { cuota: 10000, dias: lista, apps, reinicio };
 }
 
+// Pestañas con el panel de cada app (/panel/app/<id>/…, y lo que esas páginas piden con rutas absolutas)
+async function panelDeApp(request, env, url, { id, ruta }) {
+    if (!(await leerSesion(request, env))) {
+        const pagina = request.method === 'GET' && (request.headers.get('Accept') || '').includes('text/html');
+        return pagina ? Response.redirect(new URL('/panel', url).toString(), 302) : jsonR({ error: 'auth' }, 401);
+    }
+    if (request.method !== 'GET' && request.method !== 'HEAD' && !origenValido(request)) return jsonR({ error: 'origin' }, 403);
+    return proxyApp(request, env, id, ruta, url.search);
+}
+
 async function rutaPanel(request, env, url) {
     const ruta = url.pathname.replace(/\/+$/, '') || '/panel';
-    const listo = env.GOOGLE_CLIENT_ID && env.ADMIN_EMAIL && env.SESION_SECRETO;
+    const listo = panelLocal(request, env) || (env.GOOGLE_CLIENT_ID && env.ADMIN_EMAIL && env.SESION_SECRETO);
     if (ruta === '/panel' && request.method === 'GET') {
         if (!listo) return htmlR(paginaEntrar({ falta: true }));
         const quien = await leerSesion(request, env);
@@ -590,10 +606,6 @@ async function rutaPanel(request, env, url) {
         return jsonR(await estadisticas(env, desde, hasta));
     }
     if (ruta === '/panel/api/ia' && request.method === 'GET') return jsonR(await consumoIA(env));
-    if (ruta === '/panel/api/revelado' && request.method === 'GET') {
-        if (!env.REVELADO) return jsonR({ error: 'sin conexión con Revelado' }, 503);
-        try { return jsonR(await env.REVELADO.resumen()); } catch (e) { return jsonR({ error: e.message }, 502); }
-    }
     if (ruta === '/panel/api/consumo' && request.method === 'GET') return jsonR(await consumo(env, url.searchParams.has('fresco')));
     if (ruta === '/panel/api/actualizaciones' && request.method === 'GET') {
         await tablas(env.DATOS);
@@ -629,6 +641,13 @@ export default {
         if (url.hostname === `www.${CANONICO}`) {
             url.hostname = CANONICO;
             return Response.redirect(url.toString(), 301);
+        }
+
+        const enApp = rutaDeApp(url.pathname);
+        const desdeApp = enApp ? null : appDelReferer(request, url);
+        if (enApp || desdeApp) {
+            return panelDeApp(request, env, url, enApp || { id: desdeApp, ruta: url.pathname })
+                .catch((e) => { console.log('panel app:', e.message); return jsonR({ error: 'panel' }, 500); });
         }
 
         if (url.pathname === '/api/estado') {

@@ -24,7 +24,15 @@
 	"services": [
 		{ "binding": "GASTOS", "service": "gastos", "entrypoint": "NocIA" },
 		// Canal privado a Revelado: neuronas de IA y números de publicaciones (nunca tokens ni textos)
-		{ "binding": "REVELADO", "service": "revelado", "entrypoint": "NocRevelado" }
+		{ "binding": "REVELADO", "service": "revelado", "entrypoint": "NocRevelado" },
+		// Pestañas del panel (/panel/app/<id>/): el panel propio de cada app, por su canal privado NocPanel.
+		// Cada app solo deja pasar su panel; este Worker exige antes el inicio de sesión con Google.
+		// "remote": true hace que la vista local (publicar.sh --local) use las apps publicadas.
+		{ "binding": "AVES_PANEL", "service": "aves", "entrypoint": "NocPanel", "remote": true },
+		{ "binding": "PACKETLENS_PANEL", "service": "tshoot", "entrypoint": "NocPanel", "remote": true },
+		{ "binding": "NETKIT_PANEL", "service": "netkit", "entrypoint": "NocPanel", "remote": true },
+		{ "binding": "GASTOS_PANEL", "service": "gastos", "entrypoint": "NocPanel", "remote": true },
+		{ "binding": "REVELADO_PANEL", "service": "revelado", "entrypoint": "NocPanel", "remote": true }
 	],
 	"d1_databases": [
 		// Base propia del sitio: conteos anónimos y donaciones del panel (/panel).

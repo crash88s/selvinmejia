@@ -25,7 +25,15 @@ Se arma en el navegador para que los robots que leen el HTML no lo encuentren ta
 
 ## Panel privado (/panel)
 
-https://selvinmejia.com/panel, con "Iniciar sesión con Google" (solo el correo que configures). Muestra:
+https://selvinmejia.com/panel, con "Iniciar sesión con Google" (solo el correo que configures). Tiene pestañas:
+
+- **Central**: consumo de planes gratis, IA de Cloudflare de todas las apps, visitas, apoyo y bitácora de este sitio.
+- **Aves, PacketLens, NetKit, Gastos y Revelado**: el panel propio de cada app, igual al de su sitio y sin volver a iniciar sesión.
+  Se sirve en `/panel/app/<id>/` a través del canal privado `NocPanel` de cada app (service binding, sin URL pública),
+  que solo deja pasar su panel. Código en `src/apps.js`. Si una app cambia su panel, la pestaña cambia sola.
+  Probar en local: `publicar.sh --local` abre `/panel` sin Google (solo en la Mac) y las pestañas leen las apps publicadas.
+
+La pestaña central muestra:
 
 - Visitas, clics a proyectos, terminal, huevos de pascua, contacto, apoyo y donaciones (con periodo de 7, 30, 90, 365 días o personalizado).
 - **De dónde te visitan:** mapa por país y top 10, cómo llegan (usa `?ref=linkedin` en tus enlaces), nuevos y recurrentes, idioma, dispositivo, sistema operativo, navegador y a qué hora (hora de Guatemala).
@@ -57,6 +65,7 @@ favicon.svg     Ícono (lentes de sol + LED)
 apple-touch-icon.png  Ícono para iPhone
 src/index.js    Worker: /api/estado, /api/evento, /panel, redirección de www y cabeceras de seguridad
 src/panel.js    Páginas del panel privado (no son archivos públicos)
+src/apps.js     Pestañas del panel: el panel de cada app por su canal NocPanel
 src/mapa.js     Contornos de países para el mapa del panel
 vendor/         Chart.js (gráficas del panel)
 configurar-panel.sh  Configura el acceso con Google al panel (una vez)

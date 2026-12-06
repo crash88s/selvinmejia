@@ -1,6 +1,7 @@
 // selvinmejia.com · páginas del panel privado (/panel). Las sirve el Worker; no están en los archivos públicos.
 // Usa las variables de color del sitio (/styles.css) y Chart.js de /vendor.
 import { MAPA } from './mapa.js';
+import { APPS, PREFIJO } from './apps.js';
 
 const seguro = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c');
 // Wrangler (esbuild) agrega __name(...) dentro de las funciones al empaquetar; en el navegador no existe
@@ -116,6 +117,21 @@ const ESTILO = `<style>
 .mlist b em { font-style: normal; font-weight: 400; color: var(--muted); }
 .flag { display: inline-block; min-width: 1.35em; margin-right: 7px; font-size: 16px; line-height: 1; vertical-align: -2px; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 .flag.cod { min-width: 0; padding: 2px 4px; border: 1px solid var(--border-strong); border-radius: 4px; font: 600 9.5px/1 var(--mono); color: var(--text-2); vertical-align: 1px; }
+.tabs { position: sticky; top: var(--alto-top, 57px); z-index: 9; display: flex; gap: 2px; padding: 0 24px; background: color-mix(in srgb, var(--bg) 92%, transparent); border-bottom: 1px solid var(--border); backdrop-filter: blur(10px); overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { position: relative; flex: none; height: 42px; padding: 0 14px; border: 0; background: none; color: var(--text-2); font: 600 13px var(--sans); cursor: pointer; white-space: nowrap; }
+.tabs button:hover { color: var(--text-strong); }
+.tabs button[aria-selected="true"] { color: var(--text-strong); }
+.tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--cyan); }
+.tabs .sep { flex: none; width: 1px; margin: 12px 6px; background: var(--border-strong); }
+.app-tab { display: flex; flex-direction: column; height: calc(100dvh - var(--alto-top, 57px) - 43px); }
+.app-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 24px; font-size: 12.5px; color: var(--muted); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.app-bar .acc { display: flex; gap: 8px; }
+.app-bar .btn { height: 28px; padding: 0 11px; font-size: 12px; text-decoration: none; }
+.app-frame { position: relative; flex: 1; min-height: 0; }
+.app-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); }
+.app-frame .cargando { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; pointer-events: none; }
+@media (max-width: 760px) { .tabs { padding: 0 8px; } .app-bar { padding: 6px 12px; justify-content: flex-end; } .app-bar > span:first-child { display: none; } }
 @media (max-width: 1100px) { .kpis, .kpis.k5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-3 { grid-template-columns: 1fr 1fr; } .grid-mapa { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } .dform { grid-template-columns: 1fr 1fr; } .adm { padding: 16px 12px 40px; } .adm-top .right { width: 100%; } .seg { max-width: 100%; overflow-x: auto; } #t-don { overflow-x: auto; } }
 @media (max-width: 480px) { .kpis, .kpis.k5 { grid-template-columns: 1fr; } }
@@ -417,42 +433,6 @@ function clientePanel(INICIO) {
         } catch { $('#ia-hoy').innerHTML = '<div class="empty-note">No se pudo cargar el consumo de IA.</div>'; }
     }
 
-    // ---------- Revelado (por service binding: solo números, nunca tokens ni textos)
-    const RED = { instagram: 'Instagram', facebook: 'Facebook', threads: 'Threads' };
-    const CUENTA = { ok: ['conectada', 'var(--green)'], reconnect: ['reconectar', 'var(--red)'], sin_conectar: ['sin conectar', 'var(--amber)'] };
-    const cuando = (ms) => (ms ? new Date(ms).toLocaleString('es-GT', { timeZone: 'America/Guatemala', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
-    const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-    async function cargarRevelado() {
-        try {
-            const r = await fetch('/panel/api/revelado', { cache: 'no-store' });
-            if (!r.ok) throw new Error();
-            const d = await r.json();
-            const inter = d.redes.reduce((s, x) => s + x.likes30 + x.comentarios30, 0);
-            const alcance = d.redes.reduce((s, x) => s + x.alcance30, 0);
-            const kpi = (l, v, sub) => `<article class="card kpi"><span class="l">${l}</span><span class="v">${v}</span><span class="s">${sub}</span></article>`;
-            $('#rev-kpis').innerHTML = [
-                kpi('Publicadas', fmt(d.publicadas30), d.redes.map((x) => `${RED[x.red]} ${fmt(x.publicadas30)}`).join(' · ')),
-                kpi('Interacciones', fmt(inter), 'likes y comentarios'),
-                kpi('Alcance', fmt(alcance), 'personas que lo vieron'),
-                kpi('En cola', fmt(d.en_cola), d.proxima ? `próxima: ${esc(cuando(d.proxima))}` : `${fmt(d.borradores)} borradores por revisar`),
-            ].join('');
-            $('#rev-redes').innerHTML = `<table class="dtable"><thead><tr><th>Red</th><th>Cuenta</th><th class="n">Publicadas</th><th class="n">Likes</th><th class="n">Comentarios</th><th class="n">Alcance</th><th>Última</th></tr></thead><tbody>${
-                d.redes.map((x) => {
-                    const [txt, col] = CUENTA[x.cuenta] || [x.cuenta, 'var(--muted)'];
-                    return `<tr><td>${RED[x.red]}</td><td><i class="dot" style="background:${col}"></i>${txt}</td><td class="n">${fmt(x.publicadas30)}</td><td class="n">${fmt(x.likes30)}</td><td class="n">${fmt(x.comentarios30)}</td><td class="n">${fmt(x.alcance30)}</td><td>${x.ultima ? esc(cuando(x.ultima)) : '—'}</td></tr>`;
-                }).join('')}</tbody></table>
-                <p class="note" style="padding:10px 16px 16px">${d.modo_prueba ? 'Modo prueba: nada se publica de verdad. ' : ''}Las métricas se toman a la 1 h, 6 h, 1 día, 3 días, 1 semana, 1 y 3 meses de cada publicación.</p>`;
-            const dias = [...(d.dias || [])].sort((a, b) => b.puntaje - a.puntaje);
-            const max = Math.max(1, ...dias.map((x) => x.puntaje));
-            $('#rev-dias').innerHTML = dias.length
-                ? `<ul class="mlist">${dias.map((x, i) => `<li><span class="pos">${i + 1}</span><span class="nm">${DIAS[x.dia]}${(d.mejores_dias || []).includes(x.dia) ? '' : ' <span style="color:var(--muted)">(no publica)</span>'}</span><b>${x.puntaje.toFixed(2)}× <em>· ${fmt(x.n)} posts</em></b><span class="bar"><i style="width:${Math.max(2, (x.puntaje / max) * 100)}%;${(d.mejores_dias || []).includes(x.dia) ? '' : 'opacity:.35'}"></i></span></li>`).join('')}</ul>
-                   <p class="note" style="padding:0 16px 16px">Publica ${(d.mejores_dias || []).length} días por semana a las ${esc((d.mejores_horas || []).join(' y ') || '—')}. 1× = lo normal para tu cuenta.</p>`
-                : '<p class="empty-note">Aún sin datos de horarios.</p>';
-        } catch {
-            $('#rev-kpis').innerHTML = '<article class="card kpi"><span class="l">Revelado</span><span class="err">No se pudo cargar.</span></article>';
-        }
-    }
-
     // ---------- Consumo de planes gratis (Cloudflare y GitHub, datos oficiales)
     async function cargarConsumo(fresco) {
         try {
@@ -580,10 +560,40 @@ function clientePanel(INICIO) {
         await fetch('/panel/api/actualizacion', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: Number(b.dataset.ocultar), oculto: b.dataset.v === '1' }) });
         cargarAct();
     });
+    // ---------- Pestañas: la central y el panel propio de cada app (se carga la primera vez que la abres)
+    const top = $('.adm-top');
+    const medir = () => document.documentElement.style.setProperty('--alto-top', `${top.offsetHeight}px`);
+    medir();
+    addEventListener('resize', medir);
+    function abrir(id, empujar) {
+        if (!$(`#tab-${id}`)) id = 'central';
+        $$('.tabs [data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+        $(`.tabs [data-tab="${id}"]`).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        $$('[data-panel]').forEach((el) => el.classList.toggle('hidden', el.dataset.panel !== id));
+        $('#controles-central').classList.toggle('hidden', id !== 'central');
+        medir();
+        const marco = $(`#tab-${id} .app-frame`);
+        if (marco && !marco.querySelector('iframe')) {
+            const f = document.createElement('iframe');
+            f.src = marco.dataset.src;
+            f.title = `Panel de ${marco.dataset.nombre}`;
+            f.addEventListener('load', () => { const c = marco.querySelector('.cargando'); if (c) c.classList.add('hidden'); });
+            marco.appendChild(f);
+        }
+        if (empujar) history.replaceState(null, '', id === 'central' ? location.pathname : `#${id}`);
+        if (id === 'central') Object.values(charts).forEach((c) => c.resize());
+    }
+    $$('.tabs [data-tab]').forEach((b) => b.addEventListener('click', () => abrir(b.dataset.tab, true)));
+    $$('[data-recargar]').forEach((b) => b.addEventListener('click', () => {
+        const f = $(`#tab-${b.dataset.recargar} iframe`);
+        if (f) f.src = f.src;
+    }));
+    addEventListener('hashchange', () => abrir(location.hash.slice(1) || 'central'));
+    abrir(location.hash.slice(1) || 'central');
+
     cargar();
     cargarAct();
     cargarIA();
-    cargarRevelado();
     cargarConsumo();
 }
 
@@ -595,6 +605,7 @@ export function paginaPanel({ email, sinDatos }) {
 <header class="adm-top">
   <div class="left"><a class="marca" href="/">${MARCA}</a><span class="tag">Panel</span></div>
   <div class="right">
+    <div class="custom" id="controles-central" style="flex-wrap:wrap">
     <div class="seg" role="group" aria-label="Periodo">
       <button data-r="7" aria-pressed="false">7 días</button><button data-r="30" aria-pressed="true">30 días</button><button data-r="90" aria-pressed="false">90 días</button><button data-r="365" aria-pressed="false">1 año</button><button data-r="custom" aria-pressed="false">Personalizado</button>
     </div>
@@ -603,11 +614,22 @@ export function paginaPanel({ email, sinDatos }) {
       <select id="c-u" aria-label="Unidad"><option value="d">días</option><option value="m" selected>meses</option><option value="a">años</option></select>
       <button class="btn" id="c-aplicar">Aplicar</button>
     </div>
-    <span id="rango"></span><span>${String(email).replace(/[<>&"]/g, '')}</span>
+    <span id="rango"></span>
+    </div>
+    <span>${String(email).replace(/[<>&"]/g, '')}</span>
     <button class="btn" id="salir">Salir</button>
   </div>
 </header>
-<main class="adm">
+<nav class="tabs" role="tablist" aria-label="Paneles">
+  <button role="tab" data-tab="central" aria-selected="true">Central</button><span class="sep" aria-hidden="true"></span>
+  ${Object.entries(APPS).map(([id, a]) => `<button role="tab" data-tab="${id}" aria-selected="false">${a.nombre}</button>`).join('')}
+</nav>
+${Object.entries(APPS).map(([id, a]) => `<section class="app-tab hidden" id="tab-${id}" data-panel="${id}" role="tabpanel" aria-label="Panel de ${a.nombre}">
+  <div class="app-bar"><span>Panel de <b>${a.nombre}</b> · el mismo de ${a.origen.replace('https://', '')}${a.inicio.replace(/\/$/, '')}, sin volver a iniciar sesión</span>
+    <span class="acc"><button class="btn" type="button" data-recargar="${id}">Recargar</button><a class="btn" href="${a.origen}${a.inicio}" target="_blank" rel="noopener">Abrir en su sitio ↗</a></span></div>
+  <div class="app-frame" data-src="${PREFIJO}${id}${a.inicio}" data-nombre="${a.nombre}"><div class="cargando">Cargando el panel de ${a.nombre}…</div></div>
+</section>`).join('\n')}
+<main class="adm" id="tab-central" data-panel="central" role="tabpanel" aria-label="Central">
   <p class="note" id="estado"></p>
   <h2>Consumo de planes gratis</h2>
   <div class="sec-meta"><span id="consumo-act"></span><button class="btn" id="consumo-refrescar" type="button">Actualizar</button></div>
@@ -618,13 +640,6 @@ export function paginaPanel({ email, sinDatos }) {
   <section class="grid-2">
     ${card('Cuota de hoy <span class="card-sub" id="ia-reinicio"></span>', '<div id="ia-hoy"></div>').replace('class="card"', 'class="card ia-card"')}
     ${card('Neuronas por app <span class="card-sub">últimos 30 días</span>', '<div class="ia-reparto"><div class="ia-dona"><canvas id="c-ia" role="img" aria-label="Reparto de neuronas por app"></canvas><div class="ia-centro" id="ia-centro"></div></div><ul class="ia-apps" id="ia-apps"></ul></div>')}
-  </section>
-
-  <h2>Revelado · últimos 30 días</h2>
-  <section class="kpis" id="rev-kpis"><article class="card kpi"><span class="l">Revelado</span><span class="s">Cargando…</span></article></section>
-  <section class="grid-mapa">
-    ${card('Por red <span class="card-sub">Instagram, Facebook y Threads</span>', '<div id="rev-redes" style="overflow-x:auto"></div>')}
-    ${card('Cuándo publica <span class="card-sub">aprendido de tu historial</span>', '<div id="rev-dias"></div>')}
   </section>
 
   <h2>Visitas al sitio</h2>

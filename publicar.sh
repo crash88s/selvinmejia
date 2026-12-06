@@ -26,7 +26,8 @@ MODO="${1:-}"
 if [[ "$MODO" == "--local" ]]; then
   say "Vista local en http://localhost:8787  (Ctrl + C para salir)"
   echo "  Los servicios, las aves y el clima se consultan en vivo. Los conteos del analizador vienen de la base real (solo lectura)."
-  exec "${WRANGLER[@]}" dev --port 8787
+  echo "  El panel (http://localhost:8787/panel) abre sin Google solo aquí, y sus pestañas leen las apps publicadas."
+  exec "${WRANGLER[@]}" dev --port 8787 --var PANEL_DEV:1
 fi
 
 # ---------------------------------------------------------------- Cloudflare
