@@ -7,7 +7,7 @@
 // - POST /api/evento: conteos anónimos del sitio (visitas, clics, terminal, huevos…) en la base D1 propia (DATOS).
 // - /panel: panel privado con "Iniciar sesión con Google" (solo ADMIN_EMAIL). Se configura con configurar-panel.sh.
 //   Tiene pestañas: la central (este sitio, consumo e IA de todas las apps) y el panel propio de aves, PacketLens,
-//   NetKit, Gastos y Revelado, servido bajo /panel/app/<id>/ por su canal privado NocPanel (ver src/apps.js).
+//   NetKit y Gastos, servido bajo /panel/app/<id>/ por su canal privado NocPanel (ver src/apps.js).
 
 import { paginaEntrar, paginaPanel } from './panel.js';
 import { consumo } from './consumo.js';

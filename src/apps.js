@@ -10,7 +10,6 @@ export const APPS = {
     packetlens: { nombre: 'PacketLens', binding: 'PACKETLENS_PANEL', origen: 'https://packetlens.selvinmejia.com', inicio: '/panel', tema: ['packetlens.theme', 'dark', 'light'] },
     netkit: { nombre: 'NetKit', binding: 'NETKIT_PANEL', origen: 'https://netkit.selvinmejia.com', inicio: '/panel', tema: ['netkit.theme', 'dark', 'light'] },
     gastos: { nombre: 'Gastos', binding: 'GASTOS_PANEL', origen: 'https://gastos.selvinmejia.com', inicio: '/panel', tema: ['gastos.tema', 'oscuro', 'claro'] },
-    revelado: { nombre: 'Revelado', binding: 'REVELADO_PANEL', origen: 'https://revelado.selvinmejia.com', inicio: '/panel', tema: null },
 };
 
 export const PREFIJO = '/panel/app/';

@@ -31,8 +31,7 @@
 		{ "binding": "AVES_PANEL", "service": "aves", "entrypoint": "NocPanel", "remote": true },
 		{ "binding": "PACKETLENS_PANEL", "service": "tshoot", "entrypoint": "NocPanel", "remote": true },
 		{ "binding": "NETKIT_PANEL", "service": "netkit", "entrypoint": "NocPanel", "remote": true },
-		{ "binding": "GASTOS_PANEL", "service": "gastos", "entrypoint": "NocPanel", "remote": true },
-		{ "binding": "REVELADO_PANEL", "service": "revelado", "entrypoint": "NocPanel", "remote": true }
+		{ "binding": "GASTOS_PANEL", "service": "gastos", "entrypoint": "NocPanel", "remote": true }
 	],
 	"d1_databases": [
 		// Base propia del sitio: conteos anónimos y donaciones del panel (/panel).

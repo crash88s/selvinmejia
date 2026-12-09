@@ -27,7 +27,7 @@ Se arma en el navegador para que los robots que leen el HTML no lo encuentren ta
 https://selvinmejia.com/panel, con "Iniciar sesión con Google" (solo el correo que configures). La sesión dura 30 días y se renueva cada vez que abres el panel; para cerrar todas las sesiones de golpe, cambia el secret `SESION_SECRETO`. Tiene pestañas:
 
 - **Central**: consumo de planes gratis, IA de Cloudflare de todas las apps, visitas, apoyo y bitácora de este sitio.
-- **Aves, PacketLens, NetKit, Gastos y Revelado**: el panel propio de cada app, igual al de su sitio y sin volver a iniciar sesión.
+- **Aves, PacketLens, NetKit y Gastos**: el panel propio de cada app, igual al de su sitio y sin volver a iniciar sesión.
   Se sirve en `/panel/app/<id>/` a través del canal privado `NocPanel` de cada app (service binding, sin URL pública),
   que solo deja pasar su panel. Código en `src/apps.js`. Si una app cambia su panel, la pestaña cambia sola.
   Probar en local: `publicar.sh --local` abre `/panel` sin Google (solo en la Mac) y las pestañas leen las apps publicadas.
