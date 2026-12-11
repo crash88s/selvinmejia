@@ -2,7 +2,7 @@
 window.I18N = {
     es: {
         'meta.title': 'Selvin Mejía · NOC personal',
-        'meta.desc': 'Selvin Mejía, ingeniero en Redes y Ciberseguridad en Guatemala. Estado en vivo de sus proyectos: PacketLens, NetKit, Diario de Aves, Gastos, Revelado y Mi Red.',
+        'meta.desc': 'Selvin Mejía, ingeniero en Redes y Ciberseguridad en Guatemala. Estado en vivo de sus proyectos: PacketLens, NetKit, Diario de Aves, Gastos, Revelado, Ber Fitness y Mi Red.',
         'nav.servicios': 'Servicios',
         'nav.bitacora': 'Bitácora',
         'nav.banco': 'Banco de trabajo',

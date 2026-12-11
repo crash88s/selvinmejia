@@ -148,6 +148,21 @@ window.CONTENIDO = {
             etiquetas: ['Cloudflare Workers', 'Workers AI', 'Graph API', 'Threads API'],
         },
         {
+            id: 'berfitness',
+            lema: { es: 'El gimnasio de Ber, serie por serie', en: "Ber's gym log, set by set" },
+            color: 'berfitness',
+            url: 'https://berfitness.selvinmejia.com',
+            privado: true,
+            beta: true,
+            nombre: { es: 'Ber Fitness', en: 'Ber Fitness' },
+            tipo: { es: 'privado · entrenamiento', en: 'private · training' },
+            desc: {
+                es: 'Rutina por día, registro de series y metas que suben solas cuando toca. Cada quien entra con Google y la IA revisa la semana de viernes a domingo.',
+                en: 'Daily routine, set logging and targets that go up on their own when it is time. Everyone signs in with Google and AI reviews the week Friday to Sunday.',
+            },
+            etiquetas: ['Cloudflare Workers', 'Workers AI', 'D1', 'PWA'],
+        },
+        {
             id: 'mired',
             lema: { es: 'La red de la casa, bajo control', en: 'The home network, under control' },
             color: 'mired',
@@ -202,6 +217,10 @@ window.CONTENIDO = {
     ],
 
     bitacora: [
+        {
+            fecha: '2026-12-10', nivel: 'deploy', origen: 'berfitness',
+            texto: { es: 'Ber Fitness en línea: la app de entrenamiento de Berly, ahora con cuenta de Google, modo oscuro, inglés e IA de fin de semana.', en: "Ber Fitness is live: Berly's training app, now with Google sign-in, dark mode, English and weekend AI." },
+        },
         {
             fecha: '2026-12-05', nivel: 'ok', origen: 'netkit',
             texto: { es: 'NetKit sale de beta: 16 herramientas de red estables en español e inglés.', en: 'NetKit is out of beta: 16 stable network tools in Spanish and English.' },

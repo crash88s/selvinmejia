@@ -155,7 +155,7 @@
     }
 
     // Bitácora: el nombre de cada app (no su id interno) y su color, el mismo de su tarjeta
-    const COLOR_ORIGEN = { packetlens: 'packetlens', netkit: 'netkit', aves: 'aves', sonda: 'aves', gastos: 'gastos', redessociales: 'revelado', mired: 'mired' };
+    const COLOR_ORIGEN = { packetlens: 'packetlens', netkit: 'netkit', aves: 'aves', sonda: 'aves', gastos: 'gastos', redessociales: 'revelado', mired: 'mired', berfitness: 'berfitness' };
     function nombreOrigen(id) {
         if (id === 'selvinmejia' || id === 'selvinmejia.com') return 'selvinmejia.com';
         const s = C.servicios.find((x) => x.id === id);
@@ -170,6 +170,7 @@
         aves: '<svg viewBox="0 0 24 24"><path d="M16 7.5a3 3 0 0 0-5.8 1.1L4 13.5c2.5 3 7 3.6 10 1.3A6.5 6.5 0 0 0 16.6 9"/><path d="m16 7.5 3.5 1-3 .9"/><path d="m9 17-1 3.5M12 17.2l.5 3.3"/></svg>',
         mired: '<svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9 14.2a4.3 4.3 0 0 1 6 0M10.6 16.4a2 2 0 0 1 2.8 0"/></svg>',
         gastos: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5"/><circle cx="11.6" cy="11.6" r="1.8"/><path d="m12.9 12.9 1.6 1.6"/><path d="M4.5 9a8 8 0 0 0 0 6M2 7.5a11 11 0 0 0 0 9M19.5 9a8 8 0 0 1 0 6M22 7.5a11 11 0 0 1 0 9"/></svg>',
+        berfitness: '<svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',
         redessociales: '<svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13.5" rx="2.5"/><path d="M8.5 6.5 10 4h4l1.5 2.5"/><circle cx="12" cy="13.2" r="3.6"/><path d="M17.5 9.5h.01"/></svg>',
     };
     const FLECHA = '<svg class="flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
@@ -222,6 +223,12 @@
             const r = estado && estado.revelado;
             if (!st.ok || !r) return [st.ok ? 'ok' : 'bad', `<b>${esc(st.ok ? t('svc.operativo') : t('svc.caido'))}</b>`, t('app.privado')];
             return ['ok', `<b>${num(r.publicadas30)}</b> ${esc(t('app.publicadas'))}`, r.en_cola ? t('app.enCola', { n: num(r.en_cola) }) : t('app.privado')];
+        },
+        berfitness() {
+            // Solo el estado de /health: nunca se muestran registros de nadie
+            const st = svcEstado('berfitness');
+            if (!st) return null;
+            return [st.ok ? 'ok' : 'bad', `<b>${esc(st.ok ? t('svc.operativo') : t('svc.caido'))}</b>`, t('app.privado')];
         },
         gastos() {
             // Solo el estado de /health: nunca se muestran datos financieros

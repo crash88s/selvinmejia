@@ -27,6 +27,8 @@ const SERVICIOS = [
     { id: 'gastos', url: 'https://gastos.selvinmejia.com/health' },
     // Revelado (publica las fotos de viaje en Instagram, Facebook y Threads). Privado: /api/auth/status solo dice si responde.
     { id: 'redessociales', url: 'https://revelado.selvinmejia.com/api/auth/status' },
+    // Ber Fitness (entrenamiento de Berly). Privada: /health solo dice si responde.
+    { id: 'berfitness', url: 'https://berfitness.selvinmejia.com/health' },
 ];
 
 // Ciudad de Guatemala. Cámbialo si quieres el clima de otro lugar.
@@ -325,7 +327,7 @@ function origenValido(request) {
 // tipo → detalles permitidos (null = cualquier palabra corta en minúsculas)
 const EVENTOS = {
     visita: new Set(['es', 'en']),
-    proyecto: new Set(['packetlens', 'netkit', 'aves', 'mired', 'gastos', 'redessociales']),
+    proyecto: new Set(['packetlens', 'netkit', 'aves', 'mired', 'gastos', 'redessociales', 'berfitness']),
     terminal: new Set(['', 'boton', 'tecla']),
     comando: null,
     huevo: null,
@@ -395,7 +397,7 @@ async function evento(request, env) {
 
 /* =============================================================== avisos de publicación (bitácora automática)
    Cada publicar.sh llama a avisar.sh, que hace POST /api/deploy con la clave DEPLOY_TOKEN. */
-const PROYECTOS_DEPLOY = new Set(['packetlens', 'netkit', 'aves', 'mired', 'gastos', 'redessociales', 'selvinmejia']);
+const PROYECTOS_DEPLOY = new Set(['packetlens', 'netkit', 'aves', 'mired', 'gastos', 'redessociales', 'berfitness', 'selvinmejia']);
 function mismoTexto(a, b) {
     const x = enc.encode(String(a)), y = enc.encode(String(b));
     if (x.length !== y.length) return false;
@@ -544,6 +546,15 @@ async function consumoIA(env, dias = 30) {
     } catch (e) {
         console.log('ia revelado:', e.message);
         apps.push({ id: 'redessociales', nombre: 'Revelado', hoy: 0, por_dia: {}, ok: false });
+    }
+    // Ber Fitness: por service binding (RPC); solo números de uso
+    try {
+        if (!env.BERFITNESS) throw new Error('sin binding');
+        const b = await env.BERFITNESS.neuronas(dias);
+        apps.push({ id: 'berfitness', nombre: 'Ber Fitness', hoy: b.cuota_hoy || 0, por_dia: b.por_dia || {}, ok: true });
+    } catch (e) {
+        console.log('ia berfitness:', e.message);
+        apps.push({ id: 'berfitness', nombre: 'Ber Fitness', hoy: 0, por_dia: {}, ok: false });
     }
     // PacketLens: su base (tshoot-datos) ya está conectada
     try {

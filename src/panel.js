@@ -221,7 +221,7 @@ function clientePanel(INICIO) {
         const css = getComputedStyle(document.documentElement);
         return (k === 'selvinmejia' ? css.getPropertyValue('--green') : css.getPropertyValue(`--c-${k}`)).trim() || css.getPropertyValue('--muted').trim();
     };
-    const PROYECTO = { packetlens: 'PacketLens', netkit: 'NetKit', aves: 'Diario de Aves', mired: 'Mi Red', gastos: 'Gastos', redessociales: 'Revelado', selvinmejia: 'selvinmejia.com' };
+    const PROYECTO = { packetlens: 'PacketLens', netkit: 'NetKit', aves: 'Diario de Aves', mired: 'Mi Red', gastos: 'Gastos', redessociales: 'Revelado', berfitness: 'Ber Fitness', selvinmejia: 'selvinmejia.com' };
     const LLEGAN = { directo: 'Directo (link o favorito)', linkedin: 'LinkedIn', facebook: 'Facebook', instagram: 'Instagram', x: 'X (Twitter)', google: 'Google', bing: 'Bing', duckduckgo: 'DuckDuckGo', whatsapp: 'WhatsApp', github: 'GitHub', youtube: 'YouTube', tiktok: 'TikTok', reddit: 'Reddit', sitio: 'Tus otros sitios', otro: 'Otros sitios' };
     const DISP = { escritorio: 'Computadora', movil: 'Teléfono', tablet: 'Tablet' };
     const NAV = { chrome: 'Chrome', safari: 'Safari', edge: 'Edge', firefox: 'Firefox', opera: 'Opera', samsung: 'Samsung Internet', otro: 'Otro' };
