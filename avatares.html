@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Avatares del NOC · Selvin Mejía</title>
+    <meta name="description" content="Todos los avatares por temporada del NOC de Selvin Mejía: Navidad, Independencia, Día del Programador, Linux y más.">
+    <meta name="theme-color" content="#07090d">
+    <link rel="canonical" href="https://selvinmejia.com/avatares">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <script>
+        (function () {
+            var root = document.documentElement, lang = 'es', theme = 'dark';
+            try {
+                var q = new URLSearchParams(location.search).get('lang');
+                lang = q || localStorage.getItem('sm.lang') || ((navigator.language || 'es').slice(0, 2) === 'en' ? 'en' : 'es');
+                theme = localStorage.getItem('sm.theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+            } catch (e) {}
+            root.lang = lang === 'en' ? 'en' : 'es';
+            root.dataset.theme = theme === 'light' ? 'light' : 'dark';
+        })();
+    </script>
+    <link rel="stylesheet" href="styles.css?v=95d636699a">
+    <style>
+        .galeria-top { max-width: 1180px; margin: 0 auto; padding: 28px 24px 6px; }
+        .galeria-top .volver { font: 600 12.5px var(--mono); color: var(--muted); text-decoration: none; }
+        .galeria-top .volver:hover { color: var(--cyan); }
+        .galeria-top h1 { margin: 18px 0 6px; font-size: clamp(28px, 4vw, 40px); letter-spacing: -.02em; color: var(--text-strong); }
+        .galeria-top p { margin: 0; color: var(--text-2); max-width: 760px; }
+        .galeria { max-width: 1180px; margin: 0 auto; padding: 22px 24px 48px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+        .av-carta { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 16px 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+        .av-carta.hoy { border-color: var(--green); box-shadow: 0 0 0 1px var(--green-soft), 0 10px 30px -12px var(--green-soft); }
+        .av-carta .avatar { width: 136px; height: 136px; border-radius: 50%; box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--border-strong); }
+        .av-carta h2 { margin: 0; font-size: 15px; color: var(--text-strong); }
+        .av-carta .cuando { margin: 2px 0 0; font: 600 11.5px var(--mono); color: var(--amber); }
+        .av-carta .prox { margin: 0; font: 11.5px var(--mono); color: var(--muted); }
+        .av-carta .prox b { color: var(--green); font-weight: 700; }
+        .av-carta a { margin-top: auto; font: 600 12px var(--mono); color: var(--cyan); text-decoration: none; }
+        .av-carta a:hover { text-decoration: underline; }
+        .av-carta .pista { margin: 0; font-size: 12px; color: var(--text-2); }
+        @media (max-width: 520px) {
+            .galeria { grid-template-columns: 1fr 1fr; gap: 10px; padding: 18px 14px 40px; }
+            .av-carta { padding: 14px 10px 12px; gap: 10px; }
+            .av-carta .avatar { width: 108px; height: 108px; }
+        }
+        .galeria-pie { text-align: center; padding: 0 24px 40px; color: var(--muted); font-size: 13px; }
+    </style>
+</head>
+<body>
+    <header class="galeria-top">
+        <a class="volver" href="/">← selvinmejia.com</a>
+        <h1 data-t="Avatares del NOC|NOC avatars">Avatares del NOC</h1>
+        <p data-t="El avatar del NOC cambia solo según la fecha en Guatemala. Aquí están todos, en orden del año; el de hoy va marcado en verde.|The NOC avatar changes on its own with the date in Guatemala. Here they all are, in calendar order; today's is outlined in green.">El avatar del NOC cambia solo según la fecha en Guatemala. Aquí están todos, en orden del año; el de hoy va marcado en verde.</p>
+    </header>
+    <main class="galeria" id="galeria" aria-live="polite"></main>
+    <p class="galeria-pie" data-t="Si dos temporadas caen el mismo día, gana la más corta. El 24 de noviembre siempre gana el cumpleaños.|If two seasons fall on the same day, the shorter one wins. On November 24 the birthday always wins.">Si dos temporadas caen el mismo día, gana la más corta. El 24 de noviembre siempre gana el cumpleaños.</p>
+    <script src="temporadas.js?v=95d636699a"></script>
+    <script>
+    (async function () {
+        const EN = document.documentElement.lang === 'en';
+        document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = el.dataset.t.split('|')[EN ? 1 : 0]; });
+        const T = window.TEMPORADAS, caja = document.getElementById('galeria');
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        // El avatar base sale de la portada, así la galería siempre usa el mismo dibujo que el NOC
+        const html = await fetch('/', { credentials: 'same-origin' }).then((r) => r.text());
+        const base = new DOMParser().parseFromString(html, 'text/html').querySelector('svg.avatar');
+        if (!T || !base) { caja.textContent = EN ? 'Could not load the avatars.' : 'No se pudieron cargar los avatares.'; return; }
+        const molde = base.outerHTML;
+        const hoy = T.elegir();
+        const meses = EN ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+        const bonita = (f) => `${Number(f.slice(8))} ${meses[Number(f.slice(5, 7)) - 1]} ${f.slice(0, 4)}`;
+        const lista = [['', { nombre: EN ? 'Everyday' : 'Normal', cuando: EN ? 'The rest of the year' : 'El resto del año' }], ...Object.entries(T.temas)];
+        const vista = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('fuera-de-vista', !e.isIntersecting)), { rootMargin: '120px' });
+        lista.forEach(([id, t], n) => {
+            const carta = document.createElement('article');
+            carta.className = 'av-carta' + ((id || null) === hoy ? ' hoy' : '');
+            const svgTxt = molde.replace(/id="(av-[a-z]+)"/g, `id="$1-${n}"`).replace(/url\(#(av-[a-z]+)\)/g, `url(#$1-${n})`).replace(/aria-labelledby="av-t"/, `aria-labelledby="av-t-${n}"`);
+            const prox = id ? T.proxima(id) : null;
+            const cuando = (id || null) === hoy ? `<b>${EN ? 'Showing today' : 'Hoy en el NOC'}</b>` : prox ? `${EN ? 'Next' : 'Próxima'}: ${bonita(prox)}` : '';
+            carta.innerHTML = `${svgTxt}<div><h2>${esc(t.nombre)}</h2><p class="cuando">${esc(t.cuando)}</p></div>`
+                + (cuando ? `<p class="prox">${cuando}</p>` : '')
+                + (id === 'cumple-fiesta' ? `<p class="pista">${EN ? 'Click it to blow out the candles' : 'Haz clic para apagar las velas'}</p>` : '')
+                + (id === 'inocentes' ? `<p class="pista">${EN ? 'Hover to turn it right side up' : 'Pasa el mouse para enderezarlo'}</p>` : '')
+                + `<a href="/?avatar=${encodeURIComponent(id || 'normal')}">${EN ? 'See it in the NOC →' : 'Verlo en el NOC →'}</a>`;
+            const svg = carta.querySelector('svg');
+            if (id) T.aplicar(svg, id);
+            svg.querySelector('title')?.replaceChildren(t.nombre);
+            if (id === 'cumple-fiesta') { svg.style.cursor = 'pointer'; svg.addEventListener('click', () => svg.classList.toggle('apagado')); }
+            caja.appendChild(carta);
+            vista.observe(carta);
+        });
+    })();
+    </script>
+</body>
+</html>

@@ -24,7 +24,11 @@ Jacarandas y Cuaresma, Star Wars (4 may), Día del Internet (17 may), Aves Migra
 Día del Padre (17 jun), fútbol (durante cada torneo de la lista `TORNEOS`), Sysadmin (último viernes de julio),
 Feria de Agosto, Independencia, Ciberseguridad (1–23 oct), Halloween, Barriletes (1–3 nov), el cumpleaños de Selvin
 (24 nov: un año fiesta con velas que se apagan con un clic, el otro corona; confeti y aviso al abrir) y Navidad.
-Si dos caen el mismo día, gana el más corto. Para ver uno sin esperar: `https://selvinmejia.com/?avatar=halloween`.
+Desde diciembre 2026 también hay fechas geek: Pi (14 mar), Respaldo (31 mar), Contraseña (1.er jueves de mayo), Ethernet (22 may),
+Orgullo Friki (25 may), Linux (25 ago), Gamer (29 ago), Programador (día 256) e Inocentes (28 dic, el avatar sale de cabeza).
+Si dos caen el mismo día, gana el más corto. Para ver uno sin esperar: `https://selvinmejia.com/?avatar=halloween` (`?avatar=normal` quita el tema).
+**Galería:** `https://selvinmejia.com/avatares` (enlace en el pie de página) muestra todos en orden del año, cuál toca hoy y la próxima fecha de cada uno.
+Toma el dibujo base de la portada y los temas de `temporadas.js`, así que un tema nuevo aparece ahí solo.
 Para un torneo nuevo, agrega sus fechas a `TORNEOS`.
 
 ## Contacto

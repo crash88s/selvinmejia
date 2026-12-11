@@ -687,6 +687,9 @@ export default {
             return rutaPanel(request, env, url).catch((e) => { console.log('panel:', e.message); return jsonR({ error: 'panel' }, 500); });
         }
 
+        // La galería de avatares tiene una sola dirección: /avatares
+        if (/^\/(avatares-galerias?|galeria|avatares\.html)\/?$/i.test(url.pathname)) return Response.redirect(`${url.origin}/avatares`, 301);
+
         const res = await env.ASSETS.fetch(request);
         const out = new Response(res.body, res);
         for (const [k, v] of Object.entries(SEGURIDAD)) out.headers.set(k, v);

@@ -412,6 +412,11 @@ h1 { font-size: clamp(44px, 7vw, 76px); letter-spacing: -0.035em; font-weight: 7
 .avatar.apagado .llama { display: none; }
 .avatar.apagado .humo { animation: humo-vela 1.6s ease-out forwards; }
 @keyframes humo-vela { 0% { opacity: .9; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-14px); } }
+/* Día de los Inocentes (temporadas.js): el avatar sale de cabeza con estática; con el mouse encima se endereza */
+.avatar.inocente g[clip-path] > g.av-cuerpo, .avatar.inocente g[clip-path] > g.av-ave { transform: rotate(180deg); transform-origin: 100px 100px; animation: none; transition: transform .6s; }
+.avatar.inocente:hover g[clip-path] > g.av-cuerpo, .avatar.inocente:hover g[clip-path] > g.av-ave { transform: none; }
+.avatar.inocente { animation: av-estatica 3.2s steps(1) infinite; }
+@keyframes av-estatica { 0%, 88%, 100% { filter: none; } 90% { filter: hue-rotate(90deg) saturate(2); } 93% { filter: invert(.15); } }
 .avatar-box .avatar { width: 100%; height: 100%; display: block; border-radius: 50%; box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--border-strong), 0 14px 34px -14px rgba(34, 211, 238, 0.45); cursor: pointer; }
 
 /* --------------------------------------------------------------- perfil */

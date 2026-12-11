@@ -122,6 +122,7 @@ window.I18N = {
 
         'pie.hecho': 'Hecho en Guatemala',
         'pie.derechos': 'Todos los derechos reservados.',
+        'pie.avatares': 'Avatares',
         'pie.apoyar': 'Apoyar los proyectos',
         'pie.secreto': 'Presiona {k} para abrir la terminal',
 
@@ -252,6 +253,7 @@ window.I18N = {
 
         'pie.hecho': 'Made in Guatemala',
         'pie.derechos': 'All rights reserved.',
+        'pie.avatares': 'Avatars',
         'pie.apoyar': 'Support the projects',
         'pie.secreto': 'Press {k} to open the terminal',
 
