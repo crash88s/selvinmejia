@@ -622,6 +622,67 @@
         if (clicsAvatar >= 5) { clicsAvatar = 0; lluviaMatrix(); huevo('matrix'); }
     });
 
+    /* ============================================ AVATAR POR TEMPORADA */
+    // Los dibujos y las fechas están en temporadas.js. ?avatar=<tema> muestra uno sin esperar su fecha.
+    (function temporada() {
+        const T = window.TEMPORADAS;
+        const svg = $('.avatar');
+        if (!T || !svg) return;
+        const pedido = new URLSearchParams(location.search).get('avatar');
+        const id = pedido && T.temas[pedido] ? pedido : T.elegir();
+        const t = id && T.temas[id];
+        if (!t) return;
+        const NS = 'http://www.w3.org/2000/svg';
+        const stops = (gid) => svg.querySelectorAll(`#${gid} stop`);
+        if (t.bg) {
+            const [a, b] = stops('av-bg');
+            a.setAttribute('stop-color', t.bg[0]); b.setAttribute('stop-color', t.bg[1]);
+            stops('av-vineta').forEach((s) => s.setAttribute('stop-color', t.bg[1]));
+        }
+        if (t.tee) {
+            const [a, b] = stops('av-tee');
+            a.setAttribute('stop-color', t.tee[0]); b.setAttribute('stop-color', t.tee[1]);
+            const cuello = svg.querySelector('path[stroke="#a8561f"]');
+            if (cuello) cuello.setAttribute('stroke', t.tee[2]);
+        }
+        const mx = svg.querySelector('.av-matrix');
+        if (mx && t.matrix === null) mx.style.display = 'none';
+        else if (mx && t.matrix) mx.setAttribute('fill', t.matrix);
+        if (t.fondo) {
+            const vineta = svg.querySelector('rect[fill="url(#av-vineta)"]');
+            const g = document.createElementNS(NS, 'g');
+            g.innerHTML = t.fondo;
+            vineta.parentNode.insertBefore(g, vineta);
+        }
+        if (t.frente) {
+            const g = document.createElementNS(NS, 'g');
+            g.setAttribute('clip-path', 'url(#av-clip)');
+            g.setAttribute('filter', 'url(#av-contorno)');
+            g.setAttribute('class', 'av-temporada');
+            g.innerHTML = t.frente;
+            svg.appendChild(g);
+        }
+        svg.dataset.temporada = id;
+        if (!t.cumple) return;
+        // 24 de noviembre: confeti al abrir y, con un clic al avatar, se apagan (o se vuelven a encender) las velas
+        const tranquilo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const velas = !!svg.querySelector('.llama'); // la versión fiesta trae pastel; la corona, no
+        setTimeout(() => {
+            if (!tranquilo) lluviaEmoji(['🎉', '🎂', '🎈', '🥳', '🎊'], 34);
+            let el = $('#toast');
+            if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+            el.innerHTML = `<span>🎂</span><div><b>${esc(ES() ? '¡Hoy cumple Selvin!' : "It's Selvin's birthday!")}</b><small>${esc(velas ? (ES() ? 'Haz clic en el avatar para apagar las velas' : 'Click the avatar to blow out the candles') : (ES() ? 'Gracias por pasar a saludar' : 'Thanks for stopping by'))}</small></div>`;
+            el.className = 'ver';
+            clearTimeout(toastT);
+            toastT = setTimeout(() => { el.className = ''; }, 5200);
+        }, 900);
+        if (velas) svg.addEventListener('click', () => {
+            const apagar = !svg.classList.contains('apagado');
+            svg.classList.toggle('apagado', apagar);
+            if (apagar && !tranquilo) lluviaEmoji(['🎉', '🎊', '✨'], 18);
+        });
+    })();
+
     /* =========================================================== TERMINAL */
     const term = $('#term');
     const out = $('#term-out');

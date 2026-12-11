@@ -19,7 +19,7 @@ command -v node >/dev/null || die "Necesitas Node.js 20 o más nuevo (brew insta
 command -v git >/dev/null || die "Necesitas git (xcode-select --install)."
 
 # Versión de los archivos en index.html (styles.css?v=…): cada cambio se ve de inmediato, sin caché vieja.
-VERSION="$(cat styles.css i18n.js contenido.js app.js | shasum | cut -c1-10)"
+VERSION="$(cat styles.css i18n.js contenido.js temporadas.js app.js | shasum | cut -c1-10)"
 perl -pi -e 's{\.(css|js)\?v=[A-Za-z0-9]+"}{.$1?v='"$VERSION"'"}g' index.html
 
 MODO="${1:-}"

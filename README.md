@@ -17,6 +17,16 @@ Cada proyecto se revisa en vivo y hay una terminal escondida (tecla <kbd>`</kbd>
 - **Apoya los proyectos**: botón en el pie que abre la ventana con $3, $5, $10 u otro monto (PayPal), igual que en aves. También con el comando `apoyar`.
 - Español e inglés (`?lang=en`), modo oscuro y claro, adaptado a teléfono.
 
+## Avatar por temporada
+
+`temporadas.js` cambia el avatar del NOC según la fecha de Guatemala: Año Nuevo, Día del Cariño, Carnaval,
+Jacarandas y Cuaresma, Star Wars (4 may), Día del Internet (17 may), Aves Migratorias (2.º sábado de mayo y octubre),
+Día del Padre (17 jun), fútbol (durante cada torneo de la lista `TORNEOS`), Sysadmin (último viernes de julio),
+Feria de Agosto, Independencia, Ciberseguridad (1–23 oct), Halloween, Barriletes (1–3 nov), el cumpleaños de Selvin
+(24 nov: un año fiesta con velas que se apagan con un clic, el otro corona; confeti y aviso al abrir) y Navidad.
+Si dos caen el mismo día, gana el más corto. Para ver uno sin esperar: `https://selvinmejia.com/?avatar=halloween`.
+Para un torneo nuevo, agrega sus fechas a `TORNEOS`.
+
 ## Contacto
 
 El correo **info@selvinmejia.com** aparece en la sección 05 · Contacto, en el pie de página y con el comando `contacto` de la terminal.
