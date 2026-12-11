@@ -198,6 +198,15 @@ window.CONTENIDO = {
             progreso: 85,
         },
         {
+            nombre: { es: 'Ber Fitness · beta', en: 'Ber Fitness · beta' },
+            desc: {
+                es: 'El gimnasio de Ber: rutina por día, series y metas que suben solas, con IA el fin de semana. Ya en línea; falta pasar los registros de la versión anterior.',
+                en: "Ber's gym: daily routine, sets and targets that go up on their own, with AI on weekends. Live now; next up, moving over the records from the old version.",
+            },
+            estado: 'beta',
+            progreso: 70,
+        },
+        {
             nombre: { es: 'AWS Solutions Architect – Associate', en: 'AWS Solutions Architect – Associate' },
             desc: {
                 es: 'Preparándome para el SAA-C03: llevar lo aprendido en redes y seguridad a la nube.',

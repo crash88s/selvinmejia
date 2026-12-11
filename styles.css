@@ -37,7 +37,7 @@
     --c-gastos: #a8c9b2;
     --c-revelado: #e8a33d;
     --c-mired: #5b8def;
-    --c-berfitness: #c4a3f5;
+    --c-berfitness: #a467f0;
     --grid: rgba(34, 211, 238, 0.06);
     --shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7);
     --btn-text: #04130a;
@@ -81,7 +81,7 @@
     --c-gastos: #304c3c;
     --c-revelado: #a8660f;
     --c-mired: #2a62d6;
-    --c-berfitness: #7a4cc2;
+    --c-berfitness: #6b35c4;
     --grid: rgba(8, 145, 178, 0.07);
     --shadow: 0 18px 40px -22px rgba(15, 23, 42, 0.35);
     --btn-text: #ffffff;
@@ -688,6 +688,12 @@ h1 { font-size: clamp(44px, 6.4vw, 72px); }
    SERVICIOS como lanzador de apps: ícono grande, nombre, una frase y un dato en vivo
    ========================================================================== */
 .cards.lanzador { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } /* 6 apps: 3 × 2 */
+/* 7 apps: 4 arriba y 3 abajo, más anchas, para que ninguna quede sola */
+@media (min-width: 1101px) {
+    .cards.lanzador:has(> :nth-child(7):last-child) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .cards.lanzador:has(> :nth-child(7):last-child) > * { grid-column: span 3; }
+    .cards.lanzador:has(> :nth-child(7):last-child) > :nth-child(n+5) { grid-column: span 4; }
+}
 .svc.app { padding: 0; gap: 0; border-radius: 20px; background: var(--surface); }
 .svc.app::before { display: none; }
 .svc.app:hover { transform: translateY(-5px); border-color: color-mix(in srgb, var(--a) 55%, var(--border)); box-shadow: 0 26px 50px -26px color-mix(in srgb, var(--a) 70%, transparent); }

@@ -94,6 +94,8 @@ const ESTILO = `<style>
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 8px; vertical-align: 1px; }
 .ia-card .mlist { padding-top: 2px; }
 .ia-card .note { padding: 0 16px 16px; }
+.mlist .nm em.sd { font-style: normal; color: var(--muted); }
+.kpi .l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ia-reparto { display: grid; grid-template-columns: 190px 1fr; gap: 18px; align-items: center; padding: 6px 16px 16px; }
 .ia-dona { position: relative; height: 190px; }
 .ia-centro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
@@ -215,7 +217,7 @@ function clientePanel(INICIO) {
             seq: ['#67e8f9', '#22d3ee', '#0891b2', '#0e7490', '#164e63'] });
 
     // Color de cada app: el mismo de su tarjeta en el sitio (variables --c-* de /styles.css), que sale de su propio diseño
-    const ALIAS_APP = { redessociales: 'revelado', tshoot: 'packetlens', bird: 'aves', 'diario de aves': 'aves', 'mi red': 'mired', 'mi red (respaldo)': 'mired', 'selvinmejia.com': 'selvinmejia' };
+    const ALIAS_APP = { 'ber fitness': 'berfitness', redessociales: 'revelado', tshoot: 'packetlens', bird: 'aves', 'diario de aves': 'aves', 'mi red': 'mired', 'mi red (respaldo)': 'mired', 'selvinmejia.com': 'selvinmejia' };
     const colorApp = (id) => {
         const k = ALIAS_APP[String(id).toLowerCase()] || String(id).toLowerCase();
         const css = getComputedStyle(document.documentElement);
@@ -415,7 +417,8 @@ function clientePanel(INICIO) {
         const s = $('#ia-oficial');
         if (!s || oficialHoy == null) return;
         const dif = oficialHoy - iaApps;
-        s.textContent = ` Oficial de Cloudflare hoy: ${fmt(oficialHoy)}${Math.abs(dif) > Math.max(50, oficialHoy * 0.1) ? ` · ${fmt(Math.abs(dif))} ${dif > 0 ? 'sin atribuir a una app (pruebas, consola u otra herramienta)' : 'menos de lo que suman las apps'}` : ' · cuadra con las apps'}.`;
+        const lejos = Math.abs(dif) > Math.max(50, oficialHoy * 0.1);
+        s.textContent = ` Cloudflare registra ${fmt(oficialHoy)} hoy${!lejos ? ', igual que la suma de las apps' : dif > 0 ? `; ${fmt(dif)} no son de ninguna app (pruebas, consola u otra herramienta)` : '; es menos de lo que suman las apps'}.`;
     }
     async function cargarIA() {
         try {
@@ -425,17 +428,18 @@ function clientePanel(INICIO) {
             iaApps = d.apps.reduce((s, a) => s + a.hoy, 0);
             const p = pct(iaApps, d.cuota);
             const falta = Math.max(0, d.reinicio - Date.now());
-            $('#ia-reinicio').textContent = `· se reinicia a las 6:00 p. m. (en ${Math.floor(falta / 3600e3)} h ${Math.floor((falta % 3600e3) / 60e3)} min)`;
+            $('#ia-reinicio').textContent = `se reinicia a las 6:00 p. m. · faltan ${Math.floor(falta / 3600e3)} h ${Math.floor((falta % 3600e3) / 60e3)} min`;
             const mes = (a) => sum(a.por_dia);
             const total30 = d.apps.reduce((s, a) => s + mes(a), 0);
             const orden = [...d.apps].sort((a, b) => mes(b) - mes(a));
             $('#ia-hoy').innerHTML = `
               <div class="kpi${nivel(p)}" style="padding-top:4px">
-                <span class="v">${fmt(iaApps)}<small>/ ${fmt(d.cuota)} neuronas</small></span>
-                <span class="stack"><i style="width:${Math.min(100, p)}%;background:${p >= 80 ? 'var(--amber)' : 'var(--cyan)'}"></i></span>
-                <span class="s"><span class="pct">${p}%</span> de la cuota gratis diaria</span>
+                <span class="l">Neuronas de las apps</span>
+                <span class="v">${fmt(iaApps)}</span>
+                <span class="meter"><i style="width:${Math.min(100, Math.max(iaApps ? 2 : 0, p))}%"></i></span>
+                <span class="s"><span class="pct">${p}%</span> de ${fmt(d.cuota)} al día</span>
               </div>
-              <ul class="mlist">${orden.map((a, i) => `<li><span class="pos">${i + 1}</span><span class="nm"><i class="dot" style="background:${colorApp(a.id)}"></i>${esc(a.nombre)}${a.ok ? '' : ' (sin datos)'}</span><b>${fmt(a.hoy)} <em>hoy · ${fmt(mes(a))} en 30 días</em></b><span class="bar"><i style="width:${Math.max(2, pct(mes(a), total30))}%;background:${colorApp(a.id)}"></i></span></li>`).join('')}</ul>
+              <ul class="mlist">${orden.map((a, i) => `<li><span class="pos">${i + 1}</span><span class="nm"><i class="dot" style="background:${colorApp(a.id)}"></i>${esc(a.nombre)}${a.ok ? '' : ' <em class="sd">· sin datos</em>'}</span><b>${fmt(a.hoy)} <em>hoy · ${fmt(mes(a))} en 30 días</em></b><span class="bar"><i style="width:${Math.max(2, pct(mes(a), total30))}%;background:${colorApp(a.id)}"></i></span></li>`).join('')}</ul>
               <p class="note">Cada app mide sus tokens reales con la tarifa publicada.<span id="ia-oficial"></span> Si se agota, Gastos usa su modo básico, PacketLens avisa y Revelado reintenta los borradores más tarde.</p>`;
             compararOficial();
             (Array.isArray(iaChart) ? iaChart : []).forEach((ch) => ch.destroy());
@@ -475,27 +479,28 @@ function clientePanel(INICIO) {
             if (!r.ok) throw new Error();
             const d = await r.json();
             const cf = d.cloudflare || {}, g = d.github || {};
-            const top = (lista, f) => (lista && lista.length ? `más: ${lista[0].nombre} · ${fmt(f ? f(lista[0]) : lista[0].n)}` : 'sin uso');
-            const medidor = (titulo, usado, limite, unidad, sub, error) => {
+            // Mismo formato que «Visitas al sitio»: rótulo corto, número limpio y una frase debajo
+            const medidor = (titulo, usado, limite, periodo, error) => {
                 if (error) return `<article class="card kpi"><span class="l">${esc(titulo)}</span><span class="v">—</span><span class="err" title="${esc(error)}">No disponible: ${esc(String(error).slice(0, 90))}</span></article>`;
                 const p = pct(usado, limite);
-                return `<article class="card kpi${nivel(p)}"><span class="l">${esc(titulo)}</span><span class="v">${fmt(usado)}<small>/ ${fmt(limite)} ${esc(unidad)}</small></span><span class="meter"><i style="width:${Math.min(100, Math.max(usado ? 2 : 0, p))}%"></i></span><span class="s" title="${esc(sub)}"><span class="pct">${p}%</span>${p >= 100 ? ' · se pasó del plan gratis' : p >= 80 ? ' · cerca del límite' : ''} · ${esc(sub)}</span></article>`;
+                const aviso = p >= 100 ? ' · se pasó del plan gratis' : p >= 80 ? ' · cerca del límite' : '';
+                return `<article class="card kpi${nivel(p)}"><span class="l">${esc(titulo)}</span><span class="v">${fmt(usado)}</span><span class="meter"><i style="width:${Math.min(100, Math.max(usado ? 2 : 0, p))}%"></i></span><span class="s"><span class="pct">${p}%</span> de ${fmt(limite)} ${esc(periodo)}${aviso}</span></article>`;
             };
             const falta = (t, secret) => `<article class="card kpi"><span class="l">${t}</span><span class="v">—</span><span class="err">Falta el secret ${secret}.</span></article>`;
             const tarjetas = [];
             if (cf.falta_token) tarjetas.push(falta('Cloudflare', 'CF_TOKEN_LECTURA'));
             else {
                 const e = cf.errores || {};
-                tarjetas.push(medidor('IA · neuronas hoy', cf.ia?.hoy || 0, cf.ia?.limite || 10000, '', `oficial · ${top(cf.ia?.por_modelo)}`, e.ia || e.general));
-                tarjetas.push(medidor('Workers · peticiones hoy', cf.workers?.hoy || 0, cf.workers?.limite || 100000, '', top(cf.workers?.por_worker), e.workers || e.general));
-                tarjetas.push(medidor('D1 · filas leídas hoy', cf.d1?.lecturas || 0, cf.d1?.limite_lecturas || 5000000, '', top(cf.d1?.por_base, (x) => x.lecturas), e.d1 || e.general));
-                tarjetas.push(medidor('D1 · filas escritas hoy', cf.d1?.escrituras || 0, cf.d1?.limite_escrituras || 100000, '', top([...(cf.d1?.por_base || [])].sort((a, b) => b.escrituras - a.escrituras), (x) => x.escrituras), e.d1 || e.general));
+                tarjetas.push(medidor('Neuronas de IA', cf.ia?.hoy || 0, cf.ia?.limite || 10000, 'al día', e.ia || e.general));
+                tarjetas.push(medidor('Peticiones a Workers', cf.workers?.hoy || 0, cf.workers?.limite || 100000, 'al día', e.workers || e.general));
+                tarjetas.push(medidor('Filas leídas en D1', cf.d1?.lecturas || 0, cf.d1?.limite_lecturas || 5000000, 'al día', e.d1 || e.general));
+                tarjetas.push(medidor('Filas escritas en D1', cf.d1?.escrituras || 0, cf.d1?.limite_escrituras || 100000, 'al día', e.d1 || e.general));
             }
             if (g.falta_token) tarjetas.push(falta('GitHub Actions', 'GITHUB_TOKEN_LECTURA'));
             else {
                 const mesNom = new Date(`${g.mes}-15T12:00:00`).toLocaleDateString('es-GT', { month: 'long' });
                 const err = g.minutos == null ? Object.values(g.errores || {}).join('; ') || 'sin datos' : null;
-                tarjetas.push(medidor(`Actions · min en ${mesNom}`, g.minutos || 0, g.limite || 2000, '', `${g.fuente === 'facturacion' ? 'oficial' : 'aprox.'} · ${top(g.por_repo)}`, err));
+                tarjetas.push(medidor('Minutos de Actions', g.minutos || 0, g.limite || 2000, `en ${mesNom}${g.fuente === 'facturacion' ? '' : ' (aprox.)'}`, err));
             }
             $('#consumo').innerHTML = tarjetas.join('');
             if (cf.ia) { oficialHoy = cf.ia.hoy; compararOficial(); }
@@ -509,6 +514,7 @@ function clientePanel(INICIO) {
             if (!cf.falta_token) {
                 medidores('#det-workers', (cf.workers?.por_worker || []).map((x) => [x.nombre, x.n, x.nombre]), 'Sin peticiones hoy.', null, (n) => colorApp(n));
                 medidores('#det-d1', (cf.d1?.por_base || []).map((x) => [`${x.nombre} · ${fmt(x.escrituras)} escritas`, x.lecturas, x.nombre]), 'Sin uso hoy.', null, (n) => colorApp(n));
+                $('#det-workers')?.querySelectorAll('li .nm').forEach((el) => { if (el.textContent.includes('Sin identificar')) el.title = 'Peticiones que Cloudflare no asocia a ningún Worker con nombre (por ejemplo, de un Worker ya borrado o de sus propios procesos). No consumen nada aparte: ya están dentro del total.'; });
             }
             if (!g.falta_token) medidores('#det-gh', (g.por_repo || []).map((x) => [x.nombre, x.n, x.nombre]), 'Sin minutos este mes.', null, (n) => colorApp(n));
             const hora = (iso) => new Date(iso).toLocaleTimeString('es-GT', { timeZone: 'America/Guatemala', hour: 'numeric', minute: '2-digit' });

@@ -14,7 +14,7 @@ export const LIMITES = {
 };
 
 // Nombres amigables
-const WORKER = { selvinmejia: 'selvinmejia.com', gastos: 'Gastos', berfitness: 'Ber Fitness', tshoot: 'PacketLens', netkit: 'NetKit', aves: 'Diario de Aves', 'amigo-secreto': 'Amigo Secreto', mired: 'Mi Red', 'pronostico-mellizos': 'Pronóstico mellizos', revelado: 'Revelado' };
+const WORKER = { __unknown__: 'Sin identificar (Cloudflare)', selvinmejia: 'selvinmejia.com', gastos: 'Gastos', berfitness: 'Ber Fitness', tshoot: 'PacketLens', netkit: 'NetKit', aves: 'Diario de Aves', 'amigo-secreto': 'Amigo Secreto', mired: 'Mi Red', 'pronostico-mellizos': 'Pronóstico mellizos', revelado: 'Revelado' };
 const BASE = {
     '5ada0bbe-bbf7-4aec-8f5e-d350746ef591': 'Gastos',
     '77498241-4e08-45a8-a0f5-be5b0b9015b6': 'NetKit',
@@ -24,6 +24,7 @@ const BASE = {
     '36e95cc6-0b22-4071-b67c-1967dd836b0d': 'Amigo Secreto',
     '444483db-afba-4956-b7d8-137802a55ed0': 'Pronóstico mellizos',
     'b3eb1c58-3dae-4ca3-8378-7d5acfdd8775': 'Revelado',
+    'd075b33c-c434-4a45-a4a9-bac9e4bbbebf': 'Ber Fitness',
 };
 const REPO = { bird: 'Diario de Aves', packetlens: 'PacketLens', gastos: 'Gastos', berfitness: 'Ber Fitness', netkit: 'NetKit', mired: 'Mi Red', selvinmejia: 'selvinmejia.com', 'pronostico-mellizos': 'Pronóstico mellizos', 'mired-respaldo': 'Mi Red (respaldo)', redessociales: 'Revelado' };
 
@@ -76,7 +77,7 @@ async function cloudflare(token) {
             if (g.dimensions.date === hoy) { sumar(lee, g.dimensions.databaseId, g.sum.rowsRead); sumar(escribe, g.dimensions.databaseId, g.sum.rowsWritten); }
         }
         const ids = new Set([...Object.keys(lee), ...Object.keys(escribe)]);
-        const por = [...ids].map((id) => ({ id, nombre: BASE[id] || id.slice(0, 8), lecturas: Math.round(lee[id] || 0), escrituras: Math.round(escribe[id] || 0) })).sort((a, b) => b.lecturas - a.lecturas);
+        const por = [...ids].map((id) => ({ id, nombre: BASE[id] || `Base nueva (${id.slice(0, 8)})`, lecturas: Math.round(lee[id] || 0), escrituras: Math.round(escribe[id] || 0) })).sort((a, b) => b.lecturas - a.lecturas);
         salida.d1 = {
             lecturas: por.reduce((s, x) => s + x.lecturas, 0), escrituras: por.reduce((s, x) => s + x.escrituras, 0),
             limite_lecturas: LIMITES.d1Lectura, limite_escrituras: LIMITES.d1Escritura, por_base: por, lecturas_dia: diaL, escrituras_dia: diaE,
