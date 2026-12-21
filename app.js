@@ -217,14 +217,6 @@
             if (!st) return null;
             return [st.ok ? 'ok' : 'bad', `${esc(t('mr.tunel'))} <b>${esc(st.ok ? t('mr.arriba') : t('mr.abajo'))}</b>`, t('app.privado')];
         },
-        redessociales() {
-            // Solo dos números (publicadas y en cola); el detalle está en el panel privado
-            const st = svcEstado('redessociales');
-            if (!st) return null;
-            const r = estado && estado.revelado;
-            if (!st.ok || !r) return [st.ok ? 'ok' : 'bad', `<b>${esc(st.ok ? t('svc.operativo') : t('svc.caido'))}</b>`, t('app.privado')];
-            return ['ok', `<b>${num(r.publicadas30)}</b> ${esc(t('app.publicadas'))}`, r.en_cola ? t('app.enCola', { n: num(r.en_cola) }) : t('app.privado')];
-        },
         berfitness() {
             // Solo el estado de /health: nunca se muestran registros de nadie
             const st = svcEstado('berfitness');

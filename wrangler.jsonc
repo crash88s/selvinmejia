@@ -23,8 +23,6 @@
 	// Canal privado a Gastos: solo devuelve neuronas estimadas (nunca datos financieros)
 	"services": [
 		{ "binding": "GASTOS", "service": "gastos", "entrypoint": "NocIA" },
-		// Canal privado a Revelado: neuronas de IA y números de publicaciones (nunca tokens ni textos)
-		{ "binding": "REVELADO", "service": "revelado", "entrypoint": "NocRevelado" },
 		// Canal privado a Ber Fitness: solo neuronas estimadas de su IA (nunca registros)
 		{ "binding": "BERFITNESS", "service": "berfitness", "entrypoint": "NocIA" },
 		// Pestañas del panel (/panel/app/<id>/): el panel propio de cada app, por su canal privado NocPanel.

@@ -25,8 +25,6 @@ const SERVICIOS = [
     { id: 'mired', url: 'https://mired.selvinmejia.com/', privado: true },
     // Privada (finanzas de la casa): solo se revisa /health, que nunca devuelve datos financieros.
     { id: 'gastos', url: 'https://gastos.selvinmejia.com/health' },
-    // Revelado (publica las fotos de viaje en Instagram, Facebook y Threads). Privado: /api/auth/status solo dice si responde.
-    { id: 'redessociales', url: 'https://revelado.selvinmejia.com/api/auth/status' },
     // Ber Fitness (entrenamiento de Berly). Privada: /health solo dice si responde.
     { id: 'berfitness', url: 'https://berfitness.selvinmejia.com/health' },
 ];
@@ -238,14 +236,13 @@ async function estado(env) {
     // Cancela los cuerpos que no vamos a leer
     for (const r of revisiones) if (r.res && r.id !== 'aves') r.res.body && r.res.body.cancel();
 
-    const [datosAves, datosPacketlens, datosClima, datosSonda, datosNetkit, datosAct, datosRevelado] = await Promise.all([
+    const [datosAves, datosPacketlens, datosClima, datosSonda, datosNetkit, datosAct] = await Promise.all([
         conLimite(aves(avesRes && avesRes.ok ? avesRes.res : null), 8000),
         conLimite(packetlens(env), 4000),
         conLimite(clima(), 5000),
         conLimite(sonda(), 6000),
         conLimite(netkit(env), 4000),
         conLimite(actualizaciones(env), 4000),
-        conLimite(revelado(env), 4000),
     ]);
 
     return {
@@ -257,21 +254,7 @@ async function estado(env) {
         sonda: datosSonda,
         netkit: datosNetkit,
         actualizaciones: datosAct,
-        revelado: datosRevelado,
     };
-}
-
-// Revelado: por service binding (RPC). Para la página pública solo dos números (publicadas y en cola);
-// el detalle por red va al panel privado.
-async function revelado(env) {
-    if (!env.REVELADO) return null;
-    try {
-        const r = await env.REVELADO.resumen();
-        return { publicadas30: r.publicadas30, en_cola: r.en_cola, modo_prueba: r.modo_prueba };
-    } catch (e) {
-        console.log('revelado:', e.message);
-        return null;
-    }
 }
 
 async function apiEstado(request, env, ctx) {
@@ -327,7 +310,7 @@ function origenValido(request) {
 // tipo → detalles permitidos (null = cualquier palabra corta en minúsculas)
 const EVENTOS = {
     visita: new Set(['es', 'en']),
-    proyecto: new Set(['packetlens', 'netkit', 'aves', 'mired', 'gastos', 'redessociales', 'berfitness']),
+    proyecto: new Set(['packetlens', 'netkit', 'aves', 'mired', 'gastos', 'berfitness']),
     terminal: new Set(['', 'boton', 'tecla']),
     comando: null,
     huevo: null,
@@ -397,7 +380,7 @@ async function evento(request, env) {
 
 /* =============================================================== avisos de publicación (bitácora automática)
    Cada publicar.sh llama a avisar.sh, que hace POST /api/deploy con la clave DEPLOY_TOKEN. */
-const PROYECTOS_DEPLOY = new Set(['packetlens', 'netkit', 'aves', 'mired', 'gastos', 'redessociales', 'berfitness', 'selvinmejia']);
+const PROYECTOS_DEPLOY = new Set(['packetlens', 'netkit', 'aves', 'mired', 'gastos', 'berfitness', 'selvinmejia']);
 function mismoTexto(a, b) {
     const x = enc.encode(String(a)), y = enc.encode(String(b));
     if (x.length !== y.length) return false;
@@ -537,15 +520,6 @@ async function consumoIA(env, dias = 30) {
     } catch (e) {
         console.log('ia gastos:', e.message);
         apps.push({ id: 'gastos', nombre: 'Gastos', hoy: 0, por_dia: {}, ok: false });
-    }
-    // Revelado: por service binding (RPC); solo números de uso
-    try {
-        if (!env.REVELADO) throw new Error('sin binding');
-        const r = await env.REVELADO.neuronas(dias);
-        apps.push({ id: 'redessociales', nombre: 'Revelado', hoy: r.cuota_hoy || 0, por_dia: r.por_dia || {}, ok: true });
-    } catch (e) {
-        console.log('ia revelado:', e.message);
-        apps.push({ id: 'redessociales', nombre: 'Revelado', hoy: 0, por_dia: {}, ok: false });
     }
     // Ber Fitness: por service binding (RPC); solo números de uso
     try {

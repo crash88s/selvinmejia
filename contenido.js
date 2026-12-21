@@ -133,21 +133,6 @@ window.CONTENIDO = {
             etiquetas: ['Cloudflare Workers', 'Workers AI', 'D1', 'Web Push'],
         },
         {
-            id: 'redessociales',
-            lema: { es: 'Tus fotos de viaje, publicadas solas', en: 'Your travel photos, posted on their own' },
-            color: 'revelado',
-            url: 'https://revelado.selvinmejia.com',
-            privado: true,
-            beta: true,
-            nombre: { es: 'Revelado', en: 'Revelado' },
-            tipo: { es: 'privado · redes sociales', en: 'private · social media' },
-            desc: {
-                es: 'Subo las fotos ya editadas y la IA escribe el texto de Instagram, Facebook y Threads con mi estilo, elige la mejor hora y las publica cuando yo apruebo.',
-                en: 'I upload my edited photos and AI writes the Instagram, Facebook and Threads captions in my style, picks the best time and posts them once I approve.',
-            },
-            etiquetas: ['Cloudflare Workers', 'Workers AI', 'Graph API', 'Threads API'],
-        },
-        {
             id: 'berfitness',
             lema: { es: 'El gimnasio de Ber, serie por serie', en: "Ber's gym log, set by set" },
             color: 'berfitness',
@@ -179,15 +164,6 @@ window.CONTENIDO = {
     ],
 
     banco: [
-        {
-            nombre: { es: 'Revelado · beta', en: 'Revelado · beta' },
-            desc: {
-                es: 'Publica mis fotos de viaje en Instagram, Facebook y Threads: escribe con mi estilo, recorta para cada red y elige la mejor hora. Falta la primera tanda real.',
-                en: 'Posts my travel photos to Instagram, Facebook and Threads: writes in my style, crops for each network and picks the best time. First real batch coming up.',
-            },
-            estado: 'beta',
-            progreso: 80,
-        },
         {
             nombre: { es: 'Gastos · beta', en: 'Expenses · beta' },
             desc: {

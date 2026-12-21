@@ -440,7 +440,7 @@ function clientePanel(INICIO) {
                 <span class="s"><span class="pct">${p}%</span> de ${fmt(d.cuota)} al día</span>
               </div>
               <ul class="mlist">${orden.map((a, i) => `<li><span class="pos">${i + 1}</span><span class="nm"><i class="dot" style="background:${colorApp(a.id)}"></i>${esc(a.nombre)}${a.ok ? '' : ' <em class="sd">· sin datos</em>'}</span><b>${fmt(a.hoy)} <em>hoy · ${fmt(mes(a))} en 30 días</em></b><span class="bar"><i style="width:${Math.max(2, pct(mes(a), total30))}%;background:${colorApp(a.id)}"></i></span></li>`).join('')}</ul>
-              <p class="note">Cada app mide sus tokens reales con la tarifa publicada.<span id="ia-oficial"></span> Si se agota, Gastos usa su modo básico, PacketLens avisa y Revelado reintenta los borradores más tarde.</p>`;
+              <p class="note">Cada app mide sus tokens reales con la tarifa publicada.<span id="ia-oficial"></span> Si se agota, Gastos usa su modo básico y PacketLens avisa.</p>`;
             compararOficial();
             (Array.isArray(iaChart) ? iaChart : []).forEach((ch) => ch.destroy());
             iaChart = [];
