@@ -270,7 +270,7 @@ ${kpi('Racha más larga', una(d.rachaMayor, 'día', 'días'), `${una(d.rachas, '
 ${hoja('Visitas', `${num(visitas)} ${cuando}`, columnas(sv, ['visita', 'visitas'], 'Todavía no hay visitas en este periodo.'))}
 ${hoja('Lecciones terminadas', `${num(lecciones)} ${cuando}`, columnas(sl, ['lección', 'lecciones'], 'Todavía no hay lecciones en este periodo.'))}
 </div><details><summary>Ver estas cifras en una tabla</summary><div class="tabla"><table><thead><tr><th>Fecha</th><th>Visitas</th><th>Lecciones</th></tr></thead><tbody>${sv.map((p, i) => `<tr><td>${esc(p.largo)}</td>${celda(p.n)}${celda(sl[i].n)}</tr>`).reverse().join('')}</tbody></table></div></details></section>
-<section class="noche"><div class="cab"><h2>Los tres barriletes</h2><p>Un gajo por unidad. Entre más intenso, más cuentas la terminaron.</p></div>
+<section class="noche"><div class="cab"><h2>Los tres barriletes</h2><p>Un papelito por unidad. Entre más intenso, más cuentas la terminaron.</p></div>
 <div class="vuelo">${Object.entries(d.lenguas).map(([l, x]) => `<div>${barrilete(l, x)}<h3>${LENGUAS[l]}</h3><p>${una(x.personas, 'persona', 'personas')}</p><p>${una(x.unidades, 'unidad', 'unidades')} y ${una(x.lecciones, 'lección', 'lecciones')}</p></div>`).join('')}</div></section>
 <section><h2>Cómo llegan</h2><div class="tres">
 ${hoja('De la visita a la cuenta', '', lista(camino, 'Se llenará con las primeras visitas.', nuevas))}

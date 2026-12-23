@@ -126,8 +126,8 @@ window.CONTENIDO = {
             nombre: { es: 'Barrilete', en: 'Barrilete' },
             tipo: { es: 'app · idiomas', en: 'app · languages' },
             desc: {
-                es: 'Curso gratis con palabras, gramática explicada en español, diálogos, pronunciación y repaso. Cada unidad terminada pinta un gajo de tu barrilete.',
-                en: 'Free course with vocabulary, grammar explained in Spanish, dialogues, pronunciation and review. Every finished unit paints a piece of your kite.',
+                es: 'Curso gratis con palabras, gramática explicada en español, diálogos, pronunciación y repaso. Cada unidad terminada le pega un papelito a tu barrilete.',
+                en: 'Free course with vocabulary, grammar explained in Spanish, dialogues, pronunciation and review. Every finished unit adds a piece of paper to your kite.',
             },
             etiquetas: ['Cloudflare Workers', 'D1', 'PWA'],
         },
