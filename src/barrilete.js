@@ -106,10 +106,10 @@ export function paginaBarrilete(d) {
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--tinta); font: 15px/1.5 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 main { max-width: 1240px; margin: 0 auto; padding: 24px; display: grid; gap: 16px; }
-.top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.top svg { width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--linea); }
-.top h1 { margin: 0; font-size: 24px; letter-spacing: -.02em; }
-.top p { margin: 0; color: var(--suave); }
+.top { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--papel); border-bottom: 1px solid var(--linea); }
+.top svg { flex: none; width: 40px; height: 40px; padding: 7px; border-radius: 11px; background: linear-gradient(145deg, #4A6CF0, #1A38AD); fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.top h1 { margin: 0; font-size: 18px; line-height: 1.25; letter-spacing: -.01em; }
+.top p { margin: 0; font-size: 13px; color: var(--suave); }
 .card { background: var(--papel); border: 1px solid var(--linea); border-radius: 16px; padding: 16px 18px; min-width: 0; }
 .card header { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .card h3 { margin: 0; font-size: 16px; } .card header span { color: var(--suave); font-size: 13px; }
@@ -125,9 +125,8 @@ ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; } li > d
 .tabla { overflow-x: auto; } table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } th, td { padding: 8px; text-align: right; border-top: 1px solid var(--linea); } thead th { border: 0; color: var(--suave); font-size: 13px; font-weight: 500; } tr > :first-child { text-align: left; } .cero { color: var(--suave); }
 .nada, .nota { color: var(--suave); margin: 0; } .nota { font-size: 13px; }
 @media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dos { grid-template-columns: minmax(0, 1fr); } main { padding: 16px; } }
-</style></head><body><main>
-<div class="top"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="#DFEEFA" d="M0 0h512v512H0z"/><path fill="none" stroke="#16204A" stroke-width="12" stroke-linecap="round" d="M256 372c0 52-66 26-74 74"/><path fill="#2349D8" d="M256 84v144H112z"/><path fill="#E0263C" d="M256 84l144 144H256z"/><path fill="#FFC629" d="M112 228h144v144z"/><path fill="#17A9BC" d="M400 228L256 372V228z"/></svg>
-<div><h1>Panel de Barrilete</h1><p>Cuánto se practica, sin nombres ni correos</p></div></div>
+</style></head><body><div class="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 19 9.6 12 17 5 9.6z"/><path d="M12 2.5V17M5 9.6h14"/><path d="M12 17c0 3.2-3.6 1.4-4.2 4.5"/></svg><div><h1>Panel de Barrilete</h1><p>Cuánto se practica, sin nombres ni correos</p></div></div>
+<main>
 <section class="kpis">
 ${kpi('Cuentas', num(d.cuentas), `${una(d.nuevas, 'nueva', 'nuevas')} en 30 días`)}
 ${kpi('Practicaron esta semana', num(d.activas7), `${num(d.activas30)} en 30 días`)}

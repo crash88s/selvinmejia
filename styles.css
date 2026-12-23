@@ -261,7 +261,6 @@ h1 { font-size: clamp(44px, 7vw, 76px); letter-spacing: -0.035em; font-weight: 7
 .c-mired { --a: var(--c-mired); }
 .c-berfitness { --a: var(--c-berfitness); }
 .c-barrilete { --a: var(--c-barrilete); }
-.c-barrilete .app-ico { background: #dfeefa; } /* el cielo de su ícono, para que se vean sus cuatro colores */
 [class*="c-"].app { --a-soft: color-mix(in srgb, var(--a) 13%, transparent); }
 .svc-info { display: flex; flex-direction: column; gap: 8px; }
 .svc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
