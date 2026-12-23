@@ -1,14 +1,16 @@
 // selvinmejia.com · panel de Barrilete (pestaña del panel).
 //
-// Barrilete no tiene panel propio: este se arma aquí, leyendo su base D1 (binding BARRILETE, solo SELECT).
-// Muestra SOLO conteos de todas las cuentas juntas. A propósito, las consultas nunca piden nombres, correos
-// ni los textos que la gente escribe en las lecciones. Quien estudia sin cuenta guarda su avance en su
-// dispositivo, así que no aparece aquí.
+// Barrilete no tiene panel propio: este se arma aquí, leyendo su base D1 (binding BARRILETE, solo SELECT). Dos fuentes:
+//   conteos   sumas anónimas por día (visitas, países, lecciones…) de todo el mundo, con o sin cuenta
+//   progreso  avance de quienes entraron con Google, para saber niveles, unidades y rachas
+// Muestra SOLO conteos. A propósito, las consultas nunca piden nombres, correos ni los textos que la gente escribe.
+
+import { MAPA } from './mapa.js';
 
 const DIA = 864e5;
 const NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-const GAJOS = 12; // unidades por nivel
 const LENGUAS = { en: 'Inglés', it: 'Italiano', pt: 'Portugués' };
+export const PERIODOS = [7, 30, 90, 365];
 // Lecciones que cuentan para terminar una unidad (igual que public/js/contenido.js de Barrilete; «reto» es opcional)
 const LECCIONES = ['palabras1', 'palabras2', 'frases', 'gramatica', 'dialogo'];
 const LECCIONES_C = [...LECCIONES, 'palabras3', 'lectura'];
@@ -16,7 +18,10 @@ const LECCIONES_C = [...LECCIONES, 'palabras3', 'lectura'];
 const diaGT = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Guatemala' }).format(new Date(ms));
 const sumaDias = (f, n) => new Date(Date.parse(`${f}T12:00:00Z`) + n * DIA).toISOString().slice(0, 10);
 const num = (n) => Math.round(n).toLocaleString('es-GT');
+const una = (n, a, b) => `${num(n)} ${n === 1 ? a : b}`;
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const leer = (t) => { try { const x = JSON.parse(t); return x && typeof x === 'object' ? x : {}; } catch { return {}; } };
+const total = (o) => Object.values(o || {}).reduce((s, v) => s + v, 0);
 const completa = (unidad, hechas) => (unidad[0] === 'c' ? LECCIONES_C : LECCIONES).every((x) => hechas?.[x] > 0);
 
 /** Días seguidos con práctica; hoy sin practicar todavía no la rompe. */
@@ -26,129 +31,271 @@ function racha(dias, hoy) {
     return n;
 }
 
-export async function datosBarrilete(db, ahora = Date.now()) {
-    const hoy = diaGT(ahora), desde = sumaDias(hoy, -29), semana = sumaDias(hoy, -6);
+export async function datosBarrilete(db, dias = 30, ahora = Date.now()) {
+    const hoy = diaGT(ahora), desde = sumaDias(hoy, 1 - dias), previo = sumaDias(desde, -dias), semana = sumaDias(hoy, -6);
     const campos = Object.keys(LENGUAS).flatMap((l) => ['l', 'ex', 'nivel', 'inicio'].map((c) => `json_extract(json, '$.prog.${l}.${c}') AS ${l}_${c}`));
-    const [cuentas, progreso] = await db.batch([
-        db.prepare('SELECT COUNT(*) AS total, COALESCE(SUM(creada >= ?1), 0) AS nuevas FROM cuentas').bind(ahora - 30 * DIA),
+    const [cuentas, progreso, sumas, diario, antes, primero] = await db.batch([
+        db.prepare('SELECT COUNT(*) AS total, COALESCE(SUM(creada >= ?1), 0) AS nuevas FROM cuentas').bind(Date.parse(`${desde}T06:00:00Z`)),
         db.prepare(`SELECT json_extract(json, '$.dias') AS dias, ${campos.join(', ')} FROM progreso`),
+        db.prepare('SELECT tipo, detalle, SUM(n) AS n FROM conteos WHERE dia >= ?1 GROUP BY tipo, detalle').bind(desde),
+        db.prepare("SELECT dia, tipo, SUM(n) AS n FROM conteos WHERE dia >= ?1 AND tipo IN ('visita', 'leccion') GROUP BY dia, tipo").bind(desde),
+        db.prepare("SELECT tipo, SUM(n) AS n FROM conteos WHERE dia >= ?1 AND dia < ?2 AND tipo IN ('visita', 'leccion') GROUP BY tipo").bind(previo, desde),
+        db.prepare('SELECT MIN(dia) AS dia FROM conteos'),
     ]);
-    const porDia = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [sumaDias(desde, i), { puntos: 0, personas: 0 }]));
-    const lenguas = Object.fromEntries(Object.keys(LENGUAS).map((l) => [l, { personas: 0, unidades: 0, lecciones: 0, niveles: NIVELES.map(() => 0) }]));
-    const gajos = {}, examenes = Object.fromEntries(NIVELES.map((n) => [n, 0]));
-    const r = { hoy, desde, cuentas: cuentas.results[0].total, nuevas: cuentas.results[0].nuevas, activas7: 0, activas30: 0, rachas: 0, rachaMayor: 0, puntos: 0, unidades: 0, lecciones: 0, porDia, lenguas, gajos, examenes };
+    const c = {}; // c.pais.gt = 14
+    for (const { tipo, detalle, n } of sumas.results) (c[tipo] ||= {})[detalle] = n;
+    const porDia = Object.fromEntries(Array.from({ length: dias }, (_, i) => [sumaDias(desde, i), { visita: 0, leccion: 0 }]));
+    for (const { dia, tipo, n } of diario.results) if (porDia[dia]) porDia[dia][tipo] = n;
+    const cuentaDesde = primero.results[0]?.dia || null;
+    const r = {
+        dias, hoy, desde, c, porDia, cuentaDesde,
+        // Solo se compara si el periodo anterior se contó completo
+        antes: cuentaDesde && cuentaDesde <= previo ? Object.fromEntries(antes.results.map((x) => [x.tipo, x.n])) : null,
+        cuentas: cuentas.results[0].total, nuevas: cuentas.results[0].nuevas, activas7: 0, activas: 0, rachas: 0, rachaMayor: 0, puntos: 0, unidades: 0,
+        lenguas: Object.fromEntries(Object.keys(LENGUAS).map((l) => [l, { personas: 0, unidades: 0, lecciones: 0, gajos: {} }])),
+        niveles: NIVELES.map(() => 0), aprobados: NIVELES.map(() => 0),
+    };
     for (const f of progreso.results || []) {
-        const dias = leer(f.dias);
-        let en7 = false, en30 = false;
-        for (const [d, n] of Object.entries(dias)) {
-            if (!porDia[d] || !(n > 0)) continue;
-            porDia[d].puntos += n; porDia[d].personas++; r.puntos += n;
-            en30 = true; if (d >= semana) en7 = true;
+        const suyos = leer(f.dias);
+        let en7 = false, enPeriodo = false;
+        for (const [d, n] of Object.entries(suyos)) {
+            if (!(n > 0) || d > hoy) continue;
+            if (d >= desde) { r.puntos += n; enPeriodo = true; }
+            if (d >= semana) en7 = true;
         }
-        r.activas7 += en7; r.activas30 += en30;
-        const s = racha(dias, hoy);
+        r.activas7 += en7; r.activas += enPeriodo;
+        const s = racha(suyos, hoy);
         if (s >= 2) r.rachas++;
         r.rachaMayor = Math.max(r.rachaMayor, s);
-        for (const [l, x] of Object.entries(lenguas)) {
+        for (const [l, x] of Object.entries(r.lenguas)) {
             const hechas = leer(f[`${l}_l`]);
             const n = Object.values(hechas).reduce((t, u) => t + Object.values(u || {}).filter((v) => v > 0).length, 0);
             if (!n && !f[`${l}_inicio`]) continue; // nunca empezó este idioma
-            x.personas++; x.lecciones += n; r.lecciones += n;
-            x.niveles[Math.min(Math.max(Number(f[`${l}_nivel`]) || 0, 0), NIVELES.length - 1)]++;
-            for (const [u, m] of Object.entries(hechas)) if (completa(u, m)) { gajos[u] = (gajos[u] || 0) + 1; x.unidades++; r.unidades++; }
-            for (const [n2, nota] of Object.entries(leer(f[`${l}_ex`]))) if (nota >= 80 && n2 in examenes) examenes[n2]++;
+            x.personas++; x.lecciones += n;
+            r.niveles[Math.min(Math.max(Number(f[`${l}_nivel`]) || 0, 0), NIVELES.length - 1)]++;
+            for (const [u, m] of Object.entries(hechas)) if (completa(u, m)) { x.gajos[u] = (x.gajos[u] || 0) + 1; x.unidades++; r.unidades++; }
+            for (const [n2, nota] of Object.entries(leer(f[`${l}_ex`]))) if (nota >= 80 && NIVELES.includes(n2)) r.aprobados[NIVELES.indexOf(n2)]++;
         }
     }
     return r;
 }
 
-// ------------------------------------------------------------------ dibujo
-const COLORES = ['#2349D8', '#E0263C', '#FFC629', '#17A9BC'];
-
-/** El barrilete de todos: 6 anillos (A1 al centro) de 12 gajos; un gajo se pinta cuando alguien termina esa unidad. */
-function barrilete(d) {
-    const max = Math.max(1, ...Object.values(d.gajos));
-    const p = (r, k) => { const a = ((k * 30 - 90) * Math.PI) / 180; return `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`; };
+// ------------------------------------------------------------------ el barrilete (mismo dibujo y colores que public/js/barrilete.js de la app)
+const PAPEL = { crema: '#FFF0CF', maiz: '#FFB627', coral: '#FF6B4A', fucsia: '#EE2A74', rosa: '#FF9CC0', violeta: '#9A4BE0', anil: '#5A55F0', turquesa: '#27C4D3', jade: '#12B48B', lima: '#C5DC4B' };
+const COMBINA = {
+    en: [['crema', 'maiz'], ['maiz', 'coral'], ['coral', 'fucsia'], ['fucsia', 'violeta'], ['violeta', 'anil'], ['anil', 'turquesa']],
+    it: [['crema', 'coral'], ['coral', 'maiz'], ['maiz', 'lima'], ['lima', 'jade'], ['jade', 'turquesa'], ['turquesa', 'crema']],
+    pt: [['crema', 'turquesa'], ['turquesa', 'jade'], ['jade', 'maiz'], ['maiz', 'rosa'], ['rosa', 'fucsia'], ['fucsia', 'coral']],
+};
+const RADIOS = [12, 31, 46, 60, 73, 84.5, 95];
+const punto = (r, g) => { const a = ((g - 90) * Math.PI) / 180; return `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`; };
+function barrilete(l, { gajos, personas }) {
+    const max = Math.max(1, ...Object.values(gajos));
     let s = '';
-    NIVELES.forEach((nivel, i) => {
-        const r0 = 18 + i * 25, r1 = r0 + 24;
-        for (let k = 0; k < GAJOS; k++) {
-            const n = d.gajos[`${nivel.toLowerCase()}-${String(k + 1).padStart(2, '0')}`] || 0;
-            const color = n ? `fill="${COLORES[(k + i) % 4]}" fill-opacity="${(0.45 + 0.55 * (n / max)).toFixed(2)}"` : 'class="vacio"';
-            s += `<path d="M${p(r0, k)}L${p(r1, k)}L${p(r1, k + 1)}L${p(r0, k + 1)}Z" ${color}><title>${nivel} · unidad ${k + 1}: ${n ? `terminada ${n} ${n === 1 ? 'vez' : 'veces'}` : 'nadie la ha terminado'}</title></path>`;
+    for (let i = 0; i < 48; i++) { const a = i * 7.5; s += `<path d="M${punto(95, a)}L${punto(103.5, a + 3.75)}L${punto(95, a + 7.5)}Z" fill="${PAPEL[COMBINA[l][5][i % 2]]}"/>`; }
+    NIVELES.forEach((nivel, k) => {
+        const r1 = RADIOS[k], r2 = RADIOS[k + 1];
+        for (let u = 0; u < 12; u++) {
+            const n = gajos[`${nivel.toLowerCase()}-${String(u + 1).padStart(2, '0')}`] || 0, a1 = u * 30, a2 = a1 + 30;
+            const pinta = n ? ` style="fill:${PAPEL[COMBINA[l][k][u % 2]]};fill-opacity:${(0.4 + 0.6 * (n / max)).toFixed(2)}"` : '';
+            s += `<path class="gajo" d="M${punto(r1, a1)}L${punto(r2, a1)}A${r2} ${r2} 0 0 1 ${punto(r2, a2)}L${punto(r1, a2)}A${r1} ${r1} 0 0 0 ${punto(r1, a1)}Z"${pinta} data-t="${nivel}, unidad ${u + 1}|${n ? `${una(n, 'cuenta la terminó', 'cuentas la terminaron')}` : 'Nadie la ha terminado'}"/>`;
         }
     });
-    return `<svg class="kite" viewBox="-172 -172 344 344" role="img" aria-label="Unidades terminadas entre todas las cuentas, por nivel">${s}</svg>`;
+    s += `<circle r="12" fill="${PAPEL[COMBINA[l][0][1]]}"/><circle r="6.5" fill="${PAPEL[COMBINA[l][0][0]]}"/>`;
+    return `<svg class="barrilete" viewBox="-106 -106 212 212" role="img" aria-label="${LENGUAS[l]}: ${total(gajos)} unidades terminadas entre ${personas} cuentas">${s}</svg>`;
 }
 
-function columnas(d, campo, unidad) {
-    const dias = Object.entries(d.porDia), max = Math.max(...dias.map(([, x]) => x[campo]));
-    if (!max) return '<p class="nada">Nadie con cuenta ha practicado en estos 30 días.</p>';
-    const corta = (f) => `${Number(f.slice(8))}/${Number(f.slice(5, 7))}`;
-    return `<div class="cols">${dias.map(([f, x]) => `<i style="height:${x[campo] ? Math.max(3, (x[campo] / max) * 100).toFixed(1) : 0}%" title="${corta(f)}: ${num(x[campo])} ${unidad}"></i>`).join('')}</div>
-      <div class="eje"><span>${corta(d.desde)}</span><span>máximo en un día: ${num(max)}</span><span>${corta(d.hoy)}</span></div>`;
+// ------------------------------------------------------------------ gráficas
+/** Tope «redondo» y marcas del eje para que las cifras se lean sin cuentas raras. */
+function eje(max) {
+    if (max <= 4) return Array.from({ length: Math.max(max, 1) + 1 }, (_, i) => i);
+    const base = 10 ** Math.floor(Math.log10(max / 4)), paso = Math.ceil([1, 2, 2.5, 5, 10].find((x) => x * base * 4 >= max) * base);
+    return Array.from({ length: Math.ceil(max / paso) + 1 }, (_, i) => i * paso);
 }
+function columnas(puntos, unidad, vacio) {
+    const max = Math.max(...puntos.map((p) => p.n));
+    if (!max) return `<p class="nada alto">${vacio}</p>`;
+    const marcas = eje(max), tope = marcas.at(-1), cada = Math.ceil(puntos.length / 6);
+    return `<div class="grafica"><div class="rejilla" aria-hidden="true">${marcas.map((m) => `<span style="bottom:${(m / tope) * 100}%"><b>${num(m)}</b></span>`).join('')}</div>
+      <div class="cols">${puntos.map((p) => `<div data-t="${esc(p.largo)}|${una(p.n, ...unidad)}"><i style="height:${((p.n / tope) * 100).toFixed(2)}%"></i></div>`).join('')}</div>
+      <div class="fechas" aria-hidden="true">${puntos.map((p, i) => `<span>${i % cada ? '' : esc(p.corto)}</span>`).join('')}</div></div>`;
+}
+const fecha = (f, o) => new Date(`${f}T12:00:00Z`).toLocaleDateString('es-GT', { timeZone: 'UTC', ...o });
+/** Serie por día; con más de 3 meses, por mes. */
+function serie(d, campo) {
+    if (d.dias <= 92) return Object.entries(d.porDia).map(([f, x]) => ({ n: x[campo], corto: fecha(f, { day: 'numeric', month: 'short' }), largo: fecha(f, { weekday: 'long', day: 'numeric', month: 'long' }) }));
+    const meses = {};
+    for (const [f, x] of Object.entries(d.porDia)) meses[f.slice(0, 7)] = (meses[f.slice(0, 7)] || 0) + x[campo];
+    return Object.entries(meses).map(([m, n]) => ({ n, corto: fecha(`${m}-15`, { month: 'short' }), largo: fecha(`${m}-15`, { month: 'long', year: 'numeric' }) }));
+}
+/** Lista con barra: nombre, cifra y su parte. «de» fija el 100 % (si no, la suma). */
+function lista(filas, vacio, de = filas.reduce((s, f) => s + f[1], 0)) {
+    if (!filas.some((f) => f[1])) return `<p class="nada">${vacio}</p>`;
+    const max = Math.max(...filas.map((f) => f[1]));
+    return `<ul class="lista">${filas.map(([t, n]) => `<li><span>${esc(t)}</span><b>${num(n)}</b><small>${de ? Math.round((n / de) * 100) : 0} %</small><i style="--n:${n / max}"></i></li>`).join('')}</ul>`;
+}
+const filas = (o, nombres) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => [nombres[k] || k, n]);
+
+const ORIGEN = { directo: 'Directo (enlace o favorito)', linkedin: 'LinkedIn', facebook: 'Facebook', instagram: 'Instagram', x: 'X (Twitter)', google: 'Google', bing: 'Bing', duckduckgo: 'DuckDuckGo', whatsapp: 'WhatsApp', github: 'GitHub', youtube: 'YouTube', tiktok: 'TikTok', reddit: 'Reddit', sitio: 'selvinmejia.com', otro: 'Otro sitio' };
+const DISP = { movil: 'Teléfono', escritorio: 'Computadora', tablet: 'Tablet' };
+const SO = { ios: 'iPhone o iPad', android: 'Android', windows: 'Windows', macos: 'macOS', linux: 'Linux', otro: 'Otro' };
+const NAV = { chrome: 'Chrome', safari: 'Safari', edge: 'Edge', firefox: 'Firefox', opera: 'Opera', samsung: 'Samsung Internet', otro: 'Otro' };
+const TIPO = { palabras1: 'Palabras, primera parte', palabras2: 'Palabras, segunda parte', palabras3: 'Palabras, tercera parte', frases: 'Frases', gramatica: 'Gramática', lectura: 'Lectura', dialogo: 'Diálogo', reto: 'Escribir' };
+const PERIODO = { 7: '7 días', 30: '30 días', 90: '90 días', 365: '1 año' };
+
+const SVG_MAPA = `<svg class="mapa" viewBox="0 0 ${MAPA.w} ${MAPA.h}" role="img" aria-label="Mapa por país; las cifras están en la lista de países">${Object.entries(MAPA.paises).map(([c, d]) => `<path data-c="${c}" d="${d}"/>`).join('')}</svg>`;
+// Los volcanes de Agua, Acatenango y Fuego, como en la portada de la app
+const VOLCANES = '<svg class="volcanes" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true"><path fill="#14606B" d="M0 236C150 214 232 92 306 34q14-10 30 0c76 58 170 176 330 200 130 20 180 8 230-20 66-38 112-108 150-134q14-9 26 2l34 30 30-44q12-14 26-2c56 48 130 128 278 156v98H0z"/><path class="loma" d="M0 284c190-34 330-22 520-14 250 10 420-30 620-26 130 3 220 20 300 34v60H0z"/></svg>';
+const MARCA = '<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path fill="#EE2A74" d="M16 1v13H3z"/><path fill="#FFB627" d="M16 1l13 13H16z"/><path fill="#5A55F0" d="M3 14h13v13z"/><path fill="#27C4D3" d="M29 14L16 27V14z"/><path fill="none" stroke="#FFF0CF" stroke-width="1.6" stroke-linecap="round" d="M16 27c0 3-3 1.600-3.600 4"/></svg>';
+
+// Corre en el navegador: mapa, lista de países y globos con la cifra exacta
+const CLIENTE = `(function(){
+var P=JSON.parse(document.getElementById('datos').textContent),q=function(s){return document.querySelector(s)},qa=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var R=['#8A6226','#B07E24','#D69A20','#FFB627','#FFE0A3'],fmt=function(n){return Number(n).toLocaleString('es-GT')},dn;
+try{dn=new Intl.DisplayNames(['es'],{type:'region'})}catch(e){}
+function nombre(c){if(c==='xx')return 'Sin identificar';if(c==='t1')return 'Red Tor';try{return dn.of(c.toUpperCase())}catch(e){return c.toUpperCase()}}
+function bandera(c){return c==='xx'||c==='t1'?'🌐':String.fromCodePoint.apply(null,c.toUpperCase().split('').map(function(l){return 0x1F1A5+l.charCodeAt(0)}))}
+function que(n){return fmt(n)+' '+(modo==='visitas'?(n===1?'visita':'visitas'):(n===1?'lección':'lecciones'))}
+var modo='visitas';
+function pintar(){
+ var d=P[modo],todos=Object.keys(d).map(function(k){return[k,d[k]]}).sort(function(a,b){return b[1]-a[1]}),suma=todos.reduce(function(s,x){return s+x[1]},0);
+ var nums=todos.filter(function(x){return x[0]!=='xx'&&x[0]!=='t1'}).map(function(x){return x[1]}).sort(function(a,b){return a-b}),dist=nums.filter(function(x,i){return nums.indexOf(x)===i});
+ var cortes=[.2,.4,.6,.8].map(function(p){return dist[Math.floor(p*dist.length)]});
+ function clase(v){return dist.length===1?3:dist.length<=5?Math.round(dist.indexOf(v)/(dist.length-1)*4):cortes.filter(function(x){return v>=x}).length}
+ qa('.mapa path').forEach(function(p){var v=d[p.dataset.c]||0;p.style.fill=v?R[clase(v)]:''});
+ var usadas=[0,1,2,3,4].filter(function(k){return nums.some(function(v){return clase(v)===k})});
+ q('#leyenda').innerHTML=nums.length?usadas.map(function(k){var g=nums.filter(function(v){return clase(v)===k}),a=g[0],b=g[g.length-1];return '<span><i style="background:'+R[k]+'"></i>'+(a===b?fmt(a):fmt(a)+' a '+fmt(b))+'</span>'}).join('')+'<span><i class="cero"></i>'+(modo==='visitas'?'sin visitas':'sin lecciones')+'</span>':'';
+ var reales=todos.filter(function(x){return x[0]!=='xx'&&x[0]!=='t1'}),fuera=suma-reales.reduce(function(s,x){return s+x[1]},0),top=reales.slice(0,10),max=top.length?top[0][1]:1;
+ q('#paises').innerHTML=top.length?top.map(function(x,i){return '<li><em>'+(i+1)+'</em><span><u aria-hidden="true">'+bandera(x[0])+'</u>'+nombre(x[0])+'</span><b>'+fmt(x[1])+'</b><small>'+Math.round(x[1]/suma*100)+' %</small><i style="--n:'+x[1]/max+'"></i></li>'}).join(''):'<li class="nada">'+(modo==='visitas'?'El primer país aparecerá aquí con la próxima visita.':'Aparecerá con la próxima lección terminada.')+'</li>';
+ q('#cuantos').textContent=reales.length>10?'10 de '+reales.length+' países':'';
+ q('#fuera').textContent=fuera?que(fuera)+' sin país identificado':'';
+ qa('[data-modo]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.modo===modo)});
+}
+qa('[data-modo]').forEach(function(b){b.onclick=function(){modo=b.dataset.modo;pintar()}});
+var g=q('#globo');
+function mostrar(e){
+ var t=e.target.closest&&e.target.closest('[data-t],[data-c]');if(!t){g.hidden=true;return}
+ var a=t.dataset.c?[bandera(t.dataset.c)+' '+nombre(t.dataset.c),que(P[modo][t.dataset.c]||0)]:t.dataset.t.split('|');
+ g.innerHTML='<b></b><span></span>';g.firstChild.textContent=a[1];g.lastChild.textContent=a[0];g.hidden=false;
+ g.style.left=Math.max(8,Math.min(innerWidth-g.offsetWidth-8,e.clientX+14))+'px';g.style.top=(e.clientY+g.offsetHeight+24>innerHeight?e.clientY-g.offsetHeight-12:e.clientY+16)+'px';
+}
+document.addEventListener('pointermove',mostrar);document.addEventListener('pointerdown',mostrar);document.addEventListener('scroll',function(){g.hidden=true},true);document.addEventListener('pointerleave',function(){g.hidden=true});
+pintar();
+})();`;
+
+const ESTILO = `
+@font-face { font-family: Gabarito; src: url(fuentes/gabarito.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(fuentes/atkinson-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(fuentes/atkinson-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+:root { color-scheme: dark; --cielo: #051D26; --papel: #0B2C37; --hueco: #15404C; --linea: #1D4A57; --tinta: #EDF8F5; --suave: #A5C3C5; --serie: #D08A0C; --serie-2: #FFB627; --bien: #82E093; }
+[data-theme="light"] { color-scheme: light; --cielo: #F3F7F5; --papel: #FFFFFF; --hueco: #E4EDEB; --linea: #D6E2E0; --tinta: #08303A; --suave: #486269; --serie: #00839C; --serie-2: #064B56; --bien: #1A7539; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cielo); color: var(--tinta); font: 400 15.5px/1.5 Atkinson, Verdana, sans-serif; }
+h1, h2, h3 { margin: 0; font-family: Gabarito, 'Trebuchet MS', sans-serif; line-height: 1.15; letter-spacing: -.01em; }
+h2 { font-size: 1.5rem; font-weight: 800; } h3 { font-size: 1.08rem; font-weight: 700; }
+ul, dl, dd, p { margin: 0; padding: 0; } ul { list-style: none; } small { font-size: .84rem; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--serie-2); outline-offset: 2px; }
+.ancho { max-width: 1240px; margin: 0 auto; padding-inline: 24px; }
+.alba { position: relative; overflow: clip; color: #F3FBF8; background: linear-gradient(180deg, #06283A, #0A4A5B 45%, #2A8385 74%, #A9C596 calc(100% - 6px), var(--cielo) calc(100% - 6px)) no-repeat; }
+.alba .ancho { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; padding-block: 22px 104px; }
+.volcanes { position: absolute; inset: auto 0 -1px; width: 100%; height: 118px; display: block; } .loma { fill: var(--cielo); }
+.logo { width: 46px; height: 46px; } .alba h1 { font-size: 2rem; font-weight: 900; letter-spacing: -.03em; } .alba p { color: #C4DEDD; } .alba .titulo { flex: 1 1 260px; }
+.periodo, .modo { display: flex; gap: 2px; padding: 4px; border-radius: 14px; background: #FFFFFF1F; } .periodo a, .modo button { padding: 7px 14px; border-radius: 10px; color: #F3FBF8; font-weight: 700; text-decoration: none; white-space: nowrap; line-height: 1.3; }
+.periodo a:hover, .modo button:hover { background: #FFFFFF1F; } .periodo [aria-current], .modo [aria-pressed=true] { background: #FFB627; color: #08303A; }
+main { display: grid; gap: 44px; padding-bottom: 48px; } main > section { display: grid; gap: 16px; min-width: 0; }
+.cifras { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 0; margin-top: 4px; } .cifras div { padding-inline: 18px; border-left: 2px solid var(--linea); display: flex; flex-direction: column; } .cifras div:first-child { padding-left: 0; border: 0; }
+.cifras dt { order: 0; color: var(--suave); } .cifras .v { font: 800 2.3rem/1.15 Gabarito, sans-serif; letter-spacing: -.02em; } .cifras .s { color: var(--suave); font-size: .9rem; line-height: 1.35; } .cifras .sube { color: var(--bien); font-weight: 700; }
+.noche { color: #F3FBF8; background: linear-gradient(175deg, #06283A, #07323F 45%, #0B4F5D); border-radius: 28px; padding: 22px 24px; --suave: #C4DEDD; --hueco: #FFFFFF24; --linea: #FFFFFF2B; --serie: #FFB627; --tinta: #F3FBF8; }
+.cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; } .cab p { color: var(--suave); }
+.mundo { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 12px 36px; align-items: start; } .mundo .modo { background: #FFFFFF1F; }
+.mapa { display: block; width: 100%; height: auto; } .mapa path { fill: #FFFFFF1A; stroke: #07323F; stroke-width: .6; } .mapa path:hover { stroke: #fff; stroke-width: 1.2; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 4px 16px; min-height: 1.5rem; color: var(--suave); font-size: .9rem; } .leyenda span { display: flex; align-items: center; gap: 6px; } .leyenda i { width: 20px; height: 11px; border-radius: 3px; } .leyenda .cero { background: #FFFFFF1A; }
+.lista { display: grid; gap: 11px; } .lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto 3.1rem; column-gap: 8px; align-items: baseline; } .lista span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lista b, .lista small { font-variant-numeric: tabular-nums; text-align: right; } .lista small { color: var(--suave); }
+.lista i { grid-column: 1/-1; height: 6px; margin-top: 4px; border-radius: 3px; background: linear-gradient(var(--serie), var(--serie)) 0/calc(var(--n) * 100%) 100% no-repeat var(--hueco); }
+#paises li:not(.nada) { grid-template-columns: 1.3rem minmax(0, 1fr) auto 3.1rem; } #paises em { font-style: normal; color: var(--suave); font-variant-numeric: tabular-nums; } #paises i { grid-column: 2/-1; } #paises u { text-decoration: none; margin-right: 8px; } #paises .nada { display: block; }
+.par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } .tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } .horas { display: grid; }
+.hoja { background: var(--papel); border-radius: 20px; padding: 18px 20px 20px; min-width: 0; display: grid; gap: 14px; align-content: start; } .hoja header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; } .hoja header span, .hoja > p { color: var(--suave); font-size: .92rem; } .hoja h3 + .lista { margin-top: 0; } .hoja h3:not(:first-child) { margin-top: 10px; }
+.grafica { position: relative; padding-left: 38px; } .rejilla { position: absolute; inset: 8px 0 auto 0; height: 170px; } .rejilla span { position: absolute; left: 38px; right: 0; border-top: 1px solid var(--linea); } .rejilla b { position: absolute; right: calc(100% + 8px); top: -9px; font-weight: 400; font-size: 12px; line-height: 18px; color: var(--suave); }
+.cols { position: relative; display: flex; height: 178px; padding-top: 8px; } .cols div { flex: 1; min-width: 0; display: flex; align-items: flex-end; justify-content: center; padding-inline: 1px; } .cols i { width: 100%; max-width: 24px; background: var(--serie); border-radius: 4px 4px 0 0; } .cols div:hover i { background: var(--serie-2); }
+.fechas { display: flex; margin-top: 6px; height: 1.2rem; color: var(--suave); font-size: 12px; } .fechas span { flex: 1; min-width: 0; white-space: nowrap; overflow: visible; }
+.horas .cols { height: 118px; } .horas .rejilla { height: 110px; }
+.vuelo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } .vuelo > div { display: grid; justify-items: center; text-align: center; gap: 2px; } .barrilete { width: min(100%, 290px); height: auto; margin-bottom: 8px; } .gajo { fill: #FFFFFF14; stroke: #FFFFFF45; stroke-width: .5; } .gajo:hover { stroke: #fff; stroke-width: 1.4; } .vuelo h3 { font-size: 1.35rem; } .vuelo p { color: var(--suave); }
+.tabla { overflow-x: auto; } table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } th, td { padding: 9px 10px; text-align: right; border-top: 1px solid var(--linea); white-space: nowrap; } thead th { border: 0; color: var(--suave); font-size: .9rem; font-weight: 400; white-space: normal; vertical-align: bottom; } tr > :first-child { text-align: left; padding-left: 0; } .no { color: var(--suave); }
+.nada { color: var(--suave); } .nada.alto { min-height: 170px; display: grid; place-items: center; text-align: center; }
+details summary { cursor: pointer; font-weight: 700; min-height: 2rem; } .nota { color: var(--suave); font-size: .92rem; max-width: 80ch; } a { color: inherit; }
+#globo { position: fixed; z-index: 9; pointer-events: none; display: grid; padding: 8px 12px; border-radius: 10px; background: #06283A; color: #F3FBF8; border: 1px solid #FFFFFF38; max-width: 260px; } #globo[hidden] { display: none; } #globo span { color: #C4DEDD; font-size: .88rem; }
+@media (max-width: 1000px) { .cifras { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cifras div:nth-child(3n + 1) { padding-left: 0; border: 0; } .mundo { grid-template-columns: minmax(0, 1fr); } .tres { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .ancho { padding-inline: 16px; } main { gap: 34px; } .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cifras div:nth-child(n) { padding-left: 14px; border-left: 2px solid var(--linea); } .cifras div:nth-child(odd) { padding-left: 0; border: 0; } .par, .tres { grid-template-columns: minmax(0, 1fr); } .noche { padding: 18px 16px; border-radius: 22px; } .vuelo { gap: 8px; } .vuelo h3 { font-size: 1.05rem; } .vuelo p { font-size: .84rem; } .periodo { width: 100%; } .periodo a { flex: 1; text-align: center; padding-inline: 4px; } }
+`;
 
 export function paginaBarrilete(d) {
-    const kpi = (l, v, s) => `<article class="card kpi"><span class="l">${l}</span><span class="v">${v}</span><span class="s">${s}</span></article>`;
-    const card = (t, sub, c) => `<article class="card"><header><h3>${t}</h3><span>${sub}</span></header>${c}</article>`;
-    const una = (n, a, b) => `${num(n)} ${n === 1 ? a : b}`;
-    const maxP = Math.max(1, ...Object.values(d.lenguas).map((x) => x.personas));
-    const idiomas = Object.entries(d.lenguas).sort((a, b) => b[1].personas - a[1].personas).map(([l, x]) =>
-        `<li><div><b>${LENGUAS[l]}</b><span>${una(x.personas, 'persona', 'personas')}</span></div><div class="barra"><i style="width:${(x.personas / maxP) * 100}%"></i></div><small>${una(x.lecciones, 'lección hecha', 'lecciones hechas')} · ${una(x.unidades, 'unidad terminada', 'unidades terminadas')}</small></li>`).join('');
-    const celda = (n) => `<td class="${n ? '' : 'cero'}">${n || '·'}</td>`;
-    const niveles = `<table><thead><tr><th>Nivel</th>${Object.values(LENGUAS).map((n) => `<th>${n}</th>`).join('')}<th>Exámenes aprobados</th></tr></thead><tbody>${NIVELES.map((n, i) => `<tr><th>${n}</th>${Object.keys(LENGUAS).map((l) => celda(d.lenguas[l].niveles[i])).join('')}${celda(d.examenes[n])}</tr>`).join('')}</tbody></table>`;
+    const c = d.c, visitas = total(c.visita), lecciones = total(c.leccion), paises = Object.keys(c.pais || {}).filter((k) => k !== 'xx' && k !== 't1').length;
+    const cuando = d.dias === 365 ? 'en un año' : `en ${d.dias} días`;
+    const cambio = (tipo, n) => {
+        const a = d.antes?.[tipo];
+        if (!a) return '';
+        const p = Math.round(((n - a) / a) * 100);
+        return `<span class="s ${p > 0 ? 'sube' : ''}">${p > 0 ? '+' : p < 0 ? '−' : ''}${num(Math.abs(p))} % frente al periodo anterior</span>`;
+    };
+    const kpi = (t, v, s, extra = '') => `<div><dt>${t}</dt><dd class="v">${v}</dd><dd class="s">${s}</dd>${extra.replace(/span/g, 'dd')}</div>`;
+    const hoja = (t, sub, x) => `<article class="hoja"><header><h3>${t}</h3>${sub ? `<span>${sub}</span>` : ''}</header>${x}</article>`;
+    const nuevas = c.visita?.nueva || 0;
+    const camino = [['Visitas por primera vez', nuevas], ['Empezaron un idioma', c.paso?.idioma || 0], ['Terminaron su primera lección', c.paso?.leccion || 0], ['Crearon su cuenta', d.nuevas]];
+    const horas = Array.from({ length: 24 }, (_, h) => { const k = String(h).padStart(2, '0'); return { n: c.hora?.[k] || 0, corto: `${h} h`, largo: `De ${h}:00 a ${h}:59` }; });
+    const celda = (n) => `<td class="${n ? '' : 'no'}">${n ? num(n) : '0'}</td>`;
+    const niveles = NIVELES.map((n, i) => {
+        const k = n.toLowerCase(), si = c.examen?.[`${k}-si`] || 0, no = c.examen?.[`${k}-no`] || 0;
+        return `<tr><th>${n}</th>${Object.keys(LENGUAS).map((l) => celda(c.leccion?.[`${l}-${k}`] || 0)).join('')}<td class="${si + no ? '' : 'no'}">${si + no ? `${num(si)} de ${num(si + no)}` : '0'}</td>${celda(d.niveles[i])}</tr>`;
+    }).join('');
+    const sv = serie(d, 'visita'), sl = serie(d, 'leccion');
+    const datos = JSON.stringify({ visitas: c.pais || {}, lecciones: c.leccion_pais || {} }).replace(/</g, '\\u003c');
     return `<!DOCTYPE html><html lang="es" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Barrilete · Panel</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('sm.theme')==='light'?'light':'dark'}catch(e){}</script>
-<style>
-:root { color-scheme: dark; --bg: #0E1740; --papel: #17225A; --hueco: #212E70; --linea: #3B4A94; --tinta: #EDF2FF; --suave: #B3BFEA; --azul: #8FA8FF; }
-[data-theme="light"] { color-scheme: light; --bg: #DFEEFA; --papel: #fff; --hueco: #E3ECF6; --linea: #B9CFE4; --tinta: #16204A; --suave: #4C5884; --azul: #2349D8; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--tinta); font: 15px/1.5 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-main { max-width: 1240px; margin: 0 auto; padding: 24px; display: grid; gap: 16px; }
-.top { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--papel); border-bottom: 1px solid var(--linea); }
-.top svg { flex: none; width: 40px; height: 40px; padding: 7px; border-radius: 11px; background: linear-gradient(145deg, #4A6CF0, #1A38AD); fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.top h1 { margin: 0; font-size: 18px; line-height: 1.25; letter-spacing: -.01em; }
-.top p { margin: 0; font-size: 13px; color: var(--suave); }
-.card { background: var(--papel); border: 1px solid var(--linea); border-radius: 16px; padding: 16px 18px; min-width: 0; }
-.card header { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 12px; }
-.card h3 { margin: 0; font-size: 16px; } .card header span { color: var(--suave); font-size: 13px; }
-.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.kpi { display: flex; flex-direction: column; gap: 2px; } .kpi .l, .kpi .s { color: var(--suave); font-size: 13px; } .kpi .v { font-size: 32px; line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; }
-.dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.kite { display: block; width: min(100%, 420px); margin: 0 auto; } .kite path { stroke: var(--papel); stroke-width: 1.5; } .kite .vacio { fill: var(--hueco); }
-.cols { display: flex; align-items: flex-end; gap: 3px; height: 150px; border-bottom: 1px solid var(--linea); } .cols i { flex: 1; min-width: 0; background: var(--azul); border-radius: 3px 3px 0 0; }
-.eje { display: flex; justify-content: space-between; margin-top: 6px; color: var(--suave); font-size: 12.5px; }
-.pila { display: grid; gap: 16px; align-content: start; }
-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; } li > div:first-child { display: flex; justify-content: space-between; } li small, li span { color: var(--suave); }
-.barra { height: 8px; border-radius: 4px; background: var(--hueco); margin: 5px 0 4px; overflow: hidden; } .barra i { display: block; height: 100%; background: var(--azul); border-radius: 4px; }
-.tabla { overflow-x: auto; } table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } th, td { padding: 8px; text-align: right; border-top: 1px solid var(--linea); } thead th { border: 0; color: var(--suave); font-size: 13px; font-weight: 500; } tr > :first-child { text-align: left; } .cero { color: var(--suave); }
-.nada, .nota { color: var(--suave); margin: 0; } .nota { font-size: 13px; }
-@media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dos { grid-template-columns: minmax(0, 1fr); } main { padding: 16px; } }
-</style></head><body><div class="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 19 9.6 12 17 5 9.6z"/><path d="M12 2.5V17M5 9.6h14"/><path d="M12 17c0 3.2-3.6 1.4-4.2 4.5"/></svg><div><h1>Panel de Barrilete</h1><p>Cuánto se practica, sin nombres ni correos</p></div></div>
-<main>
-<section class="kpis">
-${kpi('Cuentas', num(d.cuentas), `${una(d.nuevas, 'nueva', 'nuevas')} en 30 días`)}
-${kpi('Practicaron esta semana', num(d.activas7), `${num(d.activas30)} en 30 días`)}
-${kpi('Unidades terminadas', num(d.unidades), una(d.lecciones, 'lección hecha', 'lecciones hechas'))}
-${kpi('Racha más larga hoy', una(d.rachaMayor, 'día', 'días'), `${una(d.rachas, 'cuenta', 'cuentas')} con racha de 2 días o más`)}
-</section>
-<section class="dos">
-${card('El barrilete de todos', 'un gajo por unidad; A1 al centro, C2 afuera', barrilete(d))}
-<div class="pila">
-${card('Puntos por día', `${num(d.puntos)} en 30 días`, columnas(d, 'puntos', 'puntos'))}
-${card('Idiomas que estudian', 'una persona puede llevar varios', `<ul>${idiomas}</ul>`)}
-</div>
-</section>
-${card('En qué nivel van', 'personas por idioma', `<div class="tabla">${niveles}</div>`)}
-<p class="nota">Solo cuenta a quien entró con Google. Sin cuenta, el avance se queda en el dispositivo y no llega aquí. Barrilete no mide visitas; los clics desde este sitio están en la pestaña Central.</p>
-</main></body></html>`;
+<style>${ESTILO}</style></head><body>
+<header class="alba"><div class="ancho">${MARCA}<div class="titulo"><h1>Panel de Barrilete</h1><p>Quién lo visita, desde dónde y cuánto aprende</p></div>
+<nav class="periodo" aria-label="Periodo">${PERIODOS.map((p) => `<a href="?dias=${p}"${p === d.dias ? ' aria-current="true"' : ''}>${PERIODO[p]}</a>`).join('')}</nav></div>${VOLCANES}</header>
+<main class="ancho">
+<section aria-label="Resumen"><dl class="cifras">
+${kpi('Visitas', num(visitas), visitas ? `${num(((c.visita?.vuelve || 0) / visitas) * 100)} % ya conocía la app` : 'Todavía no hay visitas', cambio('visita', visitas))}
+${kpi('Países', num(paises), paises ? `${cuando}` : 'Aparecen con cada visita')}
+${kpi('Lecciones terminadas', num(lecciones), una(total(c.repaso), 'repaso', 'repasos'), cambio('leccion', lecciones))}
+${kpi('Cuentas', num(d.cuentas), `${una(d.nuevas, 'nueva', 'nuevas')} ${cuando}`)}
+${kpi('Practican con cuenta', num(d.activas7), `esta semana; ${num(d.activas)} ${cuando}`)}
+${kpi('Racha más larga', una(d.rachaMayor, 'día', 'días'), `${una(d.rachas, 'cuenta', 'cuentas')} con 2 días o más`)}
+</dl></section>
+<section class="noche"><div class="cab"><h2>Desde dónde aprenden</h2><div class="modo" role="group" aria-label="Qué mostrar en el mapa"><button type="button" data-modo="visitas" aria-pressed="true">Visitas</button><button type="button" data-modo="lecciones" aria-pressed="false">Lecciones</button></div></div>
+<div class="mundo"><div>${SVG_MAPA}<div class="leyenda" id="leyenda"></div></div><div><div class="cab" style="margin-bottom:14px"><h3>Top 10 de países</h3><p id="cuantos"></p></div><ul class="lista" id="paises"></ul><p class="nota" id="fuera" style="margin-top:12px"></p></div></div></section>
+<section><h2>${d.dias > 92 ? 'Mes a mes' : 'Día a día'}</h2><div class="par">
+${hoja('Visitas', `${num(visitas)} ${cuando}`, columnas(sv, ['visita', 'visitas'], 'Todavía no hay visitas en este periodo.'))}
+${hoja('Lecciones terminadas', `${num(lecciones)} ${cuando}`, columnas(sl, ['lección', 'lecciones'], 'Todavía no hay lecciones en este periodo.'))}
+</div><details><summary>Ver estas cifras en una tabla</summary><div class="tabla"><table><thead><tr><th>Fecha</th><th>Visitas</th><th>Lecciones</th></tr></thead><tbody>${sv.map((p, i) => `<tr><td>${esc(p.largo)}</td>${celda(p.n)}${celda(sl[i].n)}</tr>`).reverse().join('')}</tbody></table></div></details></section>
+<section class="noche"><div class="cab"><h2>Los tres barriletes</h2><p>Un gajo por unidad. Entre más intenso, más cuentas la terminaron.</p></div>
+<div class="vuelo">${Object.entries(d.lenguas).map(([l, x]) => `<div>${barrilete(l, x)}<h3>${LENGUAS[l]}</h3><p>${una(x.personas, 'persona', 'personas')}</p><p>${una(x.unidades, 'unidad', 'unidades')} y ${una(x.lecciones, 'lección', 'lecciones')}</p></div>`).join('')}</div></section>
+<section><h2>Cómo llegan</h2><div class="tres">
+${hoja('De la visita a la cuenta', '', lista(camino, 'Se llenará con las primeras visitas.', nuevas))}
+${hoja('Por dónde entran', '', lista(filas(c.origen, ORIGEN).slice(0, 8), 'Todavía no hay visitas.'))}
+${hoja('Con qué dispositivo', c.modo?.instalada ? `${una(c.modo.instalada, 'visita', 'visitas')} con la app instalada` : '', lista(filas(c.disp, DISP), 'Todavía no hay visitas.'))}
+<div class="horas">${hoja('A qué hora', 'hora de Guatemala', columnas(horas, ['visita', 'visitas'], 'Todavía no hay visitas.'))}</div>
+${hoja('Sistema', '', lista(filas(c.so, SO).slice(0, 6), 'Todavía no hay visitas.'))}
+${hoja('Navegador', '', lista(filas(c.nav, NAV).slice(0, 6), 'Todavía no hay visitas.'))}</div></section>
+<section><h2>Qué practican</h2><div class="par">
+${hoja('Tipo de lección', `${num(lecciones)} ${cuando}`, lista(filas(c.leccion_tipo, TIPO), 'Aparecerá con la próxima lección terminada.'))}
+${hoja('Por nivel', '', `<div class="tabla"><table><thead><tr><th>Nivel</th>${Object.values(LENGUAS).map((n) => `<th>Lecciones de ${n.toLowerCase()}</th>`).join('')}<th>Exámenes aprobados</th><th>Cursos en este nivel</th></tr></thead><tbody>${niveles}</tbody></table></div>`)}
+</div></section>
+<p class="nota">${d.cuentaDesde ? `Las visitas y lecciones se cuentan desde el ${fecha(d.cuentaDesde, { day: 'numeric', month: 'long', year: 'numeric' })}, con cuenta o sin ella; antes de esa fecha no hay datos.` : 'Las visitas y lecciones se empiezan a contar con la próxima visita, con cuenta o sin ella.'} Los barriletes, los cursos por nivel y las rachas salen solo de quienes entraron con Google. No se guarda la IP ni nada que identifique a la persona, y no se cuenta a quien pide no ser rastreado.</p>
+</main><div id="globo" role="status" hidden></div><script type="application/json" id="datos">${datos}</script><script>${CLIENTE}</script></body></html>`;
 }
 
-/** Lo que sirve la pestaña /panel/app/barrilete/panel (la sesión ya la revisó src/index.js). */
+const FUENTES = new Set(['/fuentes/gabarito.woff2', '/fuentes/atkinson-400.woff2', '/fuentes/atkinson-700.woff2']);
+
+/** Lo que sirve la pestaña /panel/app/barrilete/… (la sesión ya la revisó src/index.js). */
 export async function panelBarrilete(request, env) {
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('No permitido', { status: 405 });
-    if (new URL(request.url).pathname.replace(/\/+$/, '') !== '/panel') return new Response('No encontrado', { status: 404 });
+    const url = new URL(request.url), ruta = url.pathname.replace(/\/+$/, '');
+    if (FUENTES.has(ruta)) return fetch(`https://barrilete.selvinmejia.com${ruta}`); // las mismas letras de la app
+    if (ruta !== '/panel') return new Response('No encontrado', { status: 404 });
     if (!env.BARRILETE) throw new Error('falta la base BARRILETE');
-    return new Response(paginaBarrilete(await datosBarrilete(env.BARRILETE)), { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    const pedido = Number(url.searchParams.get('dias'));
+    return new Response(paginaBarrilete(await datosBarrilete(env.BARRILETE, PERIODOS.includes(pedido) ? pedido : 30)), { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }

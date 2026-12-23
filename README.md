@@ -44,8 +44,8 @@ https://selvinmejia.com/panel, con "Iniciar sesión con Google" (solo el correo 
 - **Aves, PacketLens, NetKit y Gastos**: el panel propio de cada app, igual al de su sitio y sin volver a iniciar sesión.
   Se sirve en `/panel/app/<id>/` a través del canal privado `NocPanel` de cada app (service binding, sin URL pública),
   que solo deja pasar su panel. Código en `src/apps.js`. Si una app cambia su panel, la pestaña cambia sola.
-- **Barrilete**: no tiene panel propio; se arma aquí (`src/barrilete.js`) leyendo su base `barrilete-datos`. Solo conteos: cuentas, práctica,
-  idiomas, niveles y unidades terminadas. Nunca pide nombres, correos ni textos. Si Barrilete cambia sus lecciones obligatorias, actualiza `LECCIONES`.
+- **Barrilete**: no tiene panel propio; se arma aquí (`src/barrilete.js`) leyendo su base `barrilete-datos`: la tabla `conteos` (sumas anónimas
+  por día que manda la app: visitas, países, dispositivos, lecciones) y, de quienes entraron con Google, niveles, unidades y rachas. Nunca pide nombres, correos ni textos. Si Barrilete cambia sus lecciones obligatorias, actualiza `LECCIONES`.
   Probar en local: `publicar.sh --local` abre `/panel` sin Google (solo en la Mac) y las pestañas leen las apps publicadas.
 
 La pestaña central muestra:
