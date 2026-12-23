@@ -158,6 +158,7 @@
     const COLOR_ORIGEN = { packetlens: 'packetlens', netkit: 'netkit', aves: 'aves', sonda: 'aves', gastos: 'gastos', redessociales: 'revelado', mired: 'mired', berfitness: 'berfitness', barrilete: 'barrilete' };
     function nombreOrigen(id) {
         if (id === 'selvinmejia' || id === 'selvinmejia.com') return 'selvinmejia.com';
+        if (id === 'ofertas') return 'Ofertas';   // aún sin tarjeta en contenido.js
         const s = C.servicios.find((x) => x.id === id);
         return s ? L(s.nombre) : id;
     }
