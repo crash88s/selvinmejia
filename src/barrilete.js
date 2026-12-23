@@ -3,8 +3,10 @@
 // Barrilete no tiene panel propio: este se arma aquí, leyendo su base D1 (binding BARRILETE, solo SELECT). Dos fuentes:
 //   conteos   sumas anónimas por día (visitas, países, lecciones…) de todo el mundo, con o sin cuenta
 //   progreso  avance de quienes entraron con Google, para saber niveles, unidades y rachas
-//   cuentas   cuándo se registró cada una y su última conexión (fecha, país, aparato), solo para sumarlas
-// Muestra SOLO conteos. A propósito, las consultas nunca piden nombres, correos ni los textos que la gente escribe.
+//   cuentas   quién se registró, cuándo y su última conexión (fecha, país, aparato)
+// Todo son conteos salvo la lista de usuarios (nombre, correo y resumen de avance). Lo que muestra está dicho en la
+// privacidad de Barrilete (public/privacidad.html): si se agrega un dato personal, va primero ahí.
+// A propósito, las consultas nunca piden los textos que la gente escribe.
 
 import { MAPA } from './mapa.js';
 
@@ -25,6 +27,11 @@ const leer = (t) => { try { const x = JSON.parse(t); return x && typeof x === 'o
 const total = (o) => Object.values(o || {}).reduce((s, v) => s + v, 0);
 const completa = (unidad, hechas) => (unidad[0] === 'c' ? LECCIONES_C : LECCIONES).every((x) => hechas?.[x] > 0);
 
+/** Lecciones terminadas en un idioma, y el nivel en el que va. */
+const lecciones = (hechas) => Object.values(hechas).reduce((t, u) => t + Object.values(u || {}).filter((v) => v > 0).length, 0);
+const nivelDe = (n) => NIVELES[Math.min(Math.max(Number(n) || 0, 0), NIVELES.length - 1)];
+const MAX_LISTA = 200; // filas de la lista de usuarios: los que se conectaron más recientemente
+
 /** Días seguidos con práctica; hoy sin practicar todavía no la rompe. */
 function racha(dias, hoy) {
     let f = dias[hoy] > 0 ? hoy : sumaDias(hoy, -1), n = 0;
@@ -37,7 +44,7 @@ export async function datosBarrilete(db, dias = 30, ahora = Date.now()) {
     const campos = Object.keys(LENGUAS).flatMap((l) => ['l', 'ex', 'nivel', 'inicio'].map((c) => `json_extract(json, '$.prog.${l}.${c}') AS ${l}_${c}`));
     const inicio = (f) => Date.parse(`${f}T06:00:00Z`); // medianoche de Guatemala
     const mes = sumaDias(hoy, -29);
-    const [cuentas, progreso, sumas, diario, antes, primero, registros, conexiones] = await db.batch([
+    const [cuentas, progreso, sumas, diario, antes, primero, registros, conexiones, gente] = await db.batch([
         db.prepare('SELECT COUNT(*) AS total, COALESCE(SUM(creada >= ?1), 0) AS nuevas, COALESCE(SUM(creada >= ?2), 0) AS nuevasHoy FROM cuentas').bind(inicio(desde), inicio(hoy)),
         db.prepare(`SELECT json_extract(json, '$.dias') AS dias, ${campos.join(', ')} FROM progreso`),
         db.prepare('SELECT tipo, detalle, SUM(n) AS n FROM conteos WHERE dia >= ?1 GROUP BY tipo, detalle').bind(desde),
@@ -48,6 +55,8 @@ export async function datosBarrilete(db, dias = 30, ahora = Date.now()) {
         // La última señal de vida: abrir la app o guardar avance. Agrupada: ninguna fila es de una persona en particular
         db.prepare(`SELECT pais, disp, so, nav, CASE WHEN vez >= ?1 THEN 'hoy' WHEN vez >= ?2 THEN 'semana' WHEN vez >= ?3 THEN 'mes' ELSE 'antes' END AS cuando, COUNT(*) AS n
             FROM (SELECT c.pais, c.disp, c.so, c.nav, MAX(c.ultima, COALESCE(p.actualizado, 0)) AS vez FROM cuentas c LEFT JOIN progreso p ON p.id = c.id) GROUP BY 1, 2, 3, 4, 5`).bind(inicio(hoy), inicio(semana), inicio(mes)),
+        db.prepare(`SELECT c.nombre, c.correo, c.creada, c.pais, c.disp, c.so, c.nav, MAX(c.ultima, COALESCE(p.actualizado, 0)) AS vez, json_extract(json, '$.dias') AS dias, ${campos.join(', ')}
+            FROM cuentas c LEFT JOIN progreso p ON p.id = c.id ORDER BY vez DESC LIMIT ${MAX_LISTA}`),
     ]);
     const u = { pais: {}, disp: {}, so: {}, nav: {}, cuando: { hoy: 0, semana: 0, mes: 0, antes: 0 } };
     for (const x of conexiones.results) for (const k of Object.keys(u)) { const v = x[k] || 'falta'; u[k][v] = (u[k][v] || 0) + x.n; }
@@ -57,8 +66,17 @@ export async function datosBarrilete(db, dias = 30, ahora = Date.now()) {
     for (const { dia, tipo, n } of diario.results) if (porDia[dia]) porDia[dia][tipo] = n;
     for (const { dia, n } of registros.results) if (porDia[dia]) porDia[dia].registro = n;
     const cuentaDesde = primero.results[0]?.dia || null;
+    const personas = gente.results.map((f) => {
+        const suyos = leer(f.dias);
+        const cursos = Object.keys(LENGUAS).flatMap((l) => {
+            const n = lecciones(leer(f[`${l}_l`]));
+            return n || f[`${l}_inicio`] ? [{ l, n, nivel: nivelDe(f[`${l}_nivel`]) }] : [];
+        });
+        return { nombre: f.nombre || f.correo.split('@')[0], correo: f.correo, creada: f.creada, vez: f.vez, pais: f.pais, disp: f.disp, so: f.so, nav: f.nav, cursos,
+            lecciones: cursos.reduce((s, x) => s + x.n, 0), puntos: total(suyos), racha: racha(suyos, hoy) };
+    });
     const r = {
-        dias, hoy, desde, c, porDia, cuentaDesde, u, conexionDesde: primero.results[0]?.conexion || null,
+        personas, dias, hoy, desde, c, porDia, cuentaDesde, u, conexionDesde: primero.results[0]?.conexion || null,
         // Solo se compara si el periodo anterior se contó completo
         antes: cuentaDesde && cuentaDesde <= previo ? Object.fromEntries(antes.results.map((x) => [x.tipo, x.n])) : null,
         cuentas: cuentas.results[0].total, nuevas: cuentas.results[0].nuevas, nuevasHoy: cuentas.results[0].nuevasHoy, activas7: 0, activas: 0, rachas: 0, rachaMayor: 0, puntos: 0, unidades: 0,
@@ -79,10 +97,10 @@ export async function datosBarrilete(db, dias = 30, ahora = Date.now()) {
         r.rachaMayor = Math.max(r.rachaMayor, s);
         for (const [l, x] of Object.entries(r.lenguas)) {
             const hechas = leer(f[`${l}_l`]);
-            const n = Object.values(hechas).reduce((t, u) => t + Object.values(u || {}).filter((v) => v > 0).length, 0);
+            const n = lecciones(hechas);
             if (!n && !f[`${l}_inicio`]) continue; // nunca empezó este idioma
             x.personas++; x.lecciones += n;
-            r.niveles[Math.min(Math.max(Number(f[`${l}_nivel`]) || 0, 0), NIVELES.length - 1)]++;
+            r.niveles[NIVELES.indexOf(nivelDe(f[`${l}_nivel`]))]++;
             for (const [u, m] of Object.entries(hechas)) if (completa(u, m)) { x.gajos[u] = (x.gajos[u] || 0) + 1; x.unidades++; r.unidades++; }
             for (const [n2, nota] of Object.entries(leer(f[`${l}_ex`]))) if (nota >= 80 && NIVELES.includes(n2)) r.aprobados[NIVELES.indexOf(n2)]++;
         }
@@ -188,6 +206,8 @@ function pintar(){
  qa('[data-modo]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.modo===modo)});
 }
 qa('[data-modo]').forEach(function(b){b.onclick=function(){modo=b.dataset.modo;pintar()}});
+var b=q('#buscar');
+if(b)b.oninput=function(){var t=b.value.trim().toLowerCase(),n=0;qa('[data-busca]').forEach(function(f){f.hidden=f.dataset.busca.indexOf(t)<0;if(!f.hidden)n++});q('#nadie').hidden=n>0};
 var g=q('#globo');
 function mostrar(e){
  var t=e.target.closest&&e.target.closest('[data-t],[data-c]');if(!t){g.hidden=true;return}
@@ -238,10 +258,13 @@ main { display: grid; gap: 44px; padding-bottom: 48px; } main > section { displa
 .horas .cols { height: 118px; } .horas .rejilla { height: 110px; }
 .vuelo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } .vuelo > div { display: grid; justify-items: center; text-align: center; gap: 2px; } .barrilete { width: min(100%, 290px); height: auto; margin-bottom: 8px; } .gajo { fill: #FFFFFF14; stroke: #FFFFFF45; stroke-width: .5; } .gajo:hover { stroke: #fff; stroke-width: 1.4; } .vuelo h3 { font-size: 1.35rem; } .vuelo p { color: var(--suave); }
 .tabla { overflow-x: auto; } table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } th, td { padding: 9px 10px; text-align: right; border-top: 1px solid var(--linea); white-space: nowrap; } thead th { border: 0; color: var(--suave); font-size: .9rem; font-weight: 400; white-space: normal; vertical-align: bottom; } tr > :first-child { text-align: left; padding-left: 0; } .no { color: var(--suave); }
+.gente table { min-width: 940px; } .gente th, .gente td { text-align: left; vertical-align: top; } .gente thead th { white-space: nowrap; } .gente .n { text-align: right; } .gente tbody th { font-weight: 400; } .gente td small, .gente th small { display: block; color: var(--suave); } .gente .tabla { max-height: 34rem; overflow: auto; }
+#buscar { font: inherit; color: inherit; width: min(100%, 22rem); min-height: 44px; padding: 8px 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--hueco); } #buscar::placeholder { color: var(--suave); opacity: 1; }
 .nada { color: var(--suave); } .nada.alto { min-height: 170px; display: grid; place-items: center; text-align: center; }
 details summary { cursor: pointer; font-weight: 700; min-height: 2rem; } .nota { color: var(--suave); font-size: .92rem; max-width: 80ch; } a { color: inherit; }
 #globo { position: fixed; z-index: 9; pointer-events: none; display: grid; padding: 8px 12px; border-radius: 10px; background: #06283A; color: #F3FBF8; border: 1px solid #FFFFFF38; max-width: 260px; } #globo[hidden] { display: none; } #globo span { color: #C4DEDD; font-size: .88rem; }
 @media (max-width: 1000px) { .cifras { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cifras div:nth-child(3n + 1) { padding-left: 0; border: 0; } .mundo { grid-template-columns: minmax(0, 1fr); } .tres { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .gente table { min-width: 0; } .gente table, .gente tbody { display: block; } .gente thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .gente tr:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; padding-block: 16px; border-top: 1px solid var(--linea); } .gente tbody th, .gente tbody td { display: block; padding: 0; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; } .gente tbody .n { text-align: left; } .gente tbody th { grid-column: 1/-1; } .gente td::before { content: attr(data-l); display: block; color: var(--suave); font-size: .84rem; } .gente .tabla { max-height: 38rem; } #buscar { width: 100%; }
 @media (max-width: 680px) { .ancho { padding-inline: 16px; } main { gap: 34px; } .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cifras div:nth-child(n) { padding-left: 14px; border-left: 2px solid var(--linea); } .cifras div:nth-child(odd) { padding-left: 0; border: 0; } .par, .tres { grid-template-columns: minmax(0, 1fr); } .noche { padding: 18px 16px; border-radius: 22px; } .vuelo { gap: 8px; } .vuelo h3 { font-size: 1.05rem; } .vuelo p { font-size: .84rem; } .periodo { width: 100%; } .periodo a { flex: 1; text-align: center; padding-inline: 4px; } }
 `;
 
@@ -268,6 +291,11 @@ export function paginaBarrilete(d) {
     const { u } = d, conectados7 = u.cuando.hoy + u.cuando.semana, conectados30 = conectados7 + u.cuando.mes;
     const deUsuarios = (o, nombres) => filas(o, { ...nombres, ...FALTA });
     const vacioU = 'Todavía no hay usuarios registrados.';
+    const momento = (ms, hora) => new Date(ms).toLocaleString('es-GT', { timeZone: 'America/Guatemala', day: 'numeric', month: 'short', year: 'numeric', ...(hora ? { hour: 'numeric', minute: '2-digit' } : {}) });
+    const sin = '<span class="no">Sin dato</span>';
+    const usuario = (p) => `<tr data-busca="${esc(`${p.nombre} ${p.correo}`.toLowerCase())}"><th scope="row"><b>${esc(p.nombre)}</b><small>${esc(p.correo)}</small></th><td data-l="Última conexión">${momento(p.vez, true)}</td><td data-l="País">${p.pais ? esc(paisDe(p.pais)) : sin}</td><td data-l="Dispositivo">${p.disp ? `${DISP[p.disp] || esc(p.disp)}<small>${SO[p.so] || 'Otro'}, ${NAV[p.nav] || 'Otro'}</small>` : sin}</td><td data-l="Estudia">${p.cursos.map((x) => `${LENGUAS[x.l]} ${x.nivel}`).join('<br>') || '<span class="no">Sin empezar</span>'}</td><td class="n" data-l="Lecciones">${num(p.lecciones)}</td><td class="n" data-l="Puntos">${num(p.puntos)}</td><td class="n" data-l="Racha">${una(p.racha, 'día', 'días')}</td><td data-l="Se registró">${momento(p.creada)}</td></tr>`;
+    const listaUsuarios = `<article class="hoja gente"><header><h3>Lista de usuarios</h3><span id="gente-n">${d.cuentas > d.personas.length ? `los ${num(d.personas.length)} más recientes de ${num(d.cuentas)}` : una(d.cuentas, 'usuario', 'usuarios')}</span></header>${d.personas.length ? `${d.personas.length > 8 ? '<input type="search" id="buscar" placeholder="Buscar por nombre o correo" aria-label="Buscar por nombre o correo" autocomplete="off">' : ''}
+<div class="tabla" tabindex="0" role="region" aria-label="Lista de usuarios"><table><thead><tr><th>Usuario</th><th>Última conexión</th><th>País</th><th>Dispositivo</th><th>Estudia</th><th class="n">Lecciones</th><th class="n">Puntos</th><th class="n">Racha</th><th>Se registró</th></tr></thead><tbody>${d.personas.map(usuario).join('')}</tbody></table></div><p id="nadie" hidden>Nadie coincide con esa búsqueda.</p>` : `<p class="nada">${vacioU}</p>`}</article>`;
     const datos = JSON.stringify({ visitas: c.pais || {}, usuarios: Object.fromEntries(Object.entries(d.u.pais).filter(([k]) => k !== 'falta')), lecciones: c.leccion_pais || {} }).replace(/</g, '\\u003c');
     return `<!DOCTYPE html><html lang="es" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Barrilete · Panel</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('sm.theme')==='light'?'light':'dark'}catch(e){}</script>
@@ -300,7 +328,7 @@ ${hoja('Con qué dispositivo', 'última conexión', lista(deUsuarios(u.disp, DIS
 ${hoja('Sistema', 'última conexión', lista(deUsuarios(u.so, SO), vacioU))}
 ${hoja('Navegador', 'última conexión', lista(deUsuarios(u.nav, NAV), vacioU))}
 ${hoja('Idioma que estudian', 'puede ser más de uno', lista(Object.entries(d.lenguas).map(([l, x]) => [LENGUAS[l], x.personas]).sort((a, b) => b[1] - a[1]), 'Nadie con cuenta ha empezado un idioma.', d.cuentas))}
-</div>${u.pais.falta ? `<p class="nota">«Todavía sin dato» son usuarios que no han vuelto a abrir la app desde que se anota el país y el dispositivo, o que piden no ser rastreados.</p>` : ''}</section>
+</div>${listaUsuarios}${u.pais.falta ? `<p class="nota">«Todavía sin dato» son usuarios que no han vuelto a abrir la app desde que se anota el país y el dispositivo, o que piden no ser rastreados.</p>` : ''}</section>
 <section class="noche"><div class="cab"><h2>Desde dónde aprenden</h2><div class="modo" role="group" aria-label="Qué mostrar en el mapa"><button type="button" data-modo="visitas" aria-pressed="true">Visitas</button><button type="button" data-modo="usuarios" aria-pressed="false">Usuarios</button><button type="button" data-modo="lecciones" aria-pressed="false">Lecciones</button></div></div>
 <div class="mundo"><div>${SVG_MAPA}<div class="leyenda" id="leyenda"></div></div><div><div class="cab" style="margin-bottom:14px"><h3>Top 10 de países</h3><p id="cuantos"></p></div><ul class="lista" id="paises"></ul><p class="nota" id="fuera" style="margin-top:12px"></p></div></div></section>
 <section><h2>${d.dias > 92 ? 'Mes a mes' : 'Día a día'}</h2><div class="par">
@@ -320,7 +348,7 @@ ${hoja('Navegador', '', lista(filas(c.nav, NAV).slice(0, 6), 'Todavía no hay vi
 ${hoja('Tipo de lección', `${num(lecciones)} ${cuando}`, lista(filas(c.leccion_tipo, TIPO), 'Aparecerá con la próxima lección terminada.'))}
 ${hoja('Por nivel', '', `<div class="tabla"><table><thead><tr><th>Nivel</th>${Object.values(LENGUAS).map((n) => `<th>Lecciones de ${n.toLowerCase()}</th>`).join('')}<th>Exámenes aprobados</th><th>Cursos en este nivel</th></tr></thead><tbody>${niveles}</tbody></table></div>`)}
 </div></section>
-<p class="nota">${d.cuentaDesde ? `Las visitas y lecciones se cuentan desde el ${fecha(d.cuentaDesde, { day: 'numeric', month: 'long', year: 'numeric' })}, con cuenta o sin ella; antes de esa fecha no hay datos.` : 'Las visitas y lecciones se empiezan a contar con la próxima visita, con cuenta o sin ella.'} Los barriletes, los cursos por nivel y las rachas salen solo de quienes entraron con Google. ${d.conexionDesde ? `Los usuarios conectados se cuentan desde el ${fecha(d.conexionDesde, { day: 'numeric', month: 'long', year: 'numeric' })}. ` : ''}De cada usuario se anota solo su última conexión: fecha, país y dispositivo, sin IP ni ciudad. Este panel suma a todos y no muestra nombres ni correos; no se cuenta a quien pide no ser rastreado.</p>
+<p class="nota">${d.cuentaDesde ? `Las visitas y lecciones se cuentan desde el ${fecha(d.cuentaDesde, { day: 'numeric', month: 'long', year: 'numeric' })}, con cuenta o sin ella; antes de esa fecha no hay datos.` : 'Las visitas y lecciones se empiezan a contar con la próxima visita, con cuenta o sin ella.'} Los barriletes, los cursos por nivel y las rachas salen solo de quienes entraron con Google. ${d.conexionDesde ? `Los usuarios conectados se cuentan desde el ${fecha(d.conexionDesde, { day: 'numeric', month: 'long', year: 'numeric' })}. ` : ''}De cada usuario se anota solo su última conexión: fecha, país y dispositivo, sin IP ni ciudad. Los nombres y correos solo salen en la lista de usuarios; los textos que escriben no se muestran. No se cuenta a quien pide no ser rastreado.</p>
 </main><div id="globo" role="status" hidden></div><script type="application/json" id="datos">${datos}</script><script>${CLIENTE}</script></body></html>`;
 }
 
