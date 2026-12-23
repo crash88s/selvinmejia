@@ -197,20 +197,9 @@ const ESTILO = `<style>
 .ia-card .kpi { padding: 0; border: 0; margin-bottom: 18px; }
 .mlist .nm em.sd { font-style: normal; color: var(--text-2); }
 .sec-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 14px; color: var(--text-2); }
-/* La topología: este sitio arriba y cada proyecto como un equipo conectado */
-.topo { display: grid; justify-items: center; }
-.topo-raiz { padding: 11px 20px; border-radius: 12px; background: var(--brillo); color: #04140C; font: 800 15px var(--f); }
-.topo svg { display: block; width: 100%; height: 96px; }
-.equipos { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
-.equipos li { --c: #cfe5da; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0 6px; text-align: center; }
-.equipo { width: 100%; max-width: 124px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 5px; border: 2px solid var(--c); border-radius: 9px; background: #07140F; }
-.equipo i { width: 9px; height: 12px; border-radius: 2px; background: var(--c); opacity: .22; } .equipo i.on { opacity: 1; }
-.equipos strong { margin-top: 10px; font: 700 14.5px/1.3 var(--f); color: #fff; } .equipos span { font-size: 13.5px; line-height: 1.45; color: var(--hero-suave); } .equipos span b { color: #fff; }
-@media (max-width: 900px) {
-  .topo { justify-items: start; } .topo svg { display: none; } .equipos { grid-template-columns: minmax(0, 1fr); margin-left: 22px; width: calc(100% - 22px); border-left: 3px solid #3DFF8A66; padding-top: 18px; }
-  .equipos li { display: grid; grid-template-columns: 26px 104px minmax(0, 1fr); align-items: center; gap: 0 12px; padding: 0 0 14px; text-align: left; } .equipos li:last-child { padding-bottom: 0; }
-  .equipos li::before { content: ""; width: 38px; height: var(--g); background: var(--c); } .equipos li::before, .equipo { grid-row: 1 / 3; } .equipos strong { margin: 0; align-self: end; } .equipos span { grid-column: 3; align-self: start; }
-}
+/* Proyectos que abren: la lista en dos columnas */
+.lista-doble .mlist { display: block; columns: 2; column-gap: 44px; } .lista-doble .mlist li { break-inside: avoid; margin-bottom: 14px; }
+@media (max-width: 700px) { .lista-doble .mlist { columns: 1; } }
 #hero-estado { padding: 0; border: 0; background: none; color: #fff; font: 700 15px var(--sans); text-align: left; text-decoration: underline; text-decoration-color: #FFFFFF66; text-underline-offset: 3px; cursor: pointer; }
 #hero-estado:hover { text-decoration-color: #fff; }
 @media (max-width: 1000px) { .bloque .k5 { --col: 3; } }
@@ -338,7 +327,7 @@ function clientePanel(INICIO) {
         $(id).innerHTML = filas.length
             ? `<ul class="mlist">${filas.map(([k, v, clave], i) => {
                 const col = colorDe ? colorDe(clave, k) : '';
-                return `<li><span class="pos">${i + 1}</span><span class="nm" title="${esc(k)}">${col ? `<i class="dot" style="background:${col}"></i>` : ''}${icono ? icono(clave) : ''}${esc(k)}</span><b>${fmt(v)} <em>· ${pct(v, total)}%</em></b><span class="bar"><i style="width:${Math.max(2, (v / filas[0][1]) * 100)}%${col ? `;background:${col}` : ''}"></i></span></li>`;
+                return `<li><span class="pos">${i + 1}</span><span class="nm" title="${esc(k)}">${col ? `<i class="dot" style="background:${col}"></i>` : ''}${icono ? icono(clave) : ''}${esc(k)}</span><b>${fmt(v)} <em>· ${pct(v, total)}%</em></b><span class="bar"><i style="width:${v ? Math.max(2, (v / filas[0][1]) * 100) : 0}%${col ? `;background:${col}` : ''}"></i></span></li>`;
             }).join('')}</ul>`
             : `<div class="empty-note">${esc(vacio || 'Todavía no hay datos.')}</div>`;
     }
@@ -406,15 +395,11 @@ function clientePanel(INICIO) {
     $('#mapa').addEventListener('pointerleave', () => tip.classList.add('hidden'));
     addEventListener('scroll', () => tip.classList.add('hidden'), { passive: true });
 
-    // La topología: cada proyecto es un equipo conectado a este sitio. Enlace más grueso y más puertos encendidos = más clics.
-    function topologia(clics) {
-        const ids = [...new Set([...Object.keys(PROYECTO).filter((k) => !['selvinmejia', 'redessociales'].includes(k)), ...Object.keys(clics)])]
-            .map((k) => [k, clics[k] || 0]).sort((a, b) => b[1] - a[1]);
-        const max = Math.max(1, ids[0][1]), total = ids.reduce((s, x) => s + x[1], 0), n = ids.length;
-        const color = (k) => `var(--c-${esc(k)}, #cfe5da)`, grosor = (v) => (v ? 2 + 10 * (v / max) : 1.5).toFixed(1);
-        $('#sistema').innerHTML = `<div class="topo"><div class="topo-raiz">selvinmejia.com</div>
-          <svg viewBox="0 0 1000 96" preserveAspectRatio="none" aria-hidden="true">${ids.map(([k, v], i) => `<path d="M500 0V46H${((i + 0.5) * 1000 / n).toFixed(1)}V96" fill="none" style="stroke:${color(k)}" stroke-width="${grosor(v)}" stroke-linejoin="round" vector-effect="non-scaling-stroke" ${v ? '' : 'stroke-dasharray="3 6" stroke-opacity=".6"'}/>`).join('')}</svg>
-          <ul class="equipos" style="--n:${n}">${ids.map(([k, v]) => { const p = v ? Math.max(1, Math.round((v / max) * 6)) : 0; return `<li style="--c:${color(k)};--g:${grosor(v)}px"><div class="equipo" aria-hidden="true">${[0, 1, 2, 3, 4, 5].map((q) => `<i${q < p ? ' class="on"' : ''}></i>`).join('')}</div><strong>${esc(PROYECTO[k] || k)}</strong><span><b>${v === 1 ? '1 clic' : `${fmt(v)} clics`}</b>${v ? ` · ${pct(v, total)}%` : ''}</span></li>`; }).join('')}</ul></div>`;
+    // Clics por proyecto: salen todos, también los que nadie ha abierto en el periodo
+    function proyectosAbiertos(clics) {
+        const ids = [...new Set([...Object.keys(PROYECTO).filter((k) => !['selvinmejia', 'redessociales'].includes(k)), ...Object.keys(clics)])];
+        const filas = ids.map((k) => [PROYECTO[k] || k, clics[k] || 0, k]).sort((a, b) => b[1] - a[1]);
+        medidores('#t-proyectos', filas[0][1] ? filas : [], 'Nadie ha abierto un proyecto en este periodo.', null, (clave) => `var(--c-${clave}, var(--text-2))`);
     }
 
     function pintar(d) {
@@ -457,7 +442,7 @@ function clientePanel(INICIO) {
         medidores('#t-idioma', lista(det('visita'), IDIOMA));
         medidores('#t-visitante', lista(det('visitante'), VISITANTE));
         // interacción
-        topologia(det('proyecto'));
+        proyectosAbiertos(det('proyecto'));
         medidores('#t-comandos', lista(det('comando')).slice(0, 12), 'Nadie ha escrito en la terminal todavía.');
         medidores('#t-huevos', lista(det('huevo'), HUEVO).filter((x) => HUEVO[x[2]]), 'Nadie ha encontrado un huevo todavía.');
         medidores('#t-contacto', lista(det('contacto'), CONTACTO), 'Nadie ha usado el correo todavía.');
@@ -795,15 +780,12 @@ ${Object.entries(APPS).map(([id, a]) => `<section class="app-tab hidden" id="tab
     <div class="kpis" id="kpis"></div>
   </section>
 
-  <section class="noche bloque">
-    <div class="cab"><h2>Topología de proyectos</h2><p>Los clics que cada proyecto recibe desde este sitio: enlace más grueso, más clics.</p></div>
-    <div id="sistema"></div>
-  </section>
-
   <section class="grid-2">
     ${card('Visitas <span class="card-sub" data-unidad>por día</span>', '<div class="mini"><canvas id="c-visitas" role="img" aria-label="Visitas"></canvas></div>')}
     ${card('Clics a proyectos <span class="card-sub" data-unidad>por día</span>', '<div class="mini"><canvas id="c-proyectos" role="img" aria-label="Clics a proyectos"></canvas></div>')}
   </section>
+
+  ${card('Proyectos que abren <span class="card-sub">clics desde este sitio</span>', '<div class="lista-doble" id="t-proyectos"></div>')}
 
   <section class="noche bloque">
     <div class="cab"><h2>De dónde te visitan</h2></div>
