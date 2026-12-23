@@ -99,12 +99,13 @@ const ESTILO = `<style>
 @media (max-width: 760px) { .tabs { padding: 0 8px; } .app-bar { padding: 6px 12px; justify-content: flex-end; } .app-bar > span:first-child { display: none; } }
 /* ---------- Familia visual de los paneles: portada ilustrada, cifras sueltas y tarjetas sin borde (igual que Barrilete y Aves) */
 .portada { position: relative; border: 0; overflow: hidden; color: #fff; background: var(--hero); }
-.portada .arte { position: absolute; left: 50%; bottom: 0; width: var(--an); height: auto; margin-left: calc(var(--an) / -2); display: block; font-family: var(--f); }
-.portada { --an: min(1240px, 100vw); }
-.portada::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--an) * var(--alto-piso, 0)); background: var(--piso, none); }
-@media (min-width: 701px) and (max-width: 1220px) { .portada .portada-in { padding-bottom: calc(var(--an) * .1834 + 8px); } }
-@media (max-width: 1220px) { .portada { --an: min(158vw, 1000px); } .portada .arte { margin-left: calc(var(--an) * -.654); } }
-.portada-in { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 24px 24px 0; min-height: calc(var(--an) * .1834 + 4px); display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 14px 16px; }
+.portada .arte { position: absolute; left: 50%; bottom: 0; height: var(--arte); width: auto; transform: translateX(-50%); display: block; font-family: var(--f); }
+/* Medida de todos los banners, la de Barrilete: 186 px, 242 en celular. --arte es el alto del dibujo */
+.portada { --alto: 186px; --arte: 180px; }
+@media (max-width: 1220px) { .portada { --arte: 104px; } .portada .arte { margin-left: 110px; } }
+@media (max-width: 700px) { .portada { --alto: 242px; --arte: 72px; } .portada .arte { margin-left: 0; } }
+.portada::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--arte) * 5.4545 * var(--alto-piso, 0)); background: var(--piso, none); }
+.portada-in { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; box-sizing: border-box; min-height: var(--alto); padding: 22px 24px 0; display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 14px 16px; }
 .portada-in img { border-radius: 12px; flex: none; }
 .portada-t { flex: 0 1 335px; min-width: 0; }
 .portada h1 { margin: 0; font: 800 2rem/1.12 var(--f); letter-spacing: -.03em; color: #fff; text-shadow: none; }
@@ -120,6 +121,9 @@ const ESTILO = `<style>
 .custom { display: flex; align-items: center; gap: 6px; }
 .custom input, .custom select { height: 42px; padding: 0 10px; border-radius: 12px; border: 0; background: #FFFFFF1F; color: #fff; font: 600 14px var(--f); color-scheme: dark; }
 .custom input { width: 70px; }
+/* Los controles en una sola fila: si no caben, los periodos se deslizan */
+@media (min-width: 701px) and (max-width: 1220px) { .portada-in { flex-wrap: nowrap; } .portada .portada-t { flex: 1 1 0; } .portada h1 { font-size: 24px; white-space: nowrap; } .portada .portada-c { flex: 0 1 auto; } }
+@media (max-width: 1220px) { .portada .portada-c { min-width: 0; } .portada .seg { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; } .portada .seg button { flex: none; padding: 0 11px; } .portada .correo { display: none; } }
 .adm { max-width: 1240px; margin: 0 auto; padding: 34px 24px 60px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 46px; }
 .bloque { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
 .adm h2 { margin: 0; font: 780 1.55rem/1.2 var(--f); letter-spacing: -.02em; text-transform: none; color: var(--text-strong); }
@@ -129,7 +133,7 @@ const ESTILO = `<style>
 .adm .card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; padding: 0 0 12px; }
 .adm .card-head h3 { margin: 0; display: block; font: 700 1.05rem/1.3 var(--f); color: var(--text-strong); letter-spacing: -.01em; }
 .card-sub { font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--text-2); }
-.adm .card > .note { padding: 12px 0 0; }
+.adm .card > .note { padding: 12px 0 0; } #estado:empty { display: none; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .grid-3, .grid-3b { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .mini, .bars, .big { position: relative; height: 210px; padding: 0; }
@@ -180,7 +184,7 @@ const ESTILO = `<style>
 #t-don { overflow-x: auto; }
 @media (max-width: 1000px) { .adm .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid-3, .grid-3b { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mundo { grid-template-columns: minmax(0, 1fr); } .dform { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 700px) {
-  .portada-in { padding: 18px 16px calc(var(--an) * .1834 + 6px); } .portada h1 { font-size: 1.65rem; } .portada-t { flex: 1 1 220px; } .portada-c { justify-content: flex-start; width: 100%; margin-left: 0; } .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; } .seg button { padding: 0 11px; }
+  .portada-in { padding: 18px 16px 0; } .portada h1 { font-size: 1.65rem; } .portada-t { flex: 1 1 220px; } .portada-c { justify-content: flex-start; width: 100%; margin-left: 0; } .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; } .seg button { padding: 0 11px; }
   .adm { padding: 26px 16px 44px; gap: 38px; } .grid-2, .grid-3, .grid-3b { grid-template-columns: minmax(0, 1fr); }
   .adm .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 0; } .adm .kpi { padding: 0 12px; } .kpi .v { font-size: 1.75rem; }
   .noche { margin-inline: -8px; padding: 20px 16px; border-radius: 24px; } .dform { grid-template-columns: repeat(2, minmax(0, 1fr)); } .adm .card { padding: 16px; }
@@ -457,7 +461,6 @@ function clientePanel(INICIO) {
         $('#don-total').textContent = d.totales.length ? `Total desde el inicio: ${d.totales.map((x) => `${money(x.total, x.moneda)} (${fmt(x.n)})`).join(' · ')}` : '';
         const fecha = (x) => new Date(`${x}T12:00:00`).toLocaleDateString('es-GT', { day: 'numeric', month: 'short', year: 'numeric' });
         $('#rango').textContent = `${fecha(d.desde)} – ${fecha(d.hasta)}`;
-        $('#desde-inicio').textContent = d.primerDia ? `Contando desde el ${fecha(d.primerDia)}.` : '';
     }
 
     // ---------- IA de Cloudflare por app (cada app mide sus tokens; se compara con el dato oficial)
@@ -774,8 +777,13 @@ ${Object.entries(APPS).map(([id, a]) => `<section class="app-tab hidden" id="tab
   </div>
 </div></header>
 <div class="adm">
+  <p class="note" id="estado"></p>
+  <section class="noche bloque">
+    <div class="cab"><h2>De dónde te visitan</h2></div>
+    <div class="mundo"><div><div id="mapa">${SVG_MAPA}</div><div class="leyenda" id="leyenda"></div></div><div class="puestos"><h3>Top 10 países</h3><div id="top-paises"></div></div></div>
+  </section>
+
   <section class="bloque">
-    <p class="note" id="estado"></p>
     <div class="cab"><h2>Visitas al sitio</h2></div>
     <div class="kpis" id="kpis"></div>
   </section>
@@ -786,11 +794,6 @@ ${Object.entries(APPS).map(([id, a]) => `<section class="app-tab hidden" id="tab
   </section>
 
   ${card('Proyectos que abren <span class="card-sub">clics desde este sitio</span>', '<div class="lista-doble" id="t-proyectos"></div>')}
-
-  <section class="noche bloque">
-    <div class="cab"><h2>De dónde te visitan</h2></div>
-    <div class="mundo"><div><div id="mapa">${SVG_MAPA}</div><div class="leyenda" id="leyenda"></div></div><div class="puestos"><h3>Top 10 países</h3><div id="top-paises"></div></div></div>
-  </section>
 
   <section class="bloque">
     <div class="cab"><h2>Cómo llegan</h2></div>
@@ -855,7 +858,6 @@ ${Object.entries(APPS).map(([id, a]) => `<section class="app-tab hidden" id="tab
     <article class="card"><header class="card-head"><h3>Publicaciones recibidas</h3><div class="act-resumen" id="act-resumen"></div></header>
     <div id="t-act"></div></article>
   </section>
-  <p class="note">Los conteos son anónimos: no se guardan IPs ni datos personales. El país viene de Cloudflare. Los navegadores con "No rastrear" y los robots no se cuentan. <span id="desde-inicio"></span></p>
 </div>
 </main>
 <script>${SHIM}window.addEventListener('DOMContentLoaded', function () { (${clientePanel.toString()})(${seguro({ sinDatos: !!sinDatos, temas: Object.fromEntries(Object.entries(APPS).filter(([, a]) => a.tema).map(([id, a]) => [id, a.tema])) })}); });</script>
