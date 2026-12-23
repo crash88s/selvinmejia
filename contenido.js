@@ -132,6 +132,20 @@ window.CONTENIDO = {
             etiquetas: ['Cloudflare Workers', 'D1', 'PWA'],
         },
         {
+            id: 'ofertas',
+            lema: { es: 'Las mejores ofertas del día en Guatemala', en: 'The best daily deals in Guatemala' },
+            color: 'ofertas',
+            url: 'https://ofertas.selvinmejia.com',
+            soloEs: true, // la app está solo en español
+            nombre: { es: 'Ofertas', en: 'Ofertas' },
+            tipo: { es: 'app · compras', en: 'app · shopping' },
+            desc: {
+                es: 'Revisa tiendas de Guatemala y juegos digitales seis veces al día, y junta las mejores ofertas con su precio anterior y su fecha de fin.',
+                en: 'Checks Guatemalan stores and digital games six times a day and gathers the best deals with their previous price and end date.',
+            },
+            etiquetas: ['Node.js', 'Cloudflare Workers', 'KV', 'D1'],
+        },
+        {
             id: 'gastos',
             lema: { es: 'Tus finanzas personales, por voz', en: 'Your personal finances, by voice' },
             color: 'gastos',

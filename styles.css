@@ -39,6 +39,7 @@
     --c-mired: #5b8def;
     --c-berfitness: #a467f0;
     --c-barrilete: #ffd84d;
+    --c-ofertas: #ff7a5c;
     --grid: rgba(34, 211, 238, 0.06);
     --shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7);
     --btn-text: #04130a;
@@ -84,6 +85,7 @@
     --c-mired: #2a62d6;
     --c-berfitness: #6b35c4;
     --c-barrilete: #7a6000;
+    --c-ofertas: #b53a14;
     --grid: rgba(8, 145, 178, 0.07);
     --shadow: 0 18px 40px -22px rgba(15, 23, 42, 0.35);
     --btn-text: #ffffff;
@@ -261,6 +263,7 @@ h1 { font-size: clamp(44px, 7vw, 76px); letter-spacing: -0.035em; font-weight: 7
 .c-mired { --a: var(--c-mired); }
 .c-berfitness { --a: var(--c-berfitness); }
 .c-barrilete { --a: var(--c-barrilete); }
+.c-ofertas { --a: var(--c-ofertas); }
 [class*="c-"].app { --a-soft: color-mix(in srgb, var(--a) 13%, transparent); }
 .svc-info { display: flex; flex-direction: column; gap: 8px; }
 .svc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }

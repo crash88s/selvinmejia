@@ -711,8 +711,8 @@ export function paginaPanel({ email, sinDatos }) {
   ${Object.entries(APPS).map(([id, a]) => `<button role="tab" data-tab="${id}" aria-selected="false"><i class="dot" aria-hidden="true"></i>${a.nombre}</button>`).join('')}
 </nav>
 ${Object.entries(APPS).map(([id, a]) => `<section class="app-tab hidden" id="tab-${id}" data-panel="${id}" role="tabpanel" aria-label="Panel de ${a.nombre}">
-  <div class="app-bar"><span>Panel de <b>${a.nombre}</b> · ${a.local ? 'solo conteos de su base de datos, sin nombres ni correos' : `el mismo de ${a.origen.replace('https://', '')}${a.inicio.replace(/\/$/, '')}, sin volver a iniciar sesión`}</span>
-    <span class="acc"><button class="btn" type="button" data-recargar="${id}">Recargar</button><a class="btn" href="${a.origen}${a.local ? '/' : a.inicio}" target="_blank" rel="noopener">${a.local ? 'Abrir la app' : 'Abrir en su sitio'} ↗</a></span></div>
+  <div class="app-bar"><span>Panel de <b>${a.nombre}</b> · ${a.nota ? a.nota : a.local ? 'solo conteos de su base de datos, sin nombres ni correos' : `el mismo de ${a.origen.replace('https://', '')}${a.inicio.replace(/\/$/, '')}, sin volver a iniciar sesión`}</span>
+    <span class="acc"><button class="btn" type="button" data-recargar="${id}">Recargar</button><a class="btn" href="${a.origen}${a.local || a.nota ? '/' : a.inicio}" target="_blank" rel="noopener">${a.local || a.nota ? 'Abrir la app' : 'Abrir en su sitio'} ↗</a></span></div>
   <div class="app-frame" data-src="${PREFIJO}${id}${a.inicio}" data-nombre="${a.nombre}"><div class="cargando">Cargando el panel de ${a.nombre}…</div></div>
 </section>`).join('\n')}
 <main class="adm" id="tab-central" data-panel="central" role="tabpanel" aria-label="Central">

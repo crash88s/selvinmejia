@@ -15,6 +15,8 @@ export const APPS = {
     berfitness: { nombre: 'Ber Fitness', binding: 'BERFITNESS_PANEL', origen: 'https://berfitness.selvinmejia.com', inicio: '/panel', tema: ['ber.tema', 'oscuro', 'claro'] },
     // Barrilete no tiene panel propio: se arma en este Worker con los conteos de su base (src/barrilete.js)
     barrilete: { nombre: 'Barrilete', local: panelBarrilete, origen: 'https://barrilete.selvinmejia.com', inicio: '/panel', tema: ['barrilete.panel', 'dark', 'light'] },
+    // Su panel solo existe aquí (el sitio público no lo muestra): por eso lleva nota y el botón abre la app
+    ofertas: { nombre: 'Ofertas', nota: 'estado de las tiendas y conteos anónimos de visitas', binding: 'OFERTAS_PANEL', origen: 'https://ofertas.selvinmejia.com', inicio: '/panel', tema: ['ofertas.panel', 'dark', 'light'] },
 };
 
 export const PREFIJO = '/panel/app/';

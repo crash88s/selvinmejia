@@ -155,10 +155,9 @@
     }
 
     // Bitácora: el nombre de cada app (no su id interno) y su color, el mismo de su tarjeta
-    const COLOR_ORIGEN = { packetlens: 'packetlens', netkit: 'netkit', aves: 'aves', sonda: 'aves', gastos: 'gastos', redessociales: 'revelado', mired: 'mired', berfitness: 'berfitness', barrilete: 'barrilete' };
+    const COLOR_ORIGEN = { packetlens: 'packetlens', netkit: 'netkit', aves: 'aves', sonda: 'aves', gastos: 'gastos', redessociales: 'revelado', mired: 'mired', berfitness: 'berfitness', barrilete: 'barrilete', ofertas: 'ofertas' };
     function nombreOrigen(id) {
         if (id === 'selvinmejia' || id === 'selvinmejia.com') return 'selvinmejia.com';
-        if (id === 'ofertas') return 'Ofertas';   // aún sin tarjeta en contenido.js
         const s = C.servicios.find((x) => x.id === id);
         return s ? L(s.nombre) : id;
     }
@@ -175,6 +174,8 @@
         berfitness: '<svg viewBox="0 0 24 24"><g transform="rotate(-32 12 12)"><path d="M8.6 12h6.8"/><rect x="5.6" y="7.4" width="2.8" height="9.2" rx="1.2"/><rect x="15.6" y="7.4" width="2.8" height="9.2" rx="1.2"/><rect x="3.2" y="9.4" width="2.2" height="5.2" rx="1"/><rect x="18.6" y="9.4" width="2.2" height="5.2" rx="1"/></g><path d="M19 2.6v3M17.5 4.1h3"/></svg>',
         // el barrilete del ícono de la app, con sus varillas y su cola, en línea como los demás
         barrilete: '<svg viewBox="0 0 24 24"><path d="M12 2.5 19 9.6 12 17 5 9.6z"/><path d="M12 2.5V17M5 9.6h14"/><path d="M12 17c0 3.2-3.6 1.4-4.2 4.5"/></svg>',
+        // las dos etiquetas del ícono de la app, con su porcentaje
+        ofertas: '<svg viewBox="0 0 24 24"><path d="M4.2 8.3 8 3.5h5l3.8 4.8V20a1 1 0 0 1-1 1H5.2a1 1 0 0 1-1-1z"/><path d="M15.6 4.6 20 7.5v9.8"/><path d="M10.5 6.6h.01"/><path d="m13 11.3-5 6.2"/><circle cx="8.2" cy="12.2" r="1.1"/><circle cx="12.8" cy="16.6" r="1.1"/></svg>',
         redessociales: '<svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13.5" rx="2.5"/><path d="M8.5 6.5 10 4h4l1.5 2.5"/><circle cx="12" cy="13.2" r="3.6"/><path d="M17.5 9.5h.01"/></svg>',
     };
     const FLECHA = '<svg class="flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
@@ -224,6 +225,11 @@
             const st = svcEstado('barrilete');
             if (!st) return null;
             return [st.ok ? 'ok' : 'bad', `<b>${esc(st.ok ? t('svc.operativo') : t('svc.caido'))}</b>`, t('app.idiomas')];
+        },
+        ofertas() {
+            const st = svcEstado('ofertas');
+            if (!st) return null;
+            return [st.ok ? 'ok' : 'bad', `<b>${esc(st.ok ? t('svc.operativo') : t('svc.caido'))}</b>`, t('app.ofertas')];
         },
         berfitness() {
             // Solo el estado de /health: nunca se muestran registros de nadie

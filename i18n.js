@@ -2,7 +2,7 @@
 window.I18N = {
     es: {
         'meta.title': 'Selvin Mejía · NOC personal',
-        'meta.desc': 'Selvin Mejía, ingeniero en Redes y Ciberseguridad en Guatemala. Estado en vivo de sus proyectos: PacketLens, NetKit, Diario de Aves, Barrilete, Gastos, Ber Fitness y Mi Red.',
+        'meta.desc': 'Selvin Mejía, ingeniero en Redes y Ciberseguridad en Guatemala. Estado en vivo de sus proyectos: PacketLens, NetKit, Diario de Aves, Barrilete, Ofertas, Gastos, Ber Fitness y Mi Red.',
         'nav.servicios': 'Servicios',
         'nav.bitacora': 'Bitácora',
         'nav.banco': 'Banco de trabajo',
@@ -65,6 +65,7 @@ window.I18N = {
         'app.audioYa': 'audio ahora mismo',
         'app.privado': 'solo con acceso',
         'app.idiomas': '3 idiomas · gratis',
+        'app.ofertas': 'se actualiza 6 veces al día',
         'app.entrar': 'Entrar',
         'app.actualizado': 'act. hace {t}',
         'log.nueva': 'Nueva versión publicada.',
@@ -134,7 +135,7 @@ window.I18N = {
     },
     en: {
         'meta.title': 'Selvin Mejía · personal NOC',
-        'meta.desc': 'Selvin Mejía, network and cybersecurity engineer in Guatemala. Live status of his projects: PacketLens, NetKit, Bird Diary, Barrilete, Expenses, Ber Fitness and My Network.',
+        'meta.desc': 'Selvin Mejía, network and cybersecurity engineer in Guatemala. Live status of his projects: PacketLens, NetKit, Bird Diary, Barrilete, Ofertas, Expenses, Ber Fitness and My Network.',
         'nav.servicios': 'Services',
         'nav.bitacora': 'Log',
         'nav.banco': 'Workbench',
@@ -197,6 +198,7 @@ window.I18N = {
         'app.audioYa': 'audio right now',
         'app.privado': 'access only',
         'app.idiomas': '3 languages · free',
+        'app.ofertas': 'updated 6 times a day',
         'app.entrar': 'Sign in',
         'app.actualizado': 'updated {t} ago',
         'log.nueva': 'New version published.',
