@@ -15,8 +15,10 @@ const NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const LENGUAS = { en: 'Inglés', it: 'Italiano', pt: 'Portugués' };
 export const PERIODOS = [7, 30, 90, 365];
 // Lecciones que cuentan para terminar una unidad (igual que public/js/contenido.js de Barrilete; «reto» es opcional)
-const LECCIONES = ['palabras1', 'palabras2', 'frases', 'gramatica', 'dialogo'];
-const LECCIONES_C = [...LECCIONES, 'palabras3', 'lectura'];
+const LECCIONES = ['palabras1', 'palabras2', 'frases', 'gramatica', 'dialogo', 'palabras3', 'lectura', 'palabras4', 'oido'];
+const LECCIONES_C = [...LECCIONES, 'lectura2'];
+// Antes del refuerzo (diciembre de 2026) las unidades tenían menos lecciones; quien ya las había terminado las conserva
+const DE_ANTES = LECCIONES.slice(0, 5), DE_ANTES_C = LECCIONES.slice(0, 7);
 
 const diaGT = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Guatemala' }).format(new Date(ms));
 const sumaDias = (f, n) => new Date(Date.parse(`${f}T12:00:00Z`) + n * DIA).toISOString().slice(0, 10);
@@ -25,7 +27,11 @@ const una = (n, a, b) => `${num(n)} ${n === 1 ? a : b}`;
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const leer = (t) => { try { const x = JSON.parse(t); return x && typeof x === 'object' ? x : {}; } catch { return {}; } };
 const total = (o) => Object.values(o || {}).reduce((s, v) => s + v, 0);
-const completa = (unidad, hechas) => (unidad[0] === 'c' ? LECCIONES_C : LECCIONES).every((x) => hechas?.[x] > 0);
+const completa = (unidad, hechas, antes, curso) => {
+    const c = unidad[0] === 'c', todas = (lista) => lista.every((x) => hechas?.[x] > 0);
+    // Sin «curso», la persona no ha vuelto a abrir la app desde el refuerzo
+    return antes?.[unidad] > 0 || todas(c ? LECCIONES_C : LECCIONES) || (!(curso >= 2) && todas(c ? DE_ANTES_C : DE_ANTES));
+};
 
 /** Lecciones terminadas en un idioma, y el nivel en el que va. */
 const lecciones = (hechas) => Object.values(hechas).reduce((t, u) => t + Object.values(u || {}).filter((v) => v > 0).length, 0);
@@ -41,12 +47,12 @@ function racha(dias, hoy) {
 
 export async function datosBarrilete(db, dias = 30, ahora = Date.now()) {
     const hoy = diaGT(ahora), desde = sumaDias(hoy, 1 - dias), previo = sumaDias(desde, -dias), semana = sumaDias(hoy, -6);
-    const campos = Object.keys(LENGUAS).flatMap((l) => ['l', 'ex', 'nivel', 'inicio'].map((c) => `json_extract(json, '$.prog.${l}.${c}') AS ${l}_${c}`));
+    const campos = Object.keys(LENGUAS).flatMap((l) => ['l', 'antes', 'ex', 'nivel', 'inicio'].map((c) => `json_extract(json, '$.prog.${l}.${c}') AS ${l}_${c}`));
     const inicio = (f) => Date.parse(`${f}T06:00:00Z`); // medianoche de Guatemala
     const mes = sumaDias(hoy, -29);
     const [cuentas, progreso, sumas, diario, antes, primero, registros, conexiones, gente] = await db.batch([
         db.prepare('SELECT COUNT(*) AS total, COALESCE(SUM(creada >= ?1), 0) AS nuevas, COALESCE(SUM(creada >= ?2), 0) AS nuevasHoy FROM cuentas').bind(inicio(desde), inicio(hoy)),
-        db.prepare(`SELECT json_extract(json, '$.dias') AS dias, ${campos.join(', ')} FROM progreso`),
+        db.prepare(`SELECT json_extract(json, '$.dias') AS dias, json_extract(json, '$.curso') AS curso, ${campos.join(', ')} FROM progreso`),
         db.prepare('SELECT tipo, detalle, SUM(n) AS n FROM conteos WHERE dia >= ?1 GROUP BY tipo, detalle').bind(desde),
         db.prepare("SELECT dia, tipo, SUM(n) AS n FROM conteos WHERE dia >= ?1 AND tipo IN ('visita', 'leccion', 'conexion') GROUP BY dia, tipo").bind(desde),
         db.prepare("SELECT tipo, SUM(n) AS n FROM conteos WHERE dia >= ?1 AND dia < ?2 AND tipo IN ('visita', 'leccion') GROUP BY tipo").bind(previo, desde),
@@ -96,12 +102,12 @@ export async function datosBarrilete(db, dias = 30, ahora = Date.now()) {
         if (s >= 2) r.rachas++;
         r.rachaMayor = Math.max(r.rachaMayor, s);
         for (const [l, x] of Object.entries(r.lenguas)) {
-            const hechas = leer(f[`${l}_l`]);
+            const hechas = leer(f[`${l}_l`]), previas = leer(f[`${l}_antes`]);
             const n = lecciones(hechas);
             if (!n && !f[`${l}_inicio`]) continue; // nunca empezó este idioma
             x.personas++; x.lecciones += n;
             r.niveles[NIVELES.indexOf(nivelDe(f[`${l}_nivel`]))]++;
-            for (const [u, m] of Object.entries(hechas)) if (completa(u, m)) { x.gajos[u] = (x.gajos[u] || 0) + 1; x.unidades++; r.unidades++; }
+            for (const [u, m] of Object.entries(hechas)) if (completa(u, m, previas, f.curso)) { x.gajos[u] = (x.gajos[u] || 0) + 1; x.unidades++; r.unidades++; }
             for (const [n2, nota] of Object.entries(leer(f[`${l}_ex`]))) if (nota >= 80 && NIVELES.includes(n2)) r.aprobados[NIVELES.indexOf(n2)]++;
         }
     }
@@ -173,7 +179,7 @@ const FALTA = { falta: 'Todavía sin dato' };
 let regiones;
 try { regiones = new Intl.DisplayNames(['es'], { type: 'region' }); } catch { /* se muestra el código */ }
 const paisDe = (c) => { if (c === 'falta') return FALTA.falta; if (c === 'xx') return 'Sin identificar'; if (c === 't1') return 'Red Tor'; try { return regiones.of(c.toUpperCase()); } catch { return c.toUpperCase(); } };
-const TIPO = { palabras1: 'Palabras, primera parte', palabras2: 'Palabras, segunda parte', palabras3: 'Palabras, tercera parte', frases: 'Frases', gramatica: 'Gramática', lectura: 'Lectura', dialogo: 'Diálogo', reto: 'Escribir' };
+const TIPO = { palabras1: 'Palabras, primera parte', palabras2: 'Palabras, segunda parte', palabras3: 'Palabras, tercera parte', palabras4: 'Palabras, cuarta parte', frases: 'Frases', gramatica: 'Gramática', lectura: 'Lectura', lectura2: 'Segunda lectura', oido: 'Escuchar', dialogo: 'Diálogo', reto: 'Escribir' };
 const PERIODO = { 7: '7 días', 30: '30 días', 90: '90 días', 365: '1 año' };
 
 const SVG_MAPA = `<svg class="mapa" viewBox="0 0 ${MAPA.w} ${MAPA.h}" role="img" aria-label="Mapa por país; las cifras están en la lista de países">${Object.entries(MAPA.paises).map(([c, d]) => `<path data-c="${c}" d="${d}"/>`).join('')}</svg>`;

@@ -126,8 +126,8 @@ window.CONTENIDO = {
             nombre: { es: 'Barrilete', en: 'Barrilete' },
             tipo: { es: 'app · idiomas', en: 'app · languages' },
             desc: {
-                es: 'Curso gratis con palabras, gramática explicada en español, diálogos, pronunciación y repaso. Cada unidad terminada le pega un papelito a tu barrilete.',
-                en: 'Free course with vocabulary, grammar explained in Spanish, dialogues, pronunciation and review. Every finished unit adds a piece of paper to your kite.',
+                es: 'Curso gratis con palabras, gramática explicada en español, diálogos, lecturas, audios y repaso. Cada unidad terminada le pega un papelito a tu barrilete.',
+                en: 'Free course with vocabulary, grammar explained in Spanish, dialogues, readings, audio and review. Every finished unit adds a piece of paper to your kite.',
             },
             etiquetas: ['Cloudflare Workers', 'D1', 'PWA'],
         },
@@ -213,11 +213,11 @@ window.CONTENIDO = {
         {
             nombre: { es: 'Barrilete', en: 'Barrilete' },
             desc: {
-                es: 'Curso gratis de inglés, italiano y portugués desde el español. Ya en línea de A1 a B2; siguen los dos niveles avanzados, C1 y C2.',
-                en: 'Free English, Italian and Portuguese course for Spanish speakers. Live from A1 to B2; next up, the two advanced levels, C1 and C2.',
+                es: 'Curso gratis de inglés, italiano y portugués desde el español. Ya están los seis niveles, de A1 a C2, y cada unidad ahora trae más palabras, lecturas y audios.',
+                en: 'Free English, Italian and Portuguese course for Spanish speakers. All six levels are live, A1 to C2, and every unit now has more words, readings and audio.',
             },
-            estado: 'construyendo',
-            progreso: 67, // 4 de 6 niveles
+            estado: 'beta',
+            progreso: 100, // 6 de 6 niveles
         },
         {
             nombre: { es: 'AWS Solutions Architect – Associate', en: 'AWS Solutions Architect – Associate' },
