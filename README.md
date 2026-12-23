@@ -5,7 +5,7 @@ Cada proyecto se revisa en vivo y hay una terminal escondida (tecla <kbd>`</kbd>
 
 ## Qué muestra
 
-- **Estado general**: código HTTP y latencia de packetlens, netkit, aves, mired y gastos (de gastos solo /health, nunca datos), revisados por el Worker cada 60 s.
+- **Estado general**: código HTTP y latencia de packetlens, netkit, aves, barrilete, gastos, berfitness y mired (de las privadas solo /health, nunca datos), revisados por el Worker cada 60 s.
 - **Diario de aves**: hallazgo del día, rareza, especies y detecciones (se leen de las etiquetas `og:` de aves.selvinmejia.com, en español y en inglés).
 - **NetKit**: consultas de los últimos 30 días y la herramienta más usada (base D1 `netkit-datos`, solo lectura).
 - **PacketLens**: capturas analizadas en 30 días y en total, y visitas (base D1 `tshoot-datos` de PacketLens, solo lectura).
@@ -44,6 +44,8 @@ https://selvinmejia.com/panel, con "Iniciar sesión con Google" (solo el correo 
 - **Aves, PacketLens, NetKit y Gastos**: el panel propio de cada app, igual al de su sitio y sin volver a iniciar sesión.
   Se sirve en `/panel/app/<id>/` a través del canal privado `NocPanel` de cada app (service binding, sin URL pública),
   que solo deja pasar su panel. Código en `src/apps.js`. Si una app cambia su panel, la pestaña cambia sola.
+- **Barrilete**: no tiene panel propio; se arma aquí (`src/barrilete.js`) leyendo su base `barrilete-datos`. Solo conteos: cuentas, práctica,
+  idiomas, niveles y unidades terminadas. Nunca pide nombres, correos ni textos. Si Barrilete cambia sus lecciones obligatorias, actualiza `LECCIONES`.
   Probar en local: `publicar.sh --local` abre `/panel` sin Google (solo en la Mac) y las pestañas leen las apps publicadas.
 
 La pestaña central muestra:

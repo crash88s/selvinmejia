@@ -56,6 +56,13 @@
 			"database_name": "tshoot-datos",
 			"database_id": "816a4172-cc52-4a8b-878f-a5e54fb819a9",
 			"remote": true
+		},
+		// Cuentas y avance de Barrilete. Aquí solo se LEEN, y solo para contar (src/barrilete.js): nunca nombres, correos ni textos.
+		{
+			"binding": "BARRILETE",
+			"database_name": "barrilete-datos",
+			"database_id": "2d0818f3-4aaa-4d22-a328-af8e0484347c",
+			"remote": true
 		}
 	]
 }

@@ -5,12 +5,16 @@
 // a este panel con Google. Así la pestaña muestra el panel original de la app (con sus gráficas y su diseño) y,
 // cuando la app cambia su panel, la pestaña cambia sola. Los paneles de cada sitio siguen funcionando igual.
 
+import { panelBarrilete } from './barrilete.js';
+
 export const APPS = {
     aves: { nombre: 'Aves', binding: 'AVES_PANEL', origen: 'https://aves.selvinmejia.com', inicio: '/panel/', tema: ['aves-tema', 'oscuro', 'claro'] },
     packetlens: { nombre: 'PacketLens', binding: 'PACKETLENS_PANEL', origen: 'https://packetlens.selvinmejia.com', inicio: '/panel', tema: ['packetlens.theme', 'dark', 'light'] },
     netkit: { nombre: 'NetKit', binding: 'NETKIT_PANEL', origen: 'https://netkit.selvinmejia.com', inicio: '/panel', tema: ['netkit.theme', 'dark', 'light'] },
     gastos: { nombre: 'Gastos', binding: 'GASTOS_PANEL', origen: 'https://gastos.selvinmejia.com', inicio: '/panel', tema: ['gastos.tema', 'oscuro', 'claro'] },
     berfitness: { nombre: 'Ber Fitness', binding: 'BERFITNESS_PANEL', origen: 'https://berfitness.selvinmejia.com', inicio: '/panel', tema: ['ber.tema', 'oscuro', 'claro'] },
+    // Barrilete no tiene panel propio: se arma en este Worker con los conteos de su base (src/barrilete.js)
+    barrilete: { nombre: 'Barrilete', local: panelBarrilete, origen: 'https://barrilete.selvinmejia.com', inicio: '/panel', tema: ['barrilete.panel', 'dark', 'light'] },
 };
 
 export const PREFIJO = '/panel/app/';
@@ -56,7 +60,7 @@ const textoR = (msg, status) => new Response(msg, { status, headers: { 'Content-
 
 export async function proxyApp(request, env, id, ruta, search) {
     const app = APPS[id];
-    const servicio = env[app.binding];
+    const servicio = app.local ? { fetch: (r) => app.local(r, env) } : env[app.binding];
     if (!servicio) return textoR(`Sin conexión con ${app.nombre} (falta el service binding ${app.binding}).`, 503);
     if (/(^|\/)sw\.js$/.test(ruta)) return textoR('', 404); // nunca un service worker de otra app en este dominio
 

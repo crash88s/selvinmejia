@@ -118,6 +118,20 @@ window.CONTENIDO = {
             etiquetas: ['Audio', 'iNaturalist', 'Open-Meteo'],
         },
         {
+            id: 'barrilete',
+            lema: { es: 'Inglés, italiano y portugués desde el español', en: 'English, Italian and Portuguese for Spanish speakers' },
+            color: 'barrilete',
+            url: 'https://barrilete.selvinmejia.com',
+            soloEs: true, // la app está solo en español
+            nombre: { es: 'Barrilete', en: 'Barrilete' },
+            tipo: { es: 'app · idiomas', en: 'app · languages' },
+            desc: {
+                es: 'Curso gratis con palabras, gramática explicada en español, diálogos, pronunciación y repaso. Cada unidad terminada pinta un gajo de tu barrilete.',
+                en: 'Free course with vocabulary, grammar explained in Spanish, dialogues, pronunciation and review. Every finished unit paints a piece of your kite.',
+            },
+            etiquetas: ['Cloudflare Workers', 'D1', 'PWA'],
+        },
+        {
             id: 'gastos',
             lema: { es: 'Tus finanzas personales, por voz', en: 'Your personal finances, by voice' },
             color: 'gastos',
@@ -181,6 +195,15 @@ window.CONTENIDO = {
             },
             estado: 'beta',
             progreso: 70,
+        },
+        {
+            nombre: { es: 'Barrilete', en: 'Barrilete' },
+            desc: {
+                es: 'Curso gratis de inglés, italiano y portugués desde el español. Ya en línea de A1 a B2; siguen los dos niveles avanzados, C1 y C2.',
+                en: 'Free English, Italian and Portuguese course for Spanish speakers. Live from A1 to B2; next up, the two advanced levels, C1 and C2.',
+            },
+            estado: 'construyendo',
+            progreso: 67, // 4 de 6 niveles
         },
         {
             nombre: { es: 'AWS Solutions Architect – Associate', en: 'AWS Solutions Architect – Associate' },

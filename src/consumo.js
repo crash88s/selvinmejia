@@ -14,7 +14,7 @@ export const LIMITES = {
 };
 
 // Nombres amigables
-const WORKER = { __unknown__: 'Sin identificar (Cloudflare)', selvinmejia: 'selvinmejia.com', gastos: 'Gastos', berfitness: 'Ber Fitness', tshoot: 'PacketLens', netkit: 'NetKit', aves: 'Diario de Aves', 'amigo-secreto': 'Amigo Secreto', mired: 'Mi Red', 'pronostico-mellizos': 'Pronóstico mellizos', revelado: 'Revelado' };
+const WORKER = { __unknown__: 'Sin identificar (Cloudflare)', selvinmejia: 'selvinmejia.com', gastos: 'Gastos', berfitness: 'Ber Fitness', barrilete: 'Barrilete', tshoot: 'PacketLens', netkit: 'NetKit', aves: 'Diario de Aves', 'amigo-secreto': 'Amigo Secreto', mired: 'Mi Red', 'pronostico-mellizos': 'Pronóstico mellizos', revelado: 'Revelado' };
 const BASE = {
     '5ada0bbe-bbf7-4aec-8f5e-d350746ef591': 'Gastos',
     '77498241-4e08-45a8-a0f5-be5b0b9015b6': 'NetKit',
@@ -25,8 +25,9 @@ const BASE = {
     '444483db-afba-4956-b7d8-137802a55ed0': 'Pronóstico mellizos',
     'b3eb1c58-3dae-4ca3-8378-7d5acfdd8775': 'Revelado',
     'd075b33c-c434-4a45-a4a9-bac9e4bbbebf': 'Ber Fitness',
+    '2d0818f3-4aaa-4d22-a328-af8e0484347c': 'Barrilete',
 };
-const REPO = { bird: 'Diario de Aves', packetlens: 'PacketLens', gastos: 'Gastos', berfitness: 'Ber Fitness', netkit: 'NetKit', mired: 'Mi Red', selvinmejia: 'selvinmejia.com', 'pronostico-mellizos': 'Pronóstico mellizos', 'mired-respaldo': 'Mi Red (respaldo)', redessociales: 'Revelado' };
+const REPO = { bird: 'Diario de Aves', packetlens: 'PacketLens', gastos: 'Gastos', berfitness: 'Ber Fitness', barrilete: 'Barrilete', netkit: 'NetKit', mired: 'Mi Red', selvinmejia: 'selvinmejia.com', 'pronostico-mellizos': 'Pronóstico mellizos', 'mired-respaldo': 'Mi Red (respaldo)', redessociales: 'Revelado' };
 
 const diaUTC = (ms = Date.now()) => new Date(ms).toISOString().slice(0, 10);
 const sumar = (mapa, clave, n) => { mapa[clave] = (mapa[clave] || 0) + (Number(n) || 0); };
