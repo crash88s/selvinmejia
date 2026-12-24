@@ -31,6 +31,8 @@ const SERVICIOS = [
     { id: 'barrilete', url: 'https://barrilete.selvinmejia.com/health' },
     // Ofertas (cazador de ofertas). Pública; /health solo dice si responde.
     { id: 'ofertas', url: 'https://ofertas.selvinmejia.com/health' },
+    // Crash (videojuego). Público y sin servidor propio: se revisa la portada.
+    { id: 'crash', url: 'https://crash.selvinmejia.com/' },
 ];
 
 // Ciudad de Guatemala. Cámbialo si quieres el clima de otro lugar.
@@ -314,7 +316,7 @@ function origenValido(request) {
 // tipo → detalles permitidos (null = cualquier palabra corta en minúsculas)
 const EVENTOS = {
     visita: new Set(['es', 'en']),
-    proyecto: new Set(['packetlens', 'netkit', 'aves', 'mired', 'gastos', 'berfitness', 'barrilete', 'ofertas']),
+    proyecto: new Set(['packetlens', 'netkit', 'aves', 'mired', 'gastos', 'berfitness', 'barrilete', 'ofertas', 'crash']),
     terminal: new Set(['', 'boton', 'tecla']),
     comando: null,
     huevo: null,

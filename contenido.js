@@ -146,6 +146,20 @@ window.CONTENIDO = {
             etiquetas: ['Node.js', 'Cloudflare Workers', 'KV', 'D1'],
         },
         {
+            id: 'crash',
+            lema: { es: 'El astronauta que no sabe aterrizar', en: 'The astronaut who cannot land' },
+            color: 'crash',
+            url: 'https://crash.selvinmejia.com',
+            soloEs: true, // el juego está solo en español
+            nombre: { es: 'Crash', en: 'Crash' },
+            tipo: { es: 'videojuego · plataformas', en: 'video game · platformer' },
+            desc: {
+                es: 'Salta de planeta en planeta y recupera las piezas de tu nave: 16 niveles, 2 jefes, trajes y modo infinito. Se juega en celular, computadora o tele.',
+                en: 'Jump from planet to planet and recover the parts of your ship: 16 levels, 2 bosses, suits and an endless mode. Plays on phone, computer or TV.',
+            },
+            etiquetas: ['Canvas 2D', 'Web Audio', 'PWA'],
+        },
+        {
             id: 'gastos',
             lema: { es: 'Tus finanzas personales, por voz', en: 'Your personal finances, by voice' },
             color: 'gastos',

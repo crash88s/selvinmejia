@@ -192,7 +192,7 @@ const ESTILO = `<style>
 /* Lo propio del panel central */
 .adm { --col: 4; }
 .bloque .k5 { --col: 5; }
-.noche { --c-packetlens: #22d3ee; --c-netkit: #f5a524; --c-aves: #7fc06f; --c-gastos: #a8c9b2; --c-revelado: #e8a33d; --c-mired: #7aa5f7; --c-berfitness: #b98af5; --c-barrilete: #ffd84d; --c-ofertas: #ff8a66; }
+.noche { --c-packetlens: #22d3ee; --c-netkit: #f5a524; --c-aves: #7fc06f; --c-gastos: #a8c9b2; --c-revelado: #e8a33d; --c-mired: #7aa5f7; --c-berfitness: #b98af5; --c-barrilete: #ffd84d; --c-ofertas: #ff8a66; --c-crash: #f58ac2; }
 .kpi .v small { font: 500 13px var(--sans); color: var(--text-2); letter-spacing: 0; margin-left: 4px; }
 .kpi .pct { font-weight: 700; color: var(--text-strong); }
 .kpi.alto .meter i { background: var(--amber); } .kpi.alto .pct { color: var(--amber); }

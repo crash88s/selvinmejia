@@ -155,10 +155,9 @@
     }
 
     // Bitácora: el nombre de cada app (no su id interno) y su color, el mismo de su tarjeta
-    const COLOR_ORIGEN = { packetlens: 'packetlens', netkit: 'netkit', aves: 'aves', sonda: 'aves', gastos: 'gastos', redessociales: 'revelado', mired: 'mired', berfitness: 'berfitness', barrilete: 'barrilete', ofertas: 'ofertas' };
+    const COLOR_ORIGEN = { packetlens: 'packetlens', netkit: 'netkit', aves: 'aves', sonda: 'aves', gastos: 'gastos', redessociales: 'revelado', mired: 'mired', berfitness: 'berfitness', barrilete: 'barrilete', ofertas: 'ofertas', crash: 'crash' };
     function nombreOrigen(id) {
         if (id === 'selvinmejia' || id === 'selvinmejia.com') return 'selvinmejia.com';
-        if (id === 'crash') return 'Crash';
         const s = C.servicios.find((x) => x.id === id);
         return s ? L(s.nombre) : id;
     }
@@ -177,6 +176,8 @@
         barrilete: '<svg viewBox="0 0 24 24"><path d="M12 2.5 19 9.6 12 17 5 9.6z"/><path d="M12 2.5V17M5 9.6h14"/><path d="M12 17c0 3.2-3.6 1.4-4.2 4.5"/></svg>',
         // las dos etiquetas del ícono de la app, con su porcentaje
         ofertas: '<svg viewBox="0 0 24 24"><path d="M4.2 8.3 8 3.5h5l3.8 4.8V20a1 1 0 0 1-1 1H5.2a1 1 0 0 1-1-1z"/><path d="M15.6 4.6 20 7.5v9.8"/><path d="M10.5 6.6h.01"/><path d="m13 11.3-5 6.2"/><circle cx="8.2" cy="12.2" r="1.1"/><circle cx="12.8" cy="16.6" r="1.1"/></svg>',
+        // el casco de Crash: visor, audífono y antena
+        crash: '<svg viewBox="0 0 24 24"><path d="M5 17.5V11a7.5 7.5 0 0 1 15 0v4a2.5 2.5 0 0 1-2.5 2.5z"/><path d="M11.5 8.5H20v6h-6.5a2 2 0 0 1-2-2z"/><circle cx="6.8" cy="12.5" r="2.2"/><path d="M6 6.5V2.5M7 20.5h11"/></svg>',
         redessociales: '<svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13.5" rx="2.5"/><path d="M8.5 6.5 10 4h4l1.5 2.5"/><circle cx="12" cy="13.2" r="3.6"/><path d="M17.5 9.5h.01"/></svg>',
     };
     const FLECHA = '<svg class="flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
@@ -231,6 +232,11 @@
             const st = svcEstado('ofertas');
             if (!st) return null;
             return [st.ok ? 'ok' : 'bad', `<b>${esc(st.ok ? t('svc.operativo') : t('svc.caido'))}</b>`, t('app.ofertas')];
+        },
+        crash() {
+            const st = svcEstado('crash');
+            if (!st) return null;
+            return [st.ok ? 'ok' : 'bad', `<b>${esc(st.ok ? t('svc.operativo') : t('svc.caido'))}</b>`, t('app.crash')];
         },
         berfitness() {
             // Solo el estado de /health: nunca se muestran registros de nadie
