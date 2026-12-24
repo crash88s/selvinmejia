@@ -12,7 +12,7 @@ import { MAPA } from './mapa.js';
 
 const DIA = 864e5;
 const NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-const LENGUAS = { en: 'Inglés', it: 'Italiano', pt: 'Portugués' };
+const LENGUAS = { en: 'Inglés' };
 export const PERIODOS = [7, 30, 90, 365];
 // Lecciones que cuentan para terminar una unidad (igual que public/js/contenido.js de Barrilete; «reto» es opcional)
 const LECCIONES = ['palabras1', 'palabras2', 'frases', 'gramatica', 'dialogo', 'palabras3', 'lectura', 'palabras4', 'oido'];
@@ -33,7 +33,7 @@ const completa = (unidad, hechas, antes, curso) => {
     return antes?.[unidad] > 0 || todas(c ? LECCIONES_C : LECCIONES) || (!(curso >= 2) && todas(c ? DE_ANTES_C : DE_ANTES));
 };
 
-/** Lecciones terminadas en un idioma, y el nivel en el que va. */
+/** Lecciones terminadas, y el nivel en el que va. */
 const lecciones = (hechas) => Object.values(hechas).reduce((t, u) => t + Object.values(u || {}).filter((v) => v > 0).length, 0);
 const nivelDe = (n) => NIVELES[Math.min(Math.max(Number(n) || 0, 0), NIVELES.length - 1)];
 const MAX_LISTA = 200; // filas de la lista de usuarios: los que se conectaron más recientemente
@@ -104,7 +104,7 @@ export async function datosBarrilete(db, dias = 30, ahora = Date.now()) {
         for (const [l, x] of Object.entries(r.lenguas)) {
             const hechas = leer(f[`${l}_l`]), previas = leer(f[`${l}_antes`]);
             const n = lecciones(hechas);
-            if (!n && !f[`${l}_inicio`]) continue; // nunca empezó este idioma
+            if (!n && !f[`${l}_inicio`]) continue; // nunca empezó
             x.personas++; x.lecciones += n;
             r.niveles[NIVELES.indexOf(nivelDe(f[`${l}_nivel`]))]++;
             for (const [u, m] of Object.entries(hechas)) if (completa(u, m, previas, f.curso)) { x.gajos[u] = (x.gajos[u] || 0) + 1; x.unidades++; r.unidades++; }
@@ -118,8 +118,6 @@ export async function datosBarrilete(db, dias = 30, ahora = Date.now()) {
 const PAPEL = { crema: '#FFF0CF', maiz: '#FFB627', coral: '#FF6B4A', fucsia: '#EE2A74', rosa: '#FF9CC0', violeta: '#9A4BE0', anil: '#5A55F0', turquesa: '#27C4D3', jade: '#12B48B', lima: '#C5DC4B' };
 const COMBINA = {
     en: [['crema', 'maiz'], ['maiz', 'coral'], ['coral', 'fucsia'], ['fucsia', 'violeta'], ['violeta', 'anil'], ['anil', 'turquesa']],
-    it: [['crema', 'coral'], ['coral', 'maiz'], ['maiz', 'lima'], ['lima', 'jade'], ['jade', 'turquesa'], ['turquesa', 'crema']],
-    pt: [['crema', 'turquesa'], ['turquesa', 'jade'], ['jade', 'maiz'], ['maiz', 'rosa'], ['rosa', 'fucsia'], ['fucsia', 'coral']],
 };
 const RADIOS = [12, 31, 46, 60, 73, 84.5, 95];
 const punto = (r, g) => { const a = ((g - 90) * Math.PI) / 180; return `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`; };
@@ -262,7 +260,7 @@ main { display: grid; gap: 44px; padding-bottom: 48px; } main > section { displa
 .cols { position: relative; display: flex; height: 178px; padding-top: 8px; } .cols div { flex: 1; min-width: 0; display: flex; align-items: flex-end; justify-content: center; padding-inline: 1px; } .cols i { width: 100%; max-width: 24px; background: var(--serie); border-radius: 4px 4px 0 0; } .cols div:hover i { background: var(--serie-2); }
 .fechas { display: flex; margin-top: 6px; height: 1.2rem; color: var(--suave); font-size: 12px; } .fechas span { flex: 1; min-width: 0; white-space: nowrap; overflow: visible; }
 .horas .cols { height: 118px; } .horas .rejilla { height: 110px; }
-.vuelo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } .vuelo > div { display: grid; justify-items: center; text-align: center; gap: 2px; } .barrilete { width: min(100%, 290px); height: auto; margin-bottom: 8px; } .gajo { fill: #FFFFFF14; stroke: #FFFFFF45; stroke-width: .5; } .gajo:hover { stroke: #fff; stroke-width: 1.4; } .vuelo h3 { font-size: 1.35rem; } .vuelo p { color: var(--suave); }
+.vuelo { display: grid; justify-items: center; } .vuelo > div { display: grid; justify-items: center; text-align: center; gap: 2px; } .barrilete { width: min(100%, 420px); height: auto; margin-bottom: 8px; } .gajo { fill: #FFFFFF14; stroke: #FFFFFF45; stroke-width: .5; } .gajo:hover { stroke: #fff; stroke-width: 1.4; } .vuelo h3 { font-size: 1.35rem; } .vuelo p { color: var(--suave); }
 .tabla { overflow-x: auto; } table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } th, td { padding: 9px 10px; text-align: right; border-top: 1px solid var(--linea); white-space: nowrap; } thead th { border: 0; color: var(--suave); font-size: .9rem; font-weight: 400; white-space: normal; vertical-align: bottom; } tr > :first-child { text-align: left; padding-left: 0; } .no { color: var(--suave); }
 .gente table { min-width: 940px; } .gente th, .gente td { text-align: left; vertical-align: top; } .gente thead th { white-space: nowrap; } .gente .n { text-align: right; } .gente tbody th { font-weight: 400; } .gente td small, .gente th small { display: block; color: var(--suave); } .gente .tabla { max-height: 34rem; overflow: auto; }
 #buscar { font: inherit; color: inherit; width: min(100%, 22rem); min-height: 44px; padding: 8px 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--hueco); } #buscar::placeholder { color: var(--suave); opacity: 1; }
@@ -286,7 +284,7 @@ export function paginaBarrilete(d) {
     const kpi = (t, v, s, extra = '') => `<div><dt>${t}</dt><dd class="v">${v}</dd><dd class="s">${s}</dd>${extra.replace(/span/g, 'dd')}</div>`;
     const hoja = (t, sub, x) => `<article class="hoja"><header><h3>${t}</h3>${sub ? `<span>${sub}</span>` : ''}</header>${x}</article>`;
     const nuevas = c.visita?.nueva || 0;
-    const camino = [['Visitas por primera vez', nuevas], ['Empezaron un idioma', c.paso?.idioma || 0], ['Terminaron su primera lección', c.paso?.leccion || 0], ['Crearon su cuenta', d.nuevas]];
+    const camino = [['Visitas por primera vez', nuevas], ['Empezaron el curso', c.paso?.idioma || 0], ['Terminaron su primera lección', c.paso?.leccion || 0], ['Crearon su cuenta', d.nuevas]];
     const horas = Array.from({ length: 24 }, (_, h) => { const k = String(h).padStart(2, '0'); return { n: c.hora?.[k] || 0, corto: `${h} h`, largo: `De ${h}:00 a ${h}:59` }; });
     const celda = (n) => `<td class="${n ? '' : 'no'}">${n ? num(n) : '0'}</td>`;
     const niveles = NIVELES.map((n, i) => {
@@ -299,9 +297,9 @@ export function paginaBarrilete(d) {
     const vacioU = 'Todavía no hay usuarios registrados.';
     const momento = (ms, hora) => new Date(ms).toLocaleString('es-GT', { timeZone: 'America/Guatemala', day: 'numeric', month: 'short', year: 'numeric', ...(hora ? { hour: 'numeric', minute: '2-digit' } : {}) });
     const sin = '<span class="no">Sin dato</span>';
-    const usuario = (p) => `<tr data-busca="${esc(`${p.nombre} ${p.correo}`.toLowerCase())}"><th scope="row"><b>${esc(p.nombre)}</b><small>${esc(p.correo)}</small></th><td data-l="Última conexión">${momento(p.vez, true)}</td><td data-l="País">${p.pais ? esc(paisDe(p.pais)) : sin}</td><td data-l="Dispositivo">${p.disp ? `${DISP[p.disp] || esc(p.disp)}<small>${SO[p.so] || 'Otro'}, ${NAV[p.nav] || 'Otro'}</small>` : sin}</td><td data-l="Estudia">${p.cursos.map((x) => `${LENGUAS[x.l]} ${x.nivel}`).join('<br>') || '<span class="no">Sin empezar</span>'}</td><td class="n" data-l="Lecciones">${num(p.lecciones)}</td><td class="n" data-l="Puntos">${num(p.puntos)}</td><td class="n" data-l="Racha">${una(p.racha, 'día', 'días')}</td><td data-l="Se registró">${momento(p.creada)}</td></tr>`;
+    const usuario = (p) => `<tr data-busca="${esc(`${p.nombre} ${p.correo}`.toLowerCase())}"><th scope="row"><b>${esc(p.nombre)}</b><small>${esc(p.correo)}</small></th><td data-l="Última conexión">${momento(p.vez, true)}</td><td data-l="País">${p.pais ? esc(paisDe(p.pais)) : sin}</td><td data-l="Dispositivo">${p.disp ? `${DISP[p.disp] || esc(p.disp)}<small>${SO[p.so] || 'Otro'}, ${NAV[p.nav] || 'Otro'}</small>` : sin}</td><td data-l="Nivel">${p.cursos.map((x) => x.nivel).join('<br>') || '<span class="no">Sin empezar</span>'}</td><td class="n" data-l="Lecciones">${num(p.lecciones)}</td><td class="n" data-l="Puntos">${num(p.puntos)}</td><td class="n" data-l="Racha">${una(p.racha, 'día', 'días')}</td><td data-l="Se registró">${momento(p.creada)}</td></tr>`;
     const listaUsuarios = `<article class="hoja gente"><header><h3>Lista de usuarios</h3><span id="gente-n">${d.cuentas > d.personas.length ? `los ${num(d.personas.length)} más recientes de ${num(d.cuentas)}` : una(d.cuentas, 'usuario', 'usuarios')}</span></header>${d.personas.length ? `${d.personas.length > 8 ? '<input type="search" id="buscar" placeholder="Buscar por nombre o correo" aria-label="Buscar por nombre o correo" autocomplete="off">' : ''}
-<div class="tabla" tabindex="0" role="region" aria-label="Lista de usuarios"><table><thead><tr><th>Usuario</th><th>Última conexión</th><th>País</th><th>Dispositivo</th><th>Estudia</th><th class="n">Lecciones</th><th class="n">Puntos</th><th class="n">Racha</th><th>Se registró</th></tr></thead><tbody>${d.personas.map(usuario).join('')}</tbody></table></div><p id="nadie" hidden>Nadie coincide con esa búsqueda.</p>` : `<p class="nada">${vacioU}</p>`}</article>`;
+<div class="tabla" tabindex="0" role="region" aria-label="Lista de usuarios"><table><thead><tr><th>Usuario</th><th>Última conexión</th><th>País</th><th>Dispositivo</th><th>Nivel</th><th class="n">Lecciones</th><th class="n">Puntos</th><th class="n">Racha</th><th>Se registró</th></tr></thead><tbody>${d.personas.map(usuario).join('')}</tbody></table></div><p id="nadie" hidden>Nadie coincide con esa búsqueda.</p>` : `<p class="nada">${vacioU}</p>`}</article>`;
     const datos = JSON.stringify({ visitas: c.pais || {}, usuarios: Object.fromEntries(Object.entries(d.u.pais).filter(([k]) => k !== 'falta')), lecciones: c.leccion_pais || {} }).replace(/</g, '\\u003c');
     return `<!DOCTYPE html><html lang="es" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Barrilete · Panel</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('sm.theme')==='light'?'light':'dark'}catch(e){}</script>
@@ -335,14 +333,14 @@ ${hoja('Última vez que entraron', '', lista(d.cuentas ? CUANDO.map(([k, t]) => 
 ${hoja('Con qué dispositivo', 'última conexión', lista(deUsuarios(u.disp, DISP), vacioU))}
 ${hoja('Sistema', 'última conexión', lista(deUsuarios(u.so, SO), vacioU))}
 ${hoja('Navegador', 'última conexión', lista(deUsuarios(u.nav, NAV), vacioU))}
-${hoja('Idioma que estudian', 'puede ser más de uno', lista(Object.entries(d.lenguas).map(([l, x]) => [LENGUAS[l], x.personas]).sort((a, b) => b[1] - a[1]), 'Nadie con cuenta ha empezado un idioma.', d.cuentas))}
+${hoja('En qué nivel van', 'según su curso', lista(d.niveles.map((n, k) => [NIVELES[k], n]).filter(([, n]) => n), 'Nadie con cuenta ha empezado el curso.', d.cuentas))}
 </div>${listaUsuarios}${u.pais.falta ? `<p class="nota">«Todavía sin dato» son usuarios que no han vuelto a abrir la app desde que se anota el país y el dispositivo, o que piden no ser rastreados.</p>` : ''}</section>
 <section><h2>${d.dias > 92 ? 'Mes a mes' : 'Día a día'}</h2><div class="par">
 ${hoja('Visitas', `${num(visitas)} ${cuando}`, columnas(sv, ['visita', 'visitas'], 'Todavía no hay visitas en este periodo.'))}
 ${hoja('Lecciones terminadas', `${num(lecciones)} ${cuando}`, columnas(sl, ['lección', 'lecciones'], 'Todavía no hay lecciones en este periodo.'))}
 </div><details><summary>Ver estas cifras en una tabla</summary><div class="tabla"><table><thead><tr><th>Fecha</th><th>Visitas</th><th>Lecciones</th><th>Registros</th><th>Usuarios conectados</th></tr></thead><tbody>${sv.map((p, i) => `<tr><td>${esc(p.largo)}</td>${celda(p.n)}${celda(sl[i].n)}${celda(sr[i].n)}${celda(sc[i].n)}</tr>`).reverse().join('')}</tbody></table></div></details></section>
-<section class="noche"><div class="cab"><h2>Los tres barriletes</h2><p>Un papelito por unidad. Entre más intenso, más cuentas la terminaron.</p></div>
-<div class="vuelo">${Object.entries(d.lenguas).map(([l, x]) => `<div>${barrilete(l, x)}<h3>${LENGUAS[l]}</h3><p>${una(x.personas, 'persona', 'personas')}</p><p>${una(x.unidades, 'unidad', 'unidades')} y ${una(x.lecciones, 'lección', 'lecciones')}</p></div>`).join('')}</div></section>
+<section class="noche"><div class="cab"><h2>El barrilete de todos</h2><p>Un papelito por unidad. Entre más intenso, más cuentas la terminaron.</p></div>
+<div class="vuelo">${Object.entries(d.lenguas).map(([l, x]) => `<div>${barrilete(l, x)}<p>${una(x.personas, 'persona', 'personas')}</p><p>${una(x.unidades, 'unidad', 'unidades')} y ${una(x.lecciones, 'lección', 'lecciones')}</p></div>`).join('')}</div></section>
 <section><h2>Cómo llegan</h2><div class="tres">
 ${hoja('De la visita a la cuenta', '', lista(camino, 'Se llenará con las primeras visitas.', nuevas))}
 ${hoja('Por dónde entran', '', lista(filas(c.origen, ORIGEN).slice(0, 8), 'Todavía no hay visitas.'))}
@@ -352,7 +350,7 @@ ${hoja('Sistema', '', lista(filas(c.so, SO).slice(0, 6), 'Todavía no hay visita
 ${hoja('Navegador', '', lista(filas(c.nav, NAV).slice(0, 6), 'Todavía no hay visitas.'))}</div></section>
 <section><h2>Qué practican</h2><div class="par">
 ${hoja('Tipo de lección', `${num(lecciones)} ${cuando}`, lista(filas(c.leccion_tipo, TIPO), 'Aparecerá con la próxima lección terminada.'))}
-${hoja('Por nivel', '', `<div class="tabla"><table><thead><tr><th>Nivel</th>${Object.values(LENGUAS).map((n) => `<th>Lecciones de ${n.toLowerCase()}</th>`).join('')}<th>Exámenes aprobados</th><th>Cursos en este nivel</th></tr></thead><tbody>${niveles}</tbody></table></div>`)}
+${hoja('Por nivel', '', `<div class="tabla"><table><thead><tr><th>Nivel</th>${Object.values(LENGUAS).map(() => `<th>Lecciones</th>`).join('')}<th>Exámenes aprobados</th><th>Usuarios en este nivel</th></tr></thead><tbody>${niveles}</tbody></table></div>`)}
 </div></section>
 </main><div id="globo" role="status" hidden></div><script type="application/json" id="datos">${datos}</script><script>${CLIENTE}</script></body></html>`;
 }

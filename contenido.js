@@ -119,12 +119,12 @@ window.CONTENIDO = {
         },
         {
             id: 'barrilete',
-            lema: { es: 'Inglés, italiano y portugués desde el español', en: 'English, Italian and Portuguese for Spanish speakers' },
+            lema: { es: 'Inglés desde el español, de A1 a C2', en: 'English for Spanish speakers, A1 to C2' },
             color: 'barrilete',
             url: 'https://barrilete.selvinmejia.com',
             soloEs: true, // la app está solo en español
             nombre: { es: 'Barrilete', en: 'Barrilete' },
-            tipo: { es: 'app · idiomas', en: 'app · languages' },
+            tipo: { es: 'app · inglés', en: 'app · English' },
             desc: {
                 es: 'Curso gratis con palabras, gramática explicada en español, diálogos, lecturas, audios y repaso. Cada unidad terminada le pega un papelito a tu barrilete.',
                 en: 'Free course with vocabulary, grammar explained in Spanish, dialogues, readings, audio and review. Every finished unit adds a piece of paper to your kite.',
@@ -213,8 +213,8 @@ window.CONTENIDO = {
         {
             nombre: { es: 'Barrilete', en: 'Barrilete' },
             desc: {
-                es: 'Curso gratis de inglés, italiano y portugués desde el español. Ya están los seis niveles, de A1 a C2, y cada unidad ahora trae más palabras, lecturas y audios.',
-                en: 'Free English, Italian and Portuguese course for Spanish speakers. All six levels are live, A1 to C2, and every unit now has more words, readings and audio.',
+                es: 'Curso gratis de inglés desde el español. Ya están los seis niveles, de A1 a C2, con lecturas y todos los audios grabados.',
+                en: 'Free English course for Spanish speakers. All six levels are live, A1 to C2, with readings and every audio recorded.',
             },
             estado: 'beta',
             progreso: 100, // 6 de 6 niveles
