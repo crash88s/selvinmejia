@@ -3,6 +3,8 @@
 // Barrilete no tiene panel propio: este se arma aquí, leyendo su base D1 (binding BARRILETE, solo SELECT). Dos fuentes:
 //   conteos   sumas anónimas por día (visitas, países, lecciones…) de todo el mundo, con o sin cuenta
 //   progreso  avance de quienes entraron con Google, para saber niveles, unidades y rachas
+//   ia_uso    neuronas de IA gastadas por día, entre todos
+//   miembros  cuántos grupos de amigos hay (nunca quién está con quién)
 //   cuentas   quién se registró, cuándo y su última conexión (fecha, país, aparato)
 // Todo son conteos salvo la lista de usuarios (nombre, correo y resumen de avance). Lo que muestra está dicho en la
 // privacidad de Barrilete (public/privacidad.html): si se agrega un dato personal, va primero ahí.
@@ -64,6 +66,11 @@ export async function datosBarrilete(db, dias = 30, ahora = Date.now()) {
         db.prepare(`SELECT c.nombre, c.correo, c.creada, c.pais, c.disp, c.so, c.nav, MAX(c.ultima, COALESCE(p.actualizado, 0)) AS vez, json_extract(json, '$.dias') AS dias, ${campos.join(', ')}
             FROM cuentas c LEFT JOIN progreso p ON p.id = c.id ORDER BY vez DESC LIMIT ${MAX_LISTA}`),
     ]);
+    // Uso de la IA y grupos: solo sumas. Aparte y con tolerancia, por si la base todavía no tiene esas tablas
+    const extra = await db.batch([
+        db.prepare("SELECT dia, neuronas AS n FROM ia_uso WHERE id = '' AND dia >= ?1").bind(desde),
+        db.prepare('SELECT COUNT(DISTINCT grupo) AS n, COUNT(DISTINCT cuenta) AS gente FROM miembros WHERE fuera = 0'),
+    ]).catch(() => null);
     const u = { pais: {}, disp: {}, so: {}, nav: {}, cuando: { hoy: 0, semana: 0, mes: 0, antes: 0 } };
     for (const x of conexiones.results) for (const k of Object.keys(u)) { const v = x[k] || 'falta'; u[k][v] = (u[k][v] || 0) + x.n; }
     const c = {}; // c.pais.gt = 14
@@ -82,6 +89,7 @@ export async function datosBarrilete(db, dias = 30, ahora = Date.now()) {
             lecciones: cursos.reduce((s, x) => s + x.n, 0), puntos: total(suyos), racha: racha(suyos, hoy) };
     });
     const r = {
+        ia: { hoy: extra?.[0].results.find((x) => x.dia === new Date(ahora).toISOString().slice(0, 10))?.n || 0, mayor: Math.max(0, ...(extra?.[0].results || []).map((x) => x.n)) }, grupos: extra?.[1].results[0] || { n: 0, gente: 0 },
         personas, dias, hoy, desde, c, porDia, cuentaDesde, u, conexionDesde: primero.results[0]?.conexion || null,
         // Solo se compara si el periodo anterior se contó completo
         antes: cuentaDesde && cuentaDesde <= previo ? Object.fromEntries(antes.results.map((x) => [x.tipo, x.n])) : null,
@@ -178,6 +186,10 @@ let regiones;
 try { regiones = new Intl.DisplayNames(['es'], { type: 'region' }); } catch { /* se muestra el código */ }
 const paisDe = (c) => { if (c === 'falta') return FALTA.falta; if (c === 'xx') return 'Sin identificar'; if (c === 't1') return 'Red Tor'; try { return regiones.of(c.toUpperCase()); } catch { return c.toUpperCase(); } };
 const TIPO = { palabras1: 'Palabras, primera parte', palabras2: 'Palabras, segunda parte', palabras3: 'Palabras, tercera parte', palabras4: 'Palabras, cuarta parte', frases: 'Frases', gramatica: 'Gramática', lectura: 'Lectura', lectura2: 'Segunda lectura', oido: 'Escuchar', dialogo: 'Diálogo', reto: 'Escribir' };
+const PARTE = { inicio: 'Al inicio', mitad: 'A la mitad', final: 'Casi al terminar' };
+const CHARLA = { cafe: 'En la cafetería', conocer: 'Conocer a alguien', hotel: 'Llegar al hotel', finde: 'Planes para el sábado', entrevista: 'Entrevista de trabajo', medico: 'Cita con la doctora', reclamo: 'Un reclamo difícil', remoto: '¿Trabajar desde casa?', inversion: 'Convencer a una inversionista', noticias: 'Debate en la radio', ironia: 'Cena con humor británico', mediar: 'Mediar en un conflicto' };
+/** «a1-04.frases» → «A1, unidad 4: frases» */
+const leccionDe = (k) => { const [, n, u, x] = /^(\w\d)-(\d+)\.(\w+)$/.exec(k) || []; return n ? `${n.toUpperCase()}, unidad ${Number(u)}: ${(TIPO[x] || x).toLowerCase()}` : k; };
 const PERIODO = { 7: '7 días', 30: '30 días', 90: '90 días', 365: '1 año' };
 
 const SVG_MAPA = `<svg class="mapa" viewBox="0 0 ${MAPA.w} ${MAPA.h}" role="img" aria-label="Mapa por país; las cifras están en la lista de países">${Object.entries(MAPA.paises).map(([c, d]) => `<path data-c="${c}" d="${d}"/>`).join('')}</svg>`;
@@ -246,6 +258,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 main { display: grid; gap: 44px; padding-bottom: 48px; } main > section { display: grid; gap: 16px; min-width: 0; }
 .cifras { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 0; margin-top: 4px; } .cifras div { padding-inline: 18px; border-left: 2px solid var(--linea); display: flex; flex-direction: column; } .cifras div:first-child { padding-left: 0; border: 0; }
 .cifras dt { order: 0; color: var(--suave); } .cifras .v { font: 800 2.3rem/1.15 Gabarito, sans-serif; letter-spacing: -.02em; } .cifras .s { color: var(--suave); font-size: .9rem; line-height: 1.35; } .cifras .sube { color: var(--bien); font-weight: 700; }
+.cifras.dos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cifras.dos div:nth-child(n) { padding-left: 0; border: 0; } .cifras.dos .v { font-size: 1.7rem; } .hoja tbody th { text-align: left; font-weight: 400; white-space: normal; }
 .noche { color: #F3FBF8; background: linear-gradient(175deg, #06283A, #07323F 45%, #0B4F5D); border-radius: 28px; padding: 22px 24px; --suave: #C4DEDD; --hueco: #FFFFFF24; --linea: #FFFFFF2B; --serie: #FFB627; --tinta: #F3FBF8; }
 .cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; } .cab p { color: var(--suave); }
 .mundo { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 12px 36px; align-items: start; } .mundo .modo { background: #FFFFFF1F; }
@@ -300,6 +313,10 @@ export function paginaBarrilete(d) {
     const usuario = (p) => `<tr data-busca="${esc(`${p.nombre} ${p.correo}`.toLowerCase())}"><th scope="row"><b>${esc(p.nombre)}</b><small>${esc(p.correo)}</small></th><td data-l="Última conexión">${momento(p.vez, true)}</td><td data-l="País">${p.pais ? esc(paisDe(p.pais)) : sin}</td><td data-l="Dispositivo">${p.disp ? `${DISP[p.disp] || esc(p.disp)}<small>${SO[p.so] || 'Otro'}, ${NAV[p.nav] || 'Otro'}</small>` : sin}</td><td data-l="Nivel">${p.cursos.map((x) => x.nivel).join('<br>') || '<span class="no">Sin empezar</span>'}</td><td class="n" data-l="Lecciones">${num(p.lecciones)}</td><td class="n" data-l="Puntos">${num(p.puntos)}</td><td class="n" data-l="Racha">${una(p.racha, 'día', 'días')}</td><td data-l="Se registró">${momento(p.creada)}</td></tr>`;
     const listaUsuarios = `<article class="hoja gente"><header><h3>Lista de usuarios</h3><span id="gente-n">${d.cuentas > d.personas.length ? `los ${num(d.personas.length)} más recientes de ${num(d.cuentas)}` : una(d.cuentas, 'usuario', 'usuarios')}</span></header>${d.personas.length ? `${d.personas.length > 8 ? '<input type="search" id="buscar" placeholder="Buscar por nombre o correo" aria-label="Buscar por nombre o correo" autocomplete="off">' : ''}
 <div class="tabla" tabindex="0" role="region" aria-label="Lista de usuarios"><table><thead><tr><th>Usuario</th><th>Última conexión</th><th>País</th><th>Dispositivo</th><th>Nivel</th><th class="n">Lecciones</th><th class="n">Puntos</th><th class="n">Racha</th><th>Se registró</th></tr></thead><tbody>${d.personas.map(usuario).join('')}</tbody></table></div><p id="nadie" hidden>Nadie coincide con esa búsqueda.</p>` : `<p class="nada">${vacioU}</p>`}</article>`;
+    // Solo lecciones con 5 intentos o más: con menos, una persona que salió pesa demasiado
+    const intentos = Object.entries(c.deja || {}).map(([k, n]) => ({ k, n, de: n + (c.termina?.[k] || 0) })), claras = intentos.filter((x) => x.de >= 5).sort((a, b) => b.n / b.de - a.n / a.de || b.n - a.n).slice(0, 12);
+    const atoradas = `<div class="par">${hoja('Lecciones que más se dejan a medias', 'con 5 intentos o más', claras.length ? `<div class="tabla"><table><thead><tr><th>Lección</th><th>La dejaron</th><th>Parte de los intentos</th></tr></thead><tbody>${claras.map((x) => `<tr><th>${esc(leccionDe(x.k))}</th><td>${num(x.n)} de ${num(x.de)}</td><td>${Math.round((x.n / x.de) * 100)} %</td></tr>`).join('')}</tbody></table></div>` : `<p class="nada">${intentos.length ? `Ya hay ${una(total(c.deja), 'lección dejada', 'lecciones dejadas')} a medias, pero todavía ninguna junta 5 intentos.` : 'Se empieza a contar con la próxima lección que alguien deje a medias.'}</p>`)}
+${hoja('En qué parte se van', '', lista(['inicio', 'mitad', 'final'].map((k) => [PARTE[k], c.deja_en?.[k] || 0]), 'Todavía no hay datos.'))}</div>`;
     const datos = JSON.stringify({ visitas: c.pais || {}, usuarios: Object.fromEntries(Object.entries(d.u.pais).filter(([k]) => k !== 'falta')), lecciones: c.leccion_pais || {} }).replace(/</g, '\\u003c');
     return `<!DOCTYPE html><html lang="es" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Barrilete · Panel</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('sm.theme')==='light'?'light':'dark'}catch(e){}</script>
@@ -351,6 +368,12 @@ ${hoja('Navegador', '', lista(filas(c.nav, NAV).slice(0, 6), 'Todavía no hay vi
 <section><h2>Qué practican</h2><div class="par">
 ${hoja('Tipo de lección', `${num(lecciones)} ${cuando}`, lista(filas(c.leccion_tipo, TIPO), 'Aparecerá con la próxima lección terminada.'))}
 ${hoja('Por nivel', '', `<div class="tabla"><table><thead><tr><th>Nivel</th>${Object.values(LENGUAS).map(() => `<th>Lecciones</th>`).join('')}<th>Exámenes aprobados</th><th>Usuarios en este nivel</th></tr></thead><tbody>${niveles}</tbody></table></div>`)}
+</div></section>
+<section><h2>Dónde se atoran</h2>${atoradas}</section>
+<section><h2>IA y amigos</h2><div class="tres">
+${hoja('Conversaciones terminadas', `${num(total(c.charla))} ${cuando}`, lista(filas(c.charla, CHARLA).slice(0, 8), 'Aparecerá con la primera conversación terminada.'))}
+${hoja('Textos corregidos', `${num(total(c.correccion))} ${cuando}`, lista(NIVELES.map((n) => [n, c.correccion?.[n.toLowerCase()] || 0]).filter(([, n]) => n), 'Aparecerá con la primera corrección.'))}
+${hoja('Uso de la IA y grupos', '', `<dl class="cifras dos">${kpi('IA hoy', `${num(d.ia.hoy)}`, 'neuronas, de 5,000 al día')}${kpi('Día más alto', num(d.ia.mayor), `neuronas, ${cuando}`)}${kpi('Grupos', num(d.grupos.n), 'activos ahora')}${kpi('En un grupo', num(d.grupos.gente), 'usuarios')}</dl>`)}
 </div></section>
 </main><div id="globo" role="status" hidden></div><script type="application/json" id="datos">${datos}</script><script>${CLIENTE}</script></body></html>`;
 }
