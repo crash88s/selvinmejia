@@ -139,13 +139,18 @@
         box.dataset.estado = e;
         led.className = 'led ' + (e === 'ok' ? 'ok' : e === 'parcial' ? 'warn' : e === 'cargando' ? '' : 'bad');
 
-        $('#panel-lista').innerHTML = C.servicios.map((s) => {
-            const st = svcEstado(s.id);
+        // Cuadrícula: cada servicio en un cuadrito; si alguno falla, sube de primero, a lo ancho y con su error
+        $('#estado-cuenta').textContent = e === 'ok' ? `${estado.servicios.length}/${estado.servicios.length}` : '';
+        const filas = C.servicios.map((s) => ({ s, st: svcEstado(s.id) }));
+        const mal = (x) => (x.st && !x.st.ok ? 0 : 1);
+        $('#panel-lista').innerHTML = filas.sort((a, b) => mal(a) - mal(b)).map(({ s, st }) => {
             const cls = !st ? '' : st.ok ? 'ok' : 'bad';
-            const ms = st ? (st.ok ? `${st.ms} ms` : st.error || '—') : '···';
-            return `<li><span class="led ${cls}"></span><span class="host">${esc(host(s.url))}</span>
-                <span class="code">${s.privado ? '🔒 ' : ''}${st ? (st.codigo || '---') : ''}</span>
-                <span class="ms">${st && st.ok ? `<span class="lat" data-n="${barras(st.ms)}"><i></i><i></i><i></i><i></i></span>` : ''}${esc(ms)}</span></li>`;
+            const dir = host(s.url);
+            const detalle = !st ? '···' : st.ok ? `${st.ms} ms` : [st.codigo, st.error === 'timeout' && 'timeout', t('svc.caido')].filter(Boolean).join(' · ');
+            const txtEstado = !st ? t('svc.revisando') : st.ok ? t('svc.operativo') : t('svc.caido');
+            return `<li class="${cls}" title="${esc(`${dir} · ${txtEstado}${st && st.codigo ? ` · ${st.codigo}` : ''}`)}">
+                <span class="host"><span class="led ${cls}" role="img" aria-label="${esc(txtEstado)}"></span><b>${esc(dir.replace(/\.selvinmejia\.com$/, ''))}</b></span>
+                <span class="ms">${esc(detalle)}${st && st.ok ? `<span class="lat" data-n="${barras(st.ms)}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>` : ''}${s.privado ? `<span class="candado" role="img" aria-label="${esc(t('app.privado'))}">🔒</span>` : ''}</span></li>`;
         }).join('');
 
         const c = estado && estado.clima;
