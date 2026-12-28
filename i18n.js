@@ -41,7 +41,6 @@ window.I18N = {
         'hero.lead': 'Más de 15 años cuidando redes e infraestructura crítica en Guatemala. En mis ratos libres construyo herramientas pequeñas, útiles y gratuitas, y dejo un micrófono afuera para escuchar aves.',
         'hero.cta1': 'Ver servicios',
         'hero.cta2': 'Abrir la terminal',
-        'hero.hint': 'o presiona',
 
         'panel.titulo': 'Estado general',
         'panel.cargando': 'Revisando servicios…',
@@ -177,7 +176,6 @@ window.I18N = {
         'hero.lead': '15+ years looking after networks and critical infrastructure in Guatemala. In my spare time I build small, useful, free tools, and I leave a microphone outside to listen to birds.',
         'hero.cta1': 'See services',
         'hero.cta2': 'Open the terminal',
-        'hero.hint': 'or press',
 
         'panel.titulo': 'Overall status',
         'panel.cargando': 'Checking services…',

@@ -199,7 +199,9 @@ h1 { font-size: clamp(44px, 7vw, 76px); letter-spacing: -0.035em; font-weight: 7
 .btn-primary:hover { filter: brightness(1.08); }
 .btn-ghost { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
 .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
-.hint { color: var(--muted); font-size: 13px; margin: 16px 0 0; }
+/* la tecla que abre la terminal; sin teclado físico no se muestra */
+.ctas kbd { margin-left: 4px; }
+@media (hover: none), (max-width: 620px) { .ctas kbd { display: none; } }
 
 /* status panel */
 .panel {
