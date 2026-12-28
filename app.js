@@ -326,9 +326,15 @@
         const fijos = [...auto, ...(C.bitacora || []).map((e) => ({ t: e.fecha, ts: Date.parse(`${e.fecha}T12:00:00-06:00`), nivel: e.nivel, origen: e.origen, texto: L(e.texto) }))]
             .sort((a, b) => b.ts - a.ts);
         const todos = [...vivos, ...fijos];
-        $('#log').innerHTML = todos.slice(0, logVisibles).map((e) =>
-            `<li class="${e.vivo ? 'vivo-evt' : ''}"><span class="t">${esc(e.t)}</span><span class="n ${esc(e.nivel)}">${esc(e.nivel)}</span>
-             <span class="m"><span class="o"${colorOrigen(e.origen)}>${esc(nombreOrigen(e.origen))}:</span>${esc(e.texto)}</span></li>`).join('');
+        // Una línea por novedad; al tocarla se abre completa (y sigue abierta cuando el estado se refresca)
+        $('#log').innerHTML = todos.slice(0, logVisibles).map((e) => {
+            const k = `log|${e.origen}|${e.texto}`;
+            const alerta = e.nivel === 'error' || e.nivel === 'aviso' ? ` ${e.nivel}` : '';
+            return `<li><button type="button" class="log-fila${e.vivo ? ' vivo' : ''}${alerta}" data-k="${esc(k)}" aria-expanded="${abiertos.has(k)}">
+                <span class="t"${e.vivo ? '' : ` title="${esc(e.t)}"`}>${esc(e.vivo ? e.t : diaCorto(e.t))}</span>
+                <i class="pt"${colorOrigen(e.origen)}></i>
+                <span class="m"><span class="o"${colorOrigen(e.origen)}>${esc(nombreOrigen(e.origen))}</span> ${esc(e.texto)}</span></button></li>`;
+        }).join('');
         const btn = $('#log-mas');
         const quedan = todos.length - logVisibles;
         btn.hidden = todos.length <= MAX_BITACORA;
@@ -339,16 +345,36 @@
             if (quedan <= 0) $('#log').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         };
     }
+    // hoy · ayer · 23 dic (con año si no es el actual)
+    function diaCorto(f) {
+        const hoy = fechaGT();
+        if (f === hoy) return t('log.hoy');
+        if (f === fechaGT(new Date(Date.now() - 864e5))) return t('log.ayer');
+        return new Intl.DateTimeFormat(lang, { timeZone: TZ, day: 'numeric', month: 'short', ...(f.slice(0, 4) === hoy.slice(0, 4) ? {} : { year: '2-digit' }) }).format(new Date(`${f}T12:00:00-06:00`));
+    }
+    const abiertos = new Set(); // lo que la persona dejó abierto en la bitácora y el banco
+    const marcar = (k, si) => { if (si) abiertos.add(k); else abiertos.delete(k); };
+    $('#log').addEventListener('click', (ev) => {
+        const b = ev.target.closest('.log-fila');
+        if (!b || String(getSelection()).length) return; // seleccionar texto no la cierra
+        const si = b.getAttribute('aria-expanded') !== 'true';
+        b.setAttribute('aria-expanded', si);
+        marcar(b.dataset.k, si);
+    });
+    $('#banco-lista').addEventListener('toggle', (ev) => marcar(ev.target.dataset.k, ev.target.open), true);
+
     const MAX_BITACORA = 7;   // en honor a CR7 ⚽ · "Mostrar más" suma otros 7
     let logVisibles = MAX_BITACORA;
 
     /* -------------------------------------------------------------- banco */
     function renderBanco() {
-        $('#banco-lista').innerHTML = (C.banco || []).map((b) => `<li>
-            <div class="fila"><h3>${esc(L(b.nombre))}</h3><span class="est ${esc(b.estado)}">${esc(t('banco.' + b.estado))}</span></div>
-            <p>${esc(L(b.desc))}</p>
-            ${Number.isFinite(b.progreso) ? `<div class="barra" role="progressbar" aria-valuenow="${b.progreso}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(L(b.nombre))}"><i style="width:${Math.max(0, Math.min(100, b.progreso))}%"></i></div>` : ''}
-        </li>`).join('');
+        $('#banco-lista').innerHTML = (C.banco || []).map((b) => {
+            const k = `banco|${b.nombre.es}`;
+            const n = Number.isFinite(b.progreso) ? Math.max(0, Math.min(100, b.progreso)) : null;
+            return `<li><details data-k="${esc(k)}"${abiertos.has(k) ? ' open' : ''}>
+                <summary><h3>${esc(L(b.nombre))}</h3>${n == null ? '<span></span><span></span>' : `<span class="barra" role="progressbar" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(L(b.nombre))}"><i style="width:${n}%"></i></span><span class="pct mono" aria-hidden="true">${n} %</span>`}</summary>
+                <p><span class="est ${esc(b.estado)}">${esc(t('banco.' + b.estado))}</span> ${esc(L(b.desc))}</p></details></li>`;
+        }).join('');
         const ideas = C.pizarra || [];
         $('#pizarra').hidden = !ideas.length;
         $('#pizarra-lista').innerHTML = ideas.map((x) => `<li>${esc(L(x))}</li>`).join('');

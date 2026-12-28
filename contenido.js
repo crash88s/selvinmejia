@@ -225,15 +225,6 @@ window.CONTENIDO = {
             progreso: 70,
         },
         {
-            nombre: { es: 'Barrilete', en: 'Barrilete' },
-            desc: {
-                es: 'Curso gratis de inglés desde el español. Ya están los seis niveles, de A1 a C2, con lecturas y todos los audios grabados.',
-                en: 'Free English course for Spanish speakers. All six levels are live, A1 to C2, with readings and every audio recorded.',
-            },
-            estado: 'beta',
-            progreso: 100, // 6 de 6 niveles
-        },
-        {
             nombre: { es: 'AWS Solutions Architect – Associate', en: 'AWS Solutions Architect – Associate' },
             desc: {
                 es: 'Preparándome para el SAA-C03: llevar lo aprendido en redes y seguridad a la nube.',
