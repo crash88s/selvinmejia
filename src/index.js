@@ -45,10 +45,10 @@ const SEGURIDAD = {
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
     'Content-Security-Policy': [
         "default-src 'self'",
-        "script-src 'self' 'unsafe-inline'",
+        "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com", // medición de visitas de Cloudflare
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: https://aves.selvinmejia.com",
-        "connect-src 'self' https://*.selvinmejia.com",
+        "connect-src 'self' https://*.selvinmejia.com https://cloudflareinsights.com",
         "font-src 'self'",
         "base-uri 'none'",
         "form-action 'none'",
@@ -685,6 +685,13 @@ async function atender(request, env, ctx) {
     if (url.pathname === '/api/evento') return evento(request, env).catch((e) => { console.log('evento:', e.message); return new Response(null, { status: 204 }); });
     if (url.pathname === '/panel' || url.pathname.startsWith('/panel/')) {
         return rutaPanel(request, env, url).catch((e) => { console.log('panel:', e.message); return jsonR({ error: 'panel' }, 500); });
+    }
+
+    // Contacto para reportar fallas de seguridad (RFC 9116). La fecha de vencimiento se renueva sola.
+    if (url.pathname === '/.well-known/security.txt' || url.pathname === '/security.txt') {
+        const vence = new Date(Date.now() + 180 * 864e5).toISOString().slice(0, 10);
+        return new Response(`Contact: mailto:info@${CANONICO}\nExpires: ${vence}T00:00:00.000Z\nPreferred-Languages: es, en\nCanonical: https://${CANONICO}/.well-known/security.txt\n`,
+            { headers: { 'Content-Type': 'text/plain; charset=utf-8', ...SEGURIDAD } });
     }
 
     // La galería de avatares tiene una sola dirección: /avatares

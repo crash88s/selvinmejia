@@ -323,17 +323,28 @@
                 return true;
             })
             .map((u) => ({ t: fechaGT(new Date(u.ts)), ts: u.ts, nivel: 'deploy', origen: u.p, texto: u.m || t('log.nueva') }));
-        const fijos = [...auto, ...(C.bitacora || []).map((e) => ({ t: e.fecha, ts: Date.parse(`${e.fecha}T12:00:00-06:00`), nivel: e.nivel, origen: e.origen, texto: L(e.texto) }))]
+        // Varias novedades del mismo proyecto en un día van en una sola línea; al abrirla salen todas
+        const grupos = new Map();
+        for (const e of auto) {
+            const k = `${e.origen}|${e.t}`;
+            if (grupos.has(k)) grupos.get(k).textos.push(e.texto);
+            else grupos.set(k, { ...e, textos: [e.texto] });
+        }
+        const fijos = [...grupos.values(), ...(C.bitacora || []).map((e) => ({ t: e.fecha, ts: Date.parse(`${e.fecha}T12:00:00-06:00`), nivel: e.nivel, origen: e.origen, texto: L(e.texto) }))]
             .sort((a, b) => b.ts - a.ts);
         const todos = [...vivos, ...fijos];
         // Una línea por novedad; al tocarla se abre completa (y sigue abierta cuando el estado se refresca)
         $('#log').innerHTML = todos.slice(0, logVisibles).map((e) => {
-            const k = `log|${e.origen}|${e.texto}`;
+            const varias = e.textos && e.textos.length > 1;
+            const k = varias ? `log|${e.origen}|${e.t}` : `log|${e.origen}|${e.texto}`;
+            const texto = varias
+                ? `<span class="cuantas">${esc(t('log.cambios', { n: e.textos.length }))}</span>${e.textos.map((x) => `<span class="uno">${esc(x)}</span>`).join(' ')}`
+                : esc(e.texto);
             const alerta = e.nivel === 'error' || e.nivel === 'aviso' ? ` ${e.nivel}` : '';
             return `<li><button type="button" class="log-fila${e.vivo ? ' vivo' : ''}${alerta}" data-k="${esc(k)}" aria-expanded="${abiertos.has(k)}">
                 <span class="t"${e.vivo ? '' : ` title="${esc(e.t)}"`}>${esc(e.vivo ? e.t : diaCorto(e.t))}</span>
                 <i class="pt"${colorOrigen(e.origen)}></i>
-                <span class="m"><span class="o"${colorOrigen(e.origen)}>${esc(nombreOrigen(e.origen))}</span> ${esc(e.texto)}</span></button></li>`;
+                <span class="m"><span class="o"${colorOrigen(e.origen)}>${esc(nombreOrigen(e.origen))}</span> ${texto}</span></button></li>`;
         }).join('');
         const btn = $('#log-mas');
         const quedan = todos.length - logVisibles;

@@ -8,6 +8,7 @@
 	"assets": {
 		"directory": ".", // la raíz del repo; lo que no es sitio está en .assetsignore
 		"binding": "ASSETS",
+		"not_found_handling": "404-page", // 404.html
 		"run_worker_first": true // para /api/estado, la redirección de www y las cabeceras de seguridad
 	},
 	"workers_dev": false,

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>404 · selvinmejia.com</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#07090d">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <script>
+        (function () {
+            var root = document.documentElement, lang = 'es', theme = 'dark';
+            try {
+                var q = new URLSearchParams(location.search).get('lang');
+                lang = q || localStorage.getItem('sm.lang') || ((navigator.language || 'es').slice(0, 2) === 'en' ? 'en' : 'es');
+                theme = localStorage.getItem('sm.theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+            } catch (e) {}
+            root.lang = lang === 'en' ? 'en' : 'es';
+            root.dataset.theme = theme === 'light' ? 'light' : 'dark';
+        })();
+    </script>
+    <link rel="stylesheet" href="/styles.css?v=084c42a2d4">
+    <style>
+        .perdido { min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 22px; padding: 24px; }
+        .perdido .perfil-term { width: min(560px, calc(100vw - 48px)); }
+        .perdido .pt-body p { overflow-wrap: anywhere; }
+        .perdido .mal { color: #ff8a8a; }
+    </style>
+</head>
+<body>
+    <main class="perdido">
+        <h1 data-t="Destino inalcanzable|Destination unreachable">Destino inalcanzable</h1>
+        <div class="perfil-term mono">
+            <div class="pt-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>selvin@noc: ~</span></div>
+            <div class="pt-body">
+                <p><span class="p">$</span> traceroute <span id="ruta">selvinmejia.com</span></p>
+                <p>1  selvinmejia.com  <span class="p">ok</span></p>
+                <p>2  * * *</p>
+                <p class="out mal" data-t="404: esta página no existe o cambió de lugar.|404: this page does not exist or has moved.">404: esta página no existe o cambió de lugar.</p>
+                <p><span class="p">$</span> <span class="cursor"></span></p>
+            </div>
+        </div>
+        <a class="btn btn-primary" href="/" data-t="Volver al inicio|Back to home">Volver al inicio</a>
+    </main>
+    <script>
+        if (document.documentElement.lang === 'en') document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = el.dataset.t.split('|')[1]; });
+        document.getElementById('ruta').textContent = location.pathname.slice(0, 60);
+    </script>
+</body>
+</html>
