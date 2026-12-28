@@ -16,6 +16,8 @@ window.CONTENIDO = {
     // Perfil (sección 04 y comando whoami). Sin datos de contacto ni nombres de empresas, a propósito.
     perfil: {
         rol: { es: 'Ingeniero Senior de Ciberseguridad', en: 'Senior Cybersecurity Engineer' },
+        // Líneas de la sección Perfil (posición en la ficha: base, enfoque, formación y tiempo libre); la terminal las muestra todas
+        enTarjeta: [1, 3, 4, 6],
         // Líneas del "cat perfil.txt": [etiqueta, valor]
         ficha: {
             es: [

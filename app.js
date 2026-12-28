@@ -352,7 +352,7 @@
         if (f === fechaGT(new Date(Date.now() - 864e5))) return t('log.ayer');
         return new Intl.DateTimeFormat(lang, { timeZone: TZ, day: 'numeric', month: 'short', ...(f.slice(0, 4) === hoy.slice(0, 4) ? {} : { year: '2-digit' }) }).format(new Date(`${f}T12:00:00-06:00`));
     }
-    const abiertos = new Set(); // lo que la persona dejó abierto en la bitácora y el banco
+    const abiertos = new Set(['tray|0']); // lo que está abierto en la bitácora, el banco y el perfil (de entrada, el puesto actual)
     const marcar = (k, si) => { if (si) abiertos.add(k); else abiertos.delete(k); };
     $('#log').addEventListener('click', (ev) => {
         const b = ev.target.closest('.log-fila');
@@ -361,7 +361,7 @@
         b.setAttribute('aria-expanded', si);
         marcar(b.dataset.k, si);
     });
-    $('#banco-lista').addEventListener('toggle', (ev) => marcar(ev.target.dataset.k, ev.target.open), true);
+    for (const id of ['#banco-lista', '#perfil-tray', '#perfil-dest']) $(id).addEventListener('toggle', (ev) => marcar(ev.target.dataset.k, ev.target.open), true);
 
     const MAX_BITACORA = 7;   // en honor a CR7 ⚽ · "Mostrar más" suma otros 7
     let logVisibles = MAX_BITACORA;
@@ -384,17 +384,18 @@
     function renderPerfil() {
         const pf = C.perfil;
         if (!pf) { $('#perfil').hidden = true; return; }
-        const ficha = L(pf.ficha);
+        // Aquí solo lo que no se repite en la página; el comando whoami de la terminal la muestra completa
+        const ficha = L(pf.ficha).filter((_, i) => !pf.enTarjeta || pf.enTarjeta.includes(i));
         const ancho = Math.max(...ficha.map(([k]) => k.length)) + 2;
         $('#perfil-txt').innerHTML =
-            `<p><span class="p">$</span> whoami</p><p class="out"><b>selvin.mejia</b></p>` +
-            `<p><span class="p">$</span> cat ${ES() ? 'perfil' : 'profile'}.txt</p>` +
+            `<p class="out"><span class="p">$</span> cat ${ES() ? 'perfil' : 'profile'}.txt</p>` +
             ficha.map(([k, v]) => `<p class="kv"><span class="kk">${esc(k.padEnd(ancho))}</span><span>${esc(v)}</span></p>`).join('') +
             `<p><span class="p">$</span> <span class="cursor"></span></p>`;
-        $('#perfil-tray').innerHTML = pf.trayectoria.map((x, i) => `<li class="${i === 0 ? 'hoy' : ''}">
-            <span class="anios mono">${esc(L(x.anios))}</span><b>${esc(L(x.rol))}</b><span class="d">${esc(L(x.desc))}</span></li>`).join('');
-        $('#perfil-dest').innerHTML = (pf.destacados || []).map((d) => `<article class="dest">
-            <span class="dest-ico" aria-hidden="true">${ICONOS_DEST[d.id] || ''}</span><h3>${esc(L(d.titulo))}</h3><p>${esc(L(d.desc))}</p></article>`).join('');
+        const pliegue = (k) => `data-k="${esc(k)}"${abiertos.has(k) ? ' open' : ''}`;
+        $('#perfil-tray').innerHTML = pf.trayectoria.map((x, i) => `<li class="${i === 0 ? 'hoy' : ''}"><details ${pliegue(`tray|${i}`)}>
+            <summary><span class="anios mono">${esc(L(x.anios).replace(' — ', '–'))}</span><h3>${esc(L(x.rol))}</h3></summary><p>${esc(L(x.desc))}</p></details></li>`).join('');
+        $('#perfil-dest').innerHTML = (pf.destacados || []).map((d) => `<details class="dest" ${pliegue(`dest|${d.id}`)}>
+            <summary><span class="dest-ico" aria-hidden="true">${ICONOS_DEST[d.id] || ''}</span><h3>${esc(L(d.titulo))}</h3></summary><p>${esc(L(d.desc))}</p></details>`).join('');
         $('#perfil-stack').innerHTML = pf.stack.map((g) => `<div class="grupo g-${esc(g.id)}">
             <h3>${ICONOS[g.id] || ''}${esc(L(g.titulo))}</h3>
             <ul>${g.items.map((x) => `<li${x && x.curso ? ' class="curso"' : ''}>${esc(L(x))}</li>`).join('')}</ul></div>`).join('');
