@@ -234,7 +234,7 @@
         barrilete() {
             const st = svcEstado('barrilete');
             if (!st) return null;
-            return soloSiCae(st, t('app.idiomas'));
+            return soloSiCae(st, t('app.niveles'));
         },
         ofertas() {
             const st = svcEstado('ofertas');

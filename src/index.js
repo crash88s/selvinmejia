@@ -3,7 +3,7 @@
 // - /api/estado: revisa en vivo cada proyecto (código HTTP y latencia), lee el hallazgo del día
 //   de aves.selvinmejia.com, los conteos anónimos de PacketLens (base D1 tshoot-datos, solo lectura)
 //   (mired es privado: solo se revisa que el túnel responda) y el clima de Ciudad de Guatemala (Open-Meteo). Se guarda 60 s en la caché de Cloudflare.
-// - www.selvinmejia.com redirige (301) a selvinmejia.com.
+// - www.selvinmejia.com redirige (301) a selvinmejia.com, y http a https (308, con HSTS).
 // - POST /api/evento: conteos anónimos del sitio (visitas, clics, terminal, huevos…) en la base D1 propia (DATOS).
 // - /panel: panel privado con "Iniciar sesión con Google" (solo ADMIN_EMAIL). Se configura con configurar-panel.sh.
 //   Tiene pestañas: la central (este sitio, consumo e IA de todas las apps) y el panel propio de aves, PacketLens,
@@ -27,7 +27,7 @@ const SERVICIOS = [
     { id: 'gastos', url: 'https://gastos.selvinmejia.com/health' },
     // Ber Fitness (entrenamiento de Berly). Privada: /health solo dice si responde.
     { id: 'berfitness', url: 'https://berfitness.selvinmejia.com/health' },
-    // Barrilete (idiomas). Pública; /health solo dice si responde.
+    // Barrilete (inglés). Pública; /health solo dice si responde.
     { id: 'barrilete', url: 'https://barrilete.selvinmejia.com/health' },
     // Ofertas (cazador de ofertas). Pública; /health solo dice si responde.
     { id: 'ofertas', url: 'https://ofertas.selvinmejia.com/health' },
@@ -632,47 +632,66 @@ async function rutaPanel(request, env, url) {
     return jsonR({ error: 'not_found' }, 404);
 }
 
+// ------------------------------------------------------------------ https
+// Quien entra por http pasa a https. Cloudflare dice con qué llegó la visita en cf-visitor;
+// en la vista local esa cabecera no existe y no se redirige nada.
+const llegoSinCandado = (request) => /"scheme":"http"/.test(request.headers.get('cf-visitor') || '');
+const HSTS = 'max-age=31536000'; // un año; solo este dominio (cada app pone la suya)
+
 export default {
     async fetch(request, env, ctx) {
-        const url = new URL(request.url);
-
-        if (url.hostname === `www.${CANONICO}`) {
-            url.hostname = CANONICO;
-            return Response.redirect(url.toString(), 301);
+        if (llegoSinCandado(request)) {
+            const u = new URL(request.url);
+            u.protocol = 'https:';
+            if (u.hostname === `www.${CANONICO}`) u.hostname = CANONICO;
+            return Response.redirect(u.toString(), 308);
         }
-
-        const enApp = rutaDeApp(url.pathname);
-        const desdeApp = enApp ? null : appDelReferer(request, url);
-        if (enApp || desdeApp) {
-            return panelDeApp(request, env, url, enApp || { id: desdeApp, ruta: url.pathname })
-                .catch((e) => { console.log('panel app:', e.message); return jsonR({ error: 'panel' }, 500); });
-        }
-
-        if (url.pathname === '/api/estado') {
-            try {
-                return await apiEstado(request, env, ctx);
-            } catch (e) {
-                console.log('estado:', e.message);
-                return json({ error: 'estado' }, { 'Cache-Control': 'no-store' });
-            }
-        }
-        if (url.pathname === '/api/deploy') return apiDeploy(request, env).catch((e) => { console.log('deploy:', e.message); return jsonR({ error: 'deploy' }, 500); });
-        if (url.pathname === '/api/consumo' && request.method === 'GET') {
-            const m = /^Bearer\s+(.+)$/.exec(request.headers.get('Authorization') || '');
-            if (!env.DEPLOY_TOKEN || !m || !mismoTexto(m[1].trim(), env.DEPLOY_TOKEN)) return jsonR({ error: 'auth' }, 401);
-            return jsonR(await consumo(env, url.searchParams.has('fresco')));
-        }
-        if (url.pathname === '/api/evento') return evento(request, env).catch((e) => { console.log('evento:', e.message); return new Response(null, { status: 204 }); });
-        if (url.pathname === '/panel' || url.pathname.startsWith('/panel/')) {
-            return rutaPanel(request, env, url).catch((e) => { console.log('panel:', e.message); return jsonR({ error: 'panel' }, 500); });
-        }
-
-        // La galería de avatares tiene una sola dirección: /avatares
-        if (/^\/(avatares-galerias?|galeria|avatares\.html)\/?$/i.test(url.pathname)) return Response.redirect(`${url.origin}/avatares`, 301);
-
-        const res = await env.ASSETS.fetch(request);
+        const res = await atender(request, env, ctx);
         const out = new Response(res.body, res);
-        for (const [k, v] of Object.entries(SEGURIDAD)) out.headers.set(k, v);
+        out.headers.set('Strict-Transport-Security', HSTS);
         return out;
     },
 };
+
+async function atender(request, env, ctx) {
+    const url = new URL(request.url);
+
+    if (url.hostname === `www.${CANONICO}`) {
+        url.hostname = CANONICO;
+        return Response.redirect(url.toString(), 301);
+    }
+
+    const enApp = rutaDeApp(url.pathname);
+    const desdeApp = enApp ? null : appDelReferer(request, url);
+    if (enApp || desdeApp) {
+        return panelDeApp(request, env, url, enApp || { id: desdeApp, ruta: url.pathname })
+            .catch((e) => { console.log('panel app:', e.message); return jsonR({ error: 'panel' }, 500); });
+    }
+
+    if (url.pathname === '/api/estado') {
+        try {
+            return await apiEstado(request, env, ctx);
+        } catch (e) {
+            console.log('estado:', e.message);
+            return json({ error: 'estado' }, { 'Cache-Control': 'no-store' });
+        }
+    }
+    if (url.pathname === '/api/deploy') return apiDeploy(request, env).catch((e) => { console.log('deploy:', e.message); return jsonR({ error: 'deploy' }, 500); });
+    if (url.pathname === '/api/consumo' && request.method === 'GET') {
+        const m = /^Bearer\s+(.+)$/.exec(request.headers.get('Authorization') || '');
+        if (!env.DEPLOY_TOKEN || !m || !mismoTexto(m[1].trim(), env.DEPLOY_TOKEN)) return jsonR({ error: 'auth' }, 401);
+        return jsonR(await consumo(env, url.searchParams.has('fresco')));
+    }
+    if (url.pathname === '/api/evento') return evento(request, env).catch((e) => { console.log('evento:', e.message); return new Response(null, { status: 204 }); });
+    if (url.pathname === '/panel' || url.pathname.startsWith('/panel/')) {
+        return rutaPanel(request, env, url).catch((e) => { console.log('panel:', e.message); return jsonR({ error: 'panel' }, 500); });
+    }
+
+    // La galería de avatares tiene una sola dirección: /avatares
+    if (/^\/(avatares-galerias?|galeria|avatares\.html)\/?$/i.test(url.pathname)) return Response.redirect(`${url.origin}/avatares`, 301);
+
+    const res = await env.ASSETS.fetch(request);
+    const out = new Response(res.body, res);
+    for (const [k, v] of Object.entries(SEGURIDAD)) out.headers.set(k, v);
+    return out;
+}

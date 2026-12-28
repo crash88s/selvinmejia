@@ -101,8 +101,8 @@ window.CONTENIDO = {
             nombre: { es: 'NetKit', en: 'NetKit' },
             tipo: { es: 'herramientas · redes', en: 'tools · networking' },
             desc: {
-                es: 'Subredes IPv4/IPv6, DNS, MAC, whois, SPF/DKIM/DMARC y más: 10 herramientas de red gratis.',
-                en: 'IPv4/IPv6 subnets, DNS, MAC, whois, SPF/DKIM/DMARC and more: 10 free network tools.',
+                es: 'Subredes IPv4/IPv6, DNS, MAC, whois, SPF/DKIM/DMARC y más: 16 herramientas de red gratis.',
+                en: 'IPv4/IPv6 subnets, DNS, MAC, whois, SPF/DKIM/DMARC and more: 16 free network tools.',
             },
             etiquetas: ['VLSM', 'DNS', 'OUI', 'RDAP'],
         },
