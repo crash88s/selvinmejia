@@ -126,7 +126,7 @@ kbd {
     flex: none;
 }
 .led.ok, [data-estado="ok"] .led { --c: var(--green); position: relative; }
-.led.ok::after, [data-estado="ok"] .led::after, .app-vivo.ok .pt::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--c); opacity: .45; animation: pulso 2.4s ease-out infinite; will-change: transform, opacity; }
+.led.ok::after, [data-estado="ok"] .led::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--c); opacity: .45; animation: pulso 2.4s ease-out infinite; will-change: transform, opacity; }
 .led.warn, [data-estado="parcial"] .led { --c: var(--amber); }
 .led.bad, [data-estado="caido"] .led, [data-estado="error"] .led { --c: var(--red); }
 [data-estado="cargando"] .led { --c: var(--cyan); animation: parpadeo 1s steps(2) infinite; }
@@ -707,80 +707,42 @@ h1 { font-size: clamp(44px, 6.4vw, 72px); }
 @media (max-width: 680px) { .cards.par { grid-template-columns: 1fr; } }
 
 /* ==========================================================================
-   SERVICIOS como lanzador de apps: ícono grande, nombre, una frase y un dato en vivo
+   SERVICIOS como lanzador de apps: ícono a un lado, nombre, una frase y un dato en vivo
    ========================================================================== */
-.cards.lanzador { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } /* 6 apps: 3 × 2 */
-/* 7 apps: 4 arriba y 3 abajo, más anchas, para que ninguna quede sola */
-@media (min-width: 1101px) {
-    .cards.lanzador:has(> :nth-child(7):last-child) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-    .cards.lanzador:has(> :nth-child(7):last-child) > * { grid-column: span 3; }
-    .cards.lanzador:has(> :nth-child(7):last-child) > :nth-child(n+5) { grid-column: span 4; }
-}
-.svc.app { padding: 0; gap: 0; border-radius: 20px; background: var(--surface); }
+.cards.lanzador { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.svc.app { flex-direction: row; align-items: flex-start; gap: 14px; padding: 16px 30px 15px 16px; border-radius: 16px; background: radial-gradient(circle at 0 0, color-mix(in srgb, var(--a) 13%, transparent), transparent 58%), var(--surface); }
 .svc.app::before { display: none; }
-.svc.app:hover { transform: translateY(-5px); border-color: color-mix(in srgb, var(--a) 55%, var(--border)); box-shadow: 0 26px 50px -26px color-mix(in srgb, var(--a) 70%, transparent); }
-.app-arte {
-    position: relative; height: 128px; display: grid; place-items: center; overflow: hidden;
-    background:
-        radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--a) 38%, transparent), transparent 62%),
-        radial-gradient(color-mix(in srgb, var(--a) 22%, transparent) 1px, transparent 1.5px) 0 0 / 14px 14px,
-        linear-gradient(180deg, color-mix(in srgb, var(--a) 10%, var(--surface)), var(--surface));
-    border-bottom: 1px solid color-mix(in srgb, var(--a) 18%, var(--border));
-}
+.svc.app:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--a) 55%, var(--border)); box-shadow: 0 18px 36px -22px color-mix(in srgb, var(--a) 70%, transparent); }
 .app-ico {
-    width: 68px; height: 68px; border-radius: 20px; display: grid; place-items: center;
+    flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center;
     background: color-mix(in srgb, var(--a) 18%, var(--surface)); border: 1px solid color-mix(in srgb, var(--a) 45%, transparent);
-    box-shadow: 0 12px 30px -10px color-mix(in srgb, var(--a) 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, .08);
     transition: transform .25s cubic-bezier(.2, .9, .3, 1.3);
 }
-.app-ico svg { width: 34px; height: 34px; fill: none; stroke: var(--a); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.app-ico svg { width: 25px; height: 25px; fill: none; stroke: var(--a); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .svc.app:hover .app-ico { transform: scale(1.08) rotate(-4deg); }
-.app-led { position: absolute; top: 14px; right: 14px; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.app-led { position: absolute; top: 15px; right: 15px; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
 .app-led.ok { background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 22%, transparent); }
 .app-led.bad { background: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 22%, transparent); }
-.app-candado { position: absolute; top: 9px; left: 12px; font-size: 13px; opacity: .8; }
-.app-txt { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px 0; flex: 1; }
-.app-nombre { font-size: 19px; font-weight: 700; color: var(--text-strong); letter-spacing: -0.015em; }
-.app-lema { font-size: 14px; color: var(--text-2); line-height: 1.45; min-height: 2.9em; }
-.app-vivo {
-    position: relative; display: flex; flex-direction: column; gap: 2px; margin-top: 12px; padding: 9px 11px 9px 12px; border-radius: 11px;
-    background: color-mix(in srgb, var(--a) 7%, var(--surface-2)); border: 1px solid color-mix(in srgb, var(--a) 18%, var(--border));
-    font: 12px/1.45 var(--mono); color: var(--text-2);
-}
+.svc.app[data-estado="caido"] { border-color: color-mix(in srgb, var(--red) 45%, transparent); }
+.app-txt { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.app-nombre { display: flex; align-items: center; gap: 7px; font-size: 17px; line-height: 1.3; font-weight: 700; color: var(--text-strong); letter-spacing: -0.015em; }
+.app-nombre .tag-beta { margin: 0; vertical-align: 0; }
+.app-candado { font-size: 12px; opacity: .8; }
+.app-lema { font-size: 14px; color: var(--text-2); line-height: 1.4; }
+/* una sola línea: el detalle que no cabe baja a la segunda y queda oculto completo (sale en el title) */
+.app-vivo { display: flex; flex-wrap: wrap; margin-top: 6px; font: 12px/18px var(--mono); height: 18px; color: var(--text-2); overflow: hidden; white-space: pre; }
 .app-vivo b { color: var(--text-strong); font-weight: 700; }
-.app-vivo .v2 { font-size: 11px; color: var(--muted); }
-.app-vivo.ok, .app-vivo.warn, .app-vivo.bad { padding-left: 26px; }
-.app-vivo .pt { position: absolute; left: 11px; top: 14px; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
-.app-vivo.ok .pt { background: var(--green); --c: var(--green); }
+.app-vivo .v2 { color: var(--muted); }
 .app-vivo.ok b { color: var(--green); }
-.app-vivo.warn .pt { background: var(--amber); } .app-vivo.warn b { color: var(--amber); }
-.app-vivo.bad .pt { background: var(--red); } .app-vivo.bad b { color: var(--red); }
-.app-ir { display: flex; align-items: center; gap: 6px; padding: 14px 18px 18px; font: 600 13.5px var(--sans); color: var(--a); }
-.app-ir .flecha { stroke: currentColor; width: 16px; height: 16px; }
-.svc.app:hover .app-ir .flecha { transform: translate(3px, -3px); }
-@media (max-width: 1100px) { .cards.lanzador { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-/* teléfono: cada app es una fila (ícono a la izquierda, texto a la derecha) */
-@media (max-width: 760px) {
-    .cards.lanzador { grid-template-columns: 1fr; gap: 12px; }
-    .svc.app { display: grid; grid-template-columns: 92px 1fr; grid-template-rows: 1fr auto; }
-    .app-arte { grid-row: 1 / 3; height: auto; border-bottom: 0; border-right: 1px solid color-mix(in srgb, var(--a) 18%, var(--border)); }
-    .app-ico { width: 54px; height: 54px; border-radius: 16px; }
-    .app-ico svg { width: 27px; height: 27px; }
-    .app-led { top: 10px; right: 10px; width: 8px; height: 8px; }
-    .app-candado { top: 6px; left: 8px; font-size: 12px; }
-    .app-txt { padding: 14px 16px 0; gap: 2px; }
-    .app-nombre { font-size: 17px; }
-    .app-lema { font-size: 13.5px; min-height: 0; }
-    .app-vivo { margin-top: 10px; font-size: 12px; }
-    .app-ir { padding: 10px 16px 14px; font-size: 13px; }
-}
+.app-vivo.warn b { color: var(--amber); }
+.app-vivo.bad b { color: var(--red); }
+@media (max-width: 960px) { .cards.lanzador { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .cards.lanzador { grid-template-columns: 1fr; gap: 10px; } .svc.app { padding-block: 13px; } }
 
 /* etiqueta beta */
 .tag-beta { display: inline-block; vertical-align: 3px; margin-left: 6px; padding: 2px 7px; border-radius: 999px; font: 700 10px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase;
     color: var(--amber); background: var(--amber-soft); border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent); }
 .banco .est.beta { color: var(--amber); }
-
-.app-act { margin-left: auto; font: 11px var(--mono); color: var(--muted); font-weight: 400; }
 
 /* Teléfonos angostos (iPhone de 375–414 px): la cabecera no cabía y el botón de tema se salía.
    La terminal sigue a mano con el botón grande de la portada. */

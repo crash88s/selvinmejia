@@ -199,7 +199,10 @@
         whois: { es: 'Whois', en: 'Whois' }, http: { es: 'Cabeceras HTTP', en: 'HTTP headers' }, conversor: { es: 'Conversor de IP', en: 'IP converter' }, puertos: { es: 'Puertos', en: 'Ports' },
     };
 
-    /* Dato en vivo de cada app: [estado (ok|warn|bad|''), línea principal, línea secundaria] */
+    // La luz de la tarjeta ya dice que está operativa: aquí va un dato útil, o el aviso si se cayó
+    const soloSiCae = (st, dato) => (st.ok ? ['', esc(dato), ''] : ['bad', `<b>${esc(t('svc.caido'))}</b>`, '']);
+
+    /* Dato en vivo de cada app: [estado (ok|warn|bad|''), dato principal, detalle] */
     const VIVO = {
         packetlens() {
             const a = estado && estado.packetlens;
@@ -231,29 +234,29 @@
         barrilete() {
             const st = svcEstado('barrilete');
             if (!st) return null;
-            return [st.ok ? 'ok' : 'bad', `<b>${esc(st.ok ? t('svc.operativo') : t('svc.caido'))}</b>`, t('app.idiomas')];
+            return soloSiCae(st, t('app.idiomas'));
         },
         ofertas() {
             const st = svcEstado('ofertas');
             if (!st) return null;
-            return [st.ok ? 'ok' : 'bad', `<b>${esc(st.ok ? t('svc.operativo') : t('svc.caido'))}</b>`, t('app.ofertas')];
+            return soloSiCae(st, t('app.ofertas'));
         },
         crash() {
             const st = svcEstado('crash');
             if (!st) return null;
-            return [st.ok ? 'ok' : 'bad', `<b>${esc(st.ok ? t('svc.operativo') : t('svc.caido'))}</b>`, t('app.crash')];
+            return soloSiCae(st, t('app.crash'));
         },
         berfitness() {
             // Solo el estado de /health: nunca se muestran registros de nadie
             const st = svcEstado('berfitness');
             if (!st) return null;
-            return [st.ok ? 'ok' : 'bad', `<b>${esc(st.ok ? t('svc.operativo') : t('svc.caido'))}</b>`, t('app.privado')];
+            return soloSiCae(st, t('app.privado'));
         },
         gastos() {
             // Solo el estado de /health: nunca se muestran datos financieros
             const st = svcEstado('gastos');
             if (!st) return null;
-            return [st.ok ? 'ok' : 'bad', `<b>${esc(st.ok ? t('svc.operativo') : t('svc.caido'))}</b>`, t('app.privado')];
+            return soloSiCae(st, t('app.privado'));
         },
     };
 
@@ -261,7 +264,7 @@
         const ts = estado && estado.actualizaciones && estado.actualizaciones.porProyecto && estado.actualizaciones.porProyecto[id];
         if (!ts) return '';
         const m = Math.max(1, Math.round((Date.now() - ts) / 60000));
-        return `<span class="app-act" title="${esc(new Date(ts).toLocaleString(lang === 'en' ? 'en-US' : 'es-GT', { timeZone: TZ }))}">${esc(t('app.actualizado', { t: lapso(m) }))}</span>`;
+        return t('app.actualizado', { t: lapso(m) });
     }
     function renderCards() {
         const cont = $('#cards');
@@ -273,21 +276,18 @@
             const enlace = s.privado || s.soloEs ? s.url : `${s.url}${lang === 'en' ? (s.id === 'aves' ? '/en/' : '/?lang=en') : ''}`;
             const v = (VIVO[s.id] || (() => null))();
             const vivo = v
-                ? `<span class="app-vivo ${v[0]}">${v[0] ? '<i class="pt"></i>' : ''}<span class="v1">${v[1]}</span>${v[2] ? `<span class="v2">${esc(v[2])}</span>` : ''}</span>`
+                ? `<span class="app-vivo ${v[0]}"><span class="v1">${v[1]}</span>${v[2] ? v[2].split(' · ').map((x) => `<span class="v2"> · ${esc(x)}</span>`).join('') : ''}</span>`
                 : '<span class="app-vivo"><span class="skel" style="width:70%"></span></span>';
             const latencia = !st ? t('svc.revisando') : st.ok ? `${t('svc.operativo')} · ${st.ms} ms` : t('svc.caido');
-            return `<a class="svc app c-${esc(s.color || 'azul')}" href="${esc(enlace)}" rel="noopener" data-estado="${e}" data-id="${esc(s.id)}">
-                <span class="app-arte" aria-hidden="true">
-                    <span class="app-ico">${ICONO_SVC[s.id] || ''}</span>
-                    <span class="app-led ${e === 'ok' ? 'ok' : e === 'caido' ? 'bad' : ''}" title="${esc(latencia)}"></span>
-                    ${s.privado ? '<span class="app-candado">🔒</span>' : ''}
-                </span>
+            const pista = [latencia, v && v[2] !== t('app.privado') ? v[2] : '', s.privado ? t('app.privado') : '', actualizado(s.id)].filter(Boolean).join(' · ');
+            return `<a class="svc app c-${esc(s.color || 'azul')}" href="${esc(enlace)}" rel="noopener" data-estado="${e}" data-id="${esc(s.id)}" title="${esc(pista)}">
+                <span class="app-ico" aria-hidden="true">${ICONO_SVC[s.id] || ''}</span>
                 <span class="app-txt">
-                    <span class="app-nombre">${esc(L(s.nombre))}${s.beta ? ' <span class="tag-beta">beta</span>' : ''}</span>
+                    <span class="app-nombre">${esc(L(s.nombre))}${s.beta ? '<span class="tag-beta">beta</span>' : ''}${s.privado ? '<span class="app-candado" aria-hidden="true">🔒</span>' : ''}</span>
                     <span class="app-lema">${esc(L(s.lema || s.tipo))}</span>
                     ${vivo}
                 </span>
-                <span class="app-ir">${esc(s.privado ? t('app.entrar') : t('svc.abrir'))} ${FLECHA}${actualizado(s.id)}</span>
+                <span class="app-led ${e === 'ok' ? 'ok' : e === 'caido' ? 'bad' : ''}" aria-hidden="true"></span>
             </a>`;
         }).join('');
     }
