@@ -14,14 +14,13 @@ export const LIMITES = {
 };
 
 // Nombres amigables
-const WORKER = { __unknown__: 'Sin identificar (Cloudflare)', selvinmejia: 'selvinmejia.com', gastos: 'Gastos', berfitness: 'Ber Fitness', barrilete: 'Barrilete', ofertas: 'Ofertas', tshoot: 'PacketLens', netkit: 'NetKit', aves: 'Diario de Aves', 'amigo-secreto': 'Amigo Secreto', mired: 'Mi Red', 'pronostico-mellizos': 'Pronóstico mellizos', revelado: 'Revelado' };
+const WORKER = { __unknown__: 'Sin identificar (Cloudflare)', selvinmejia: 'selvinmejia.com', gastos: 'Gastos', berfitness: 'Ber Fitness', barrilete: 'Barrilete', ofertas: 'Ofertas', tshoot: 'PacketLens', netkit: 'NetKit', aves: 'Diario de Aves', mired: 'Mi Red', 'pronostico-mellizos': 'Pronóstico mellizos', revelado: 'Revelado' };
 const BASE = {
     '5ada0bbe-bbf7-4aec-8f5e-d350746ef591': 'Gastos',
     '77498241-4e08-45a8-a0f5-be5b0b9015b6': 'NetKit',
     '3b649232-9954-48ad-9ba8-72b514f6d613': 'selvinmejia.com',
     'ce460e8a-04fb-4b19-9946-505d97f4cec7': 'Diario de Aves',
     '816a4172-cc52-4a8b-878f-a5e54fb819a9': 'PacketLens',
-    '36e95cc6-0b22-4071-b67c-1967dd836b0d': 'Amigo Secreto',
     '444483db-afba-4956-b7d8-137802a55ed0': 'Pronóstico mellizos',
     'b3eb1c58-3dae-4ca3-8378-7d5acfdd8775': 'Revelado',
     'd075b33c-c434-4a45-a4a9-bac9e4bbbebf': 'Ber Fitness',
